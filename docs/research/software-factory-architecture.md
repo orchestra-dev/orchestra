@@ -19,19 +19,25 @@ These reports establish that the designs have been used. Their throughput depend
 
 ## Reference architecture
 
+The factory has two logical graphs. The **execution state graph** records what happened in each run. A step can start an attempt, wait for a result, branch into parallel work or return for repair. Each transition records the workflow rule that fired and the evidence it used. The **knowledge graph** connects requirements, candidate revisions, observations and decisions across runs. A check result names what it tested, which criterion it addressed, who or what produced it, and where to inspect the original output. Both graphs can share one transactional database.
+
+The **workflow** is the versioned definition a run follows. It declares the allowed transitions, the actions a step can request and the conditions for moving on. For the CSV importer, entering verification requests a check against the candidate revision. While that result is missing, the run waits. A trusted result showing a dropped row sends the run to repair. A result showing that all required cases passed sends it to review. The failed result remains evidence about the earlier revision after a repair succeeds. An operator can follow either transition back to the observation that justified it.
+
 ```mermaid
 flowchart LR
     I["Owner, issue or product signal"] --> C["Workflow controller"]
-    C <--> S[("Durable work and run records")]
+    F["Versioned workflow definition"] --> C
+    C <--> S[("Execution state graph")]
+    K[("Knowledge graph")] -->|Evidence for this transition| C
     C --> W["Isolated worker"]
     W --> A["Candidate revision or finding"]
     A --> V["Independent verifier"]
-    V -->|Evidence| C
+    V -->|Check result and revision| K
     C -->|Decision needed| H["Owner review"]
-    H -->|Decision| C
+    H -->|Decision and scope| K
     C -->|Approved revision| D["Delivery adapter"]
     D --> O["Deployment and product observations"]
-    O -->|Result for this work item| C
+    O -->|Observed outcome| K
 ```
 
 **The controller owns progression.** It decides which work is ready, applies dependencies and budgets, starts attempts and records what would wake a waiting item. A person decides ambiguous product intent and contested tradeoffs. An agent can investigate, propose a plan, edit files or interpret a failure. Checks, timers, revision comparisons and release permissions belong in ordinary code. Start with one executable and one transactional database. The controller, dispatcher and review interface can share that process. Worker execution and credentialed release belong across explicit permission boundaries. [Stripe's division of work](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2) · [OpenAI's task and dispatch design](https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/)
