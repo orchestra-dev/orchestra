@@ -17,6 +17,8 @@ Give the factory a small shared model for work, evidence and decisions. Let each
 
 These are logical responsibilities. They can begin as modules in one application. A database, a graph index, a message bus and the number of services are separate decisions. The two graphs describe relationships the factory must be able to recover and query.
 
+The [architecture diagrams and logical data model](software-factory-data-model.md) define how a run, its decisions and the evidence they cite fit together.
+
 ```mermaid
 flowchart LR
     Item["Work item"] -->|has| Run["Run"]

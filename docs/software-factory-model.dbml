@@ -1,0 +1,309 @@
+Table Project {
+  id uuid [pk]
+  name text [not null]
+}
+
+Table Actor {
+  id uuid [pk]
+  identity_namespace text [not null]
+  native_id text [not null]
+  kind text [not null]
+  indexes { (identity_namespace, native_id) [unique] }
+}
+
+Table AuthorityGrant {
+  id uuid [pk]
+  project_id uuid [not null, ref: > Project.id]
+  actor_id uuid [not null, ref: > Actor.id]
+  issuer_id uuid [not null, ref: > Actor.id]
+  action text [not null]
+  scope_ref text [not null]
+  valid_from timestamp [not null]
+  valid_until timestamp
+  revoked_at timestamp
+}
+
+Table WorkItem {
+  id uuid [pk]
+  project_id uuid [not null, ref: > Project.id]
+  current_revision_id uuid
+}
+
+Table WorkRevision {
+  id uuid [pk]
+  work_item_id uuid [not null, ref: > WorkItem.id]
+  revision_no int [not null]
+  intent text [not null]
+  owner_actor_id uuid [ref: > Actor.id]
+  created_at timestamp [not null]
+  indexes {
+    (work_item_id, revision_no) [unique]
+    (work_item_id, id) [unique]
+  }
+}
+
+Ref: WorkItem.(id, current_revision_id) > WorkRevision.(work_item_id, id)
+
+Table WorkLink {
+  from_item_id uuid [not null, ref: > WorkItem.id]
+  relation text [not null]
+  to_item_id uuid [not null, ref: > WorkItem.id]
+  indexes { (from_item_id, relation, to_item_id) [pk] }
+}
+
+Table CriterionRevision {
+  id uuid [pk]
+  project_id uuid [not null, ref: > Project.id]
+  criterion_key text [not null]
+  revision_no int [not null]
+  statement text [not null]
+  indexes { (project_id, criterion_key, revision_no) [unique] }
+}
+
+Table WorkRevisionCriterion {
+  work_revision_id uuid [not null, ref: > WorkRevision.id]
+  criterion_revision_id uuid [not null, ref: > CriterionRevision.id]
+  indexes { (work_revision_id, criterion_revision_id) [pk] }
+}
+
+Table WorkflowRevision {
+  id uuid [pk]
+  owner_project_id uuid [not null, ref: > Project.id]
+  workflow_key text [not null]
+  revision_no int [not null]
+  indexes { (owner_project_id, workflow_key, revision_no) [unique] }
+}
+
+Table SkillRevision {
+  id uuid [pk]
+  owner_project_id uuid [not null, ref: > Project.id]
+  skill_key text [not null]
+  revision_no int [not null]
+  procedure_ref text [not null]
+  content_digest text [not null]
+  indexes { (owner_project_id, skill_key, revision_no) [unique] }
+}
+
+Table CapabilityRevision {
+  id uuid [pk]
+  capability_key text [not null]
+  revision_no int [not null]
+  input_schema_ref text [not null]
+  outcome_schema_ref text [not null]
+  effect_contract_ref text [not null]
+  required_action text [not null]
+  indexes { (capability_key, revision_no) [unique] }
+}
+
+Table ProviderBinding {
+  id uuid [pk]
+  project_id uuid [not null, ref: > Project.id]
+  capability_revision_id uuid [not null, ref: > CapabilityRevision.id]
+  provider_key text [not null]
+  provider_version text [not null]
+  provider_instance_ref text [not null]
+  scope_ref text [not null]
+}
+
+Table StepDefinition {
+  id uuid [pk]
+  workflow_revision_id uuid [not null, ref: > WorkflowRevision.id]
+  step_key text [not null]
+  skill_revision_id uuid [ref: > SkillRevision.id]
+  indexes { (workflow_revision_id, step_key) [unique] }
+}
+
+Table StepCapability {
+  step_id uuid [not null, ref: > StepDefinition.id]
+  capability_revision_id uuid [not null, ref: > CapabilityRevision.id]
+  indexes { (step_id, capability_revision_id) [pk] }
+}
+
+Table TransitionRule {
+  id uuid [pk]
+  workflow_revision_id uuid [not null, ref: > WorkflowRevision.id]
+  rule_key text [not null]
+  condition_ref text [not null]
+  required_decision_action text
+  indexes { (workflow_revision_id, rule_key) [unique] }
+}
+
+Table RuleEndpoint {
+  rule_id uuid [not null, ref: > TransitionRule.id]
+  direction text [not null]
+  step_id uuid [not null, ref: > StepDefinition.id]
+  indexes { (rule_id, direction, step_id) [pk] }
+  checks { `direction IN ('input', 'output')` }
+}
+
+Table Run {
+  id uuid [pk]
+  work_revision_id uuid [not null, ref: > WorkRevision.id]
+  workflow_revision_id uuid [not null, ref: > WorkflowRevision.id]
+  predecessor_run_id uuid [ref: > Run.id]
+  handoff_decision_id uuid [ref: > Decision.id]
+  started_at timestamp [not null]
+  checks { `(predecessor_run_id IS NULL) = (handoff_decision_id IS NULL)` }
+}
+
+Table Transition {
+  id uuid [pk]
+  run_id uuid [not null, ref: > Run.id]
+  rule_id uuid [not null, ref: > TransitionRule.id]
+  sequence_no int [not null]
+  occurred_at timestamp [not null]
+  indexes {
+    (run_id, sequence_no) [unique]
+    (run_id, id) [unique]
+  }
+}
+
+Table StepVisit {
+  id uuid [pk]
+  run_id uuid [not null, ref: > Run.id]
+  step_id uuid [not null, ref: > StepDefinition.id]
+  opened_by uuid [not null]
+  consumed_by uuid
+  branch_scope text [not null]
+  wake_key text
+  waiting_question_id uuid [ref: > Question.id]
+  deadline timestamp
+  checks { `consumed_by IS NULL OR consumed_by <> opened_by` }
+}
+
+Ref: StepVisit.(run_id, opened_by) > Transition.(run_id, id)
+Ref: StepVisit.(run_id, consumed_by) > Transition.(run_id, id)
+
+Table Decision {
+  id uuid [pk]
+  transition_id uuid [not null, unique, ref: - Transition.id]
+  actor_id uuid [not null, ref: > Actor.id]
+  authority_grant_id uuid [not null, ref: > AuthorityGrant.id]
+  target_revision_id uuid [ref: > SubjectRevision.id]
+  decided_at timestamp [not null]
+  rationale text [not null]
+}
+
+Table Assessment {
+  id uuid [pk]
+  decision_id uuid [not null, ref: > Decision.id]
+  criterion_revision_id uuid [ref: > CriterionRevision.id]
+  outcome text [not null]
+  reason text [not null]
+  checks { `outcome IN ('met', 'unmet', 'unknown', 'waived')` }
+}
+
+Table Operation {
+  id uuid [pk]
+  project_id uuid [not null, ref: > Project.id]
+  visit_id uuid [not null, ref: > StepVisit.id]
+  authorizing_decision_id uuid [ref: > Decision.id]
+  requested_for_actor_id uuid [not null, ref: > Actor.id]
+  audience_ref text [not null]
+  capability_revision_id uuid [not null, ref: > CapabilityRevision.id]
+  operation_key text [not null]
+  inputs json [not null]
+  preconditions json [not null]
+  status text [not null]
+  indexes { (project_id, operation_key) [unique] }
+}
+
+Table Attempt {
+  id uuid [pk]
+  operation_id uuid [not null, ref: > Operation.id]
+  binding_id uuid [not null, ref: > ProviderBinding.id]
+  attempt_no int [not null]
+  mode text [not null]
+  started_at timestamp [not null]
+  ended_at timestamp
+  result_kind text
+  external_ref text
+  indexes { (operation_id, attempt_no) [unique] }
+}
+
+Table SourceConnection {
+  id uuid [pk]
+  project_id uuid [not null, ref: > Project.id]
+  source_namespace text [not null]
+  scope_ref text [not null]
+}
+
+Table Subject {
+  id uuid [pk]
+  project_id uuid [not null, ref: > Project.id]
+  kind text [not null]
+  namespace text [not null]
+  canonical_key text [not null]
+  indexes { (project_id, namespace, canonical_key) [unique] }
+}
+
+Table SubjectRevision {
+  id uuid [pk]
+  subject_id uuid [not null, ref: > Subject.id]
+  revision_key text [not null]
+  locator text
+  content_digest text
+  access_ref text [not null]
+  indexes { (subject_id, revision_key) [unique] }
+}
+
+Table Question {
+  id uuid [pk]
+  project_id uuid [not null, ref: > Project.id]
+  work_item_id uuid [ref: > WorkItem.id]
+  subject_id uuid [ref: > Subject.id]
+  audience_ref text [not null]
+  question text [not null]
+  settlement_condition text [not null]
+}
+
+Table Claim {
+  id uuid [pk]
+  subject_revision_id uuid [not null, ref: > SubjectRevision.id]
+  predicate_ref text [not null]
+  object_revision_id uuid [ref: > SubjectRevision.id]
+  typed_value json
+  valid_from timestamp
+  valid_until timestamp
+  supersedes_claim_id uuid [ref: > Claim.id]
+  checks { `(object_revision_id IS NULL) <> (typed_value IS NULL)` }
+}
+
+Table Answer {
+  question_id uuid [not null, ref: > Question.id]
+  claim_id uuid [not null, ref: > Claim.id]
+  indexes { (question_id, claim_id) [pk] }
+}
+
+Table Observation {
+  id uuid [pk]
+  source_revision_id uuid [not null, ref: > SubjectRevision.id]
+  source_connection_id uuid [ref: > SourceConnection.id]
+  about_revision_id uuid [ref: > SubjectRevision.id]
+  producer_actor_id uuid [not null, ref: > Actor.id]
+  attempt_id uuid [ref: > Attempt.id]
+  corrects_observation_id uuid [ref: > Observation.id]
+  observation_type text [not null]
+  position_ref text
+  value json
+  observed_at timestamp
+  collected_at timestamp [not null]
+  access_ref text [not null]
+}
+
+Table Evidence {
+  id uuid [pk]
+  claim_id uuid [not null, ref: > Claim.id]
+  observation_id uuid [not null, ref: > Observation.id]
+  stance text [not null]
+  interpreted_by uuid [not null, ref: > Actor.id]
+  extractor_revision_ref text
+  recorded_at timestamp [not null]
+  checks { `stance IN ('supports', 'contradicts', 'qualifies')` }
+}
+
+Table Citation {
+  assessment_id uuid [not null, ref: > Assessment.id]
+  evidence_id uuid [not null, ref: > Evidence.id]
+  indexes { (assessment_id, evidence_id) [pk] }
+}
