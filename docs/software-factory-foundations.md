@@ -2,7 +2,47 @@
 
 Proposed architecture, 25 November 2026
 
-Give the factory a small shared model for work, evidence and decisions. Let each project define how it produces software within that model. A team investigating a defect, another delivering a feature and a third answering a design question should be able to use the same factory while following different procedures and accepting different kinds of results.
+Build the factory as an engine that interprets versioned project definitions. A team investigating a defect, another delivering a feature and a third answering a design question should be able to run the same application release while following different procedures and accepting different kinds of results.
+
+## Processes and policy as data
+
+The factory has three forms of data with different lifetimes. **Definitions** describe work the project permits. **Execution records** describe what a particular run did. **Knowledge records** describe what people and systems observed and what claims those observations support. Changing a definition can affect a future decision without rewriting either graph.
+
+| Project authors define | The engine provides |
+| --- | --- |
+| Work kinds, fields, criterion types, and the subjects and relationships the project reasons about | Stable identities, type validation and references to revisions. A work item supplies the actual field values and criteria. |
+| Triggers, workflow steps, transitions, reusable skills, time limits, retry rules and what wakes a waiting step | Scheduling, branching, waiting, bounded retries and recovery. A step can request any capability with a compatible contract. |
+| Which sources can answer a class of question, how fresh the evidence must be, and when to ask a person | Reading under the caller's authority, preserving provenance and returning unresolved or conflicting findings. |
+| The observations a decision requires, which subject and revision they must concern, and which role may accept the outcome | Evaluation of typed conditions against recorded evidence, enforcement of current grants and a record of the rule and citations used. |
+| Capability contracts and project bindings to sources, workers and verifiers | Dispatch to installed providers, validation of their results and reconciliation of external effects. |
+
+For example, a project could author this fragment of a definition release. The names and YAML syntax illustrate the semantics. A form or graph editor could produce the same definition.
+
+```yaml
+work_kinds:
+  defect_fix:
+    workflow: change-delivery@3
+    policies:
+      release: owner-reviewed@2
+  investigation:
+    workflow: investigation@2
+    policies:
+      close: cited-finding@1
+
+policies:
+  owner-reviewed@2:
+    all:
+      - check_passed: {check: regression@1, subject: candidate.revision}
+      - approval: {role: service-owner, subject: candidate.revision}
+```
+
+The delivery workflow declares a policy named `release`. When it reaches that decision, the engine resolves the policy against the run's pinned definition release. A passing check for commit A and an approval for commit B leave the decision open. A second project can bind the same workflow to a different release policy. An investigation can finish with a cited finding under its own workflow.
+
+**Compose definitions by reference.** Share a workflow or skill once. Give projects named policy slots and typed parameters for the choices they own. Work items supply inputs such as a candidate revision or target environment. Resolve those bindings at publication so a reviewer can see where each effective rule came from. At run time a project can explain which condition matched or which observation is still missing.
+
+**Publish definitions separately from the application.** An author edits a draft. Before activation, resolve references to immutable revisions, check types and capability contracts, and compare decisions on sample or historical inputs. Report any missing fact the proposed rule would need. This comparison evaluates rules without dispatching real operations. A project activates the validated set as one release. New runs pin that activation. Restoring an earlier release for future runs is another recorded activation. Changing course on work already in progress uses the explicit handoff between runs. Current permissions still apply before every read or action.
+
+**Extend the smallest part that owns the change.** Adding an approval or changing which evidence settles a question is a definition change. Connecting a new service that can perform an existing capability calls for a provider implementation and a binding. Introducing a new execution guarantee, such as a joint decision across independently governed projects, calls for a change to the engine and its definition language. Keep conditions inspectable and free of side effects. A rule can request more evidence through a workflow step and be evaluated again once the evidence arrives.
 
 ## What each part owns
 

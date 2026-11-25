@@ -3,6 +3,31 @@ Table Project {
   name text [not null]
 }
 
+Table DefinitionRelease {
+  id uuid [pk]
+  project_id uuid [not null, ref: > Project.id]
+  revision_no int [not null]
+  language_version text [not null]
+  manifest json [not null]
+  content_digest text [not null]
+  indexes {
+    (project_id, revision_no) [unique]
+    (project_id, id) [unique]
+  }
+}
+
+Table DefinitionActivation {
+  id uuid [pk]
+  project_id uuid [not null, ref: > Project.id]
+  release_id uuid [not null]
+  sequence_no int [not null]
+  activated_by uuid [not null, ref: > Actor.id]
+  activated_at timestamp [not null]
+  indexes { (project_id, sequence_no) [unique] }
+}
+
+Ref: DefinitionActivation.(project_id, release_id) > DefinitionRelease.(project_id, id)
+
 Table Actor {
   id uuid [pk]
   identity_namespace text [not null]
@@ -33,6 +58,7 @@ Table WorkRevision {
   id uuid [pk]
   work_item_id uuid [not null, ref: > WorkItem.id]
   revision_no int [not null]
+  work_kind text [not null]
   intent text [not null]
   owner_actor_id uuid [ref: > Actor.id]
   created_at timestamp [not null]
@@ -71,6 +97,8 @@ Table WorkflowRevision {
   owner_project_id uuid [not null, ref: > Project.id]
   workflow_key text [not null]
   revision_no int [not null]
+  language_version text [not null]
+  policy_slots json [not null]
   indexes { (owner_project_id, workflow_key, revision_no) [unique] }
 }
 
@@ -110,6 +138,7 @@ Table StepDefinition {
   workflow_revision_id uuid [not null, ref: > WorkflowRevision.id]
   step_key text [not null]
   skill_revision_id uuid [ref: > SkillRevision.id]
+  behavior json [not null]
   indexes { (workflow_revision_id, step_key) [unique] }
 }
 
@@ -123,7 +152,7 @@ Table TransitionRule {
   id uuid [pk]
   workflow_revision_id uuid [not null, ref: > WorkflowRevision.id]
   rule_key text [not null]
-  condition_ref text [not null]
+  condition json [not null]
   required_decision_action text
   indexes { (workflow_revision_id, rule_key) [unique] }
 }
@@ -138,6 +167,7 @@ Table RuleEndpoint {
 
 Table Run {
   id uuid [pk]
+  activation_id uuid [not null, ref: > DefinitionActivation.id]
   work_revision_id uuid [not null, ref: > WorkRevision.id]
   workflow_revision_id uuid [not null, ref: > WorkflowRevision.id]
   predecessor_run_id uuid [ref: > Run.id]

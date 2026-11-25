@@ -9,7 +9,8 @@ A project defines what counts as an acceptable outcome. The factory records whic
 ```mermaid
 flowchart TB
     People["People and project signals"] -->|intent, answers and approvals| Controller
-    Definitions["Project definitions<br/>workflows, skills and authority"] --> Controller
+    Author["Project authors"] -->|publish validated data| Definitions["Definition releases<br/>work kinds, workflows, policies and bindings"]
+    Definitions -->|activate for new runs| Controller
     subgraph Core["Factory"]
         Controller["Workflow controller"]
         Execution[("Execution state graph<br/>visits, transitions, decisions and operations")]
@@ -22,13 +23,15 @@ flowchart TB
         Intake -->|record source and observation| Knowledge
         Intake -->|wake a waiting run| Controller
     end
-    Bindings["Project capability bindings"] --> Dispatch
+    Definitions -->|declared capability bindings| Dispatch
     Dispatch -->|authorized request| Providers["Source readers, workers, verifiers and delivery tools"]
     Providers -->|results and external receipts| Intake
     Providers <-->|read, observe or act| Systems["Project systems and environments"]
 ```
 
 The controller owns progression. Providers report outcomes. A verifier can report that a candidate passed a check, and a delivery provider can report that an environment accepted a rollout. The project workflow defines what each observation permits. An external signal can also enter through evidence intake and open a question before there is a run. A wakeup asks the controller to examine durable evidence again.
+
+The application release supplies the interpreter and installed providers. A project definition release supplies the data they interpret. Several projects can activate different definitions on the same deployment. A run resolves its workflow, policy selections and declared bindings from the activation it pinned when admitted. Live credentials and grants determine whether any particular read or action can proceed. [Process definition example](software-factory-foundations.md#processes-and-policy-as-data)
 
 For an initial implementation I would keep the factory records in one transactional relational database, with large artifacts in access-controlled storage. This allows one commit to record a decision, its citations, the transition it authorized and any operation it requested. The diagram shows ownership and information flow. The controller, dispatcher and intake can be modules in one application.
 
@@ -39,6 +42,9 @@ The first diagram follows an actual run. A **visit** is one arrival at a workflo
 ```mermaid
 erDiagram
     Project ||--o{ WorkItem : owns
+    Project ||--o{ DefinitionRelease : publishes
+    DefinitionRelease ||--o{ DefinitionActivation : selected
+    DefinitionActivation ||--o{ Run : admits
     WorkItem ||--|{ WorkRevision : revises
     WorkRevision ||--o{ Run : starts
     WorkflowRevision ||--o{ Run : governs
@@ -83,15 +89,16 @@ Each named record has a stable ID unless a composite key is given. A revision ha
 | Record | Fields and relationships that matter |
 | --- | --- |
 | **Project, Actor, AuthorityGrant** | A project owns its work and decisions. An actor identifies a person or service. A grant identifies the actor, project, allowed action, resource scope, issuer and effective period. Keep the authority used at decision time and evaluate current authority before executing an external action. |
-| **WorkItem, WorkRevision, CriterionRevision** | The item has one accountable project. A work revision captures intent, owner and the set of applicable criterion revisions. The project identifies the current work revision. A criterion has a stable identity across its revisions. A work item can relate to other items through typed links such as *depends on*. |
-| **WorkflowRevision, StepDefinition, TransitionRule, SkillRevision** | Each step and rule belongs to one workflow revision. A step can pin a skill revision and request a capability contract revision. A rule names its input and output steps, its condition and any authority required. Entry and exit rules have an empty input or output respectively. |
+| **DefinitionRelease, DefinitionActivation** | A release holds an immutable manifest, its digest and its definition language version. The manifest maps each work kind to its workflow revision and typed policy bindings. It carries the project's type declarations, policy definitions and provider binding references. References to separately stored workflows, skills, contracts and bindings resolve to exact revisions or immutable IDs. An activation records which release a project selected, who selected it and in what order. |
+| **WorkItem, WorkRevision, CriterionRevision** | The item has one accountable project. A work revision captures its project-defined work kind, intent, owner and applicable criterion revisions. The item identifies its current revision. A criterion has a stable identity across its revisions. A work item can relate to other items through typed links such as *depends on*. |
+| **WorkflowRevision, StepDefinition, TransitionRule, SkillRevision** | A workflow declares its language version and the named, typed policies a project can supply. Each step has typed behavior data, such as a capability request with input mappings or a wait with a deadline. A rule names its input and output steps, its declarative condition and any authority required. A condition can refer to a policy slot by name. A skill reference pins a revision. Entry and exit rules have an empty input or output respectively. |
 | **CapabilityRevision, ProviderBinding** | The contract defines typed inputs, possible outcomes, required permissions and the meaning of any external effect. A binding connects a project and contract revision to an identified provider, provider version and authorized scope. Each attempt records which binding it actually used. |
 
 ### Execution state graph
 
 | Record | Fields and relationships that matter |
 | --- | --- |
-| **Run** | Pins one work revision and one workflow revision. A deliberate change of course starts a successor run for the same work item and records its predecessor and the decision ordering the handoff. Parallel runs remain distinguishable from replacements. |
+| **Run** | Pins the project's activation, the work revision and the workflow revision selected for that work kind. A deliberate change of course starts a successor run for the same work item and records its predecessor and the decision ordering the handoff. Parallel runs remain distinguishable from replacements. |
 | **StepVisit, Transition** | Each visit names its run, step definition, opening transition and optional consuming transition. A transition names its run, rule, sequence within the run and time. A waiting visit also records the subject or event it awaits and any deadline. A transition can open several visits in parallel or consume several at a join. |
 | **Decision, Assessment, Citation** | A consequential transition has one decision, with actor, authority reference, time, rationale and the target revision when relevant. Each assessment records an outcome and the criterion revision it addresses. A procedural assessment can use the transition rule directly. A citation pairs an assessment ID with an evidence ID. A wait can record an unknown assessment and the missing evidence. |
 | **Operation, Attempt** | An operation names the requesting visit, authorizing decision when required, contract revision, inputs, preconditions and stable operation key. An attempt names the operation, binding, attempt number, timestamps and result. Preserve any provider receipt or external ID. An unresolved operation survives a worker restart. |
@@ -113,6 +120,10 @@ The set of unconsumed visits describes where the run is now. An exit rule can cl
 Access applies to queries, derived answers and stored excerpts. The factory evaluates the requesting actor, project and intended audience before returning evidence. A durable citation can retain its identity while its contents become restricted or expire under retention policy. Indexes and graph views can be rebuilt from the records that remain available.
 
 ## Consistency at the write boundary
+
+Validate each definition against its declared language version before publishing. Check step behavior, rule operators, data types, graph endpoints, declared capability inputs and outcomes, and every policy slot binding. The manifest digest covers the resolved selections. Published workflow rows own the graph and step behavior. The manifest references those rows and supplies project-specific choices. Credentials and current grants are resolved at use time. An engine must support the pinned language semantics to admit or resume a run. A new operator with different semantics requires a distinct language version or operator identity.
+
+Activation is atomic per project. Admission reads the latest committed activation and writes its ID and the resolved workflow to the run together. Check that the work belongs to the activating project and its kind maps to that workflow in the release. Rolling back appends an activation that selects an earlier release. The activation history explains which defaults governed new work at any point in time.
 
 The schema enforces unique revisions, transition sequence numbers per run, operation keys per project and attempt numbers per operation. Composite keys keep a visit's opening and consuming transitions in the same run. Published definitions and recorded decisions retain their meaning. New claims and observations can identify the earlier records they supersede or correct.
 
