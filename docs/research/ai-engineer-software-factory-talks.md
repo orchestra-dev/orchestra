@@ -1,5 +1,7 @@
 # AI Engineer talks on software factories
 
+This is a viewing guide to 14 talks. The full survey includes an individual synopsis for every public catalog recording, source-specific findings for the factory talks and an inventory of historical conference programs. [Full survey and workbook](ai-engineer-full-survey.md)
+
 Research notes, 25 November 2026. The question for the factory is how much of a worker's path the workflow should prescribe, and which observations should authorize the next transition. These 14 talks cover AI Engineer Europe, the World's Fair and the Code Summit in 2026, plus one earlier state-machine talk. Operational results are the speakers' accounts. [AI Engineer's factory collection](https://ai.engineer/topics/software-factories) · [World's Fair program](https://ai.engineer/worldsfair/2026) · [Code Summit program](https://ai.engineer/code/2026)
 
 ## Watch these first
