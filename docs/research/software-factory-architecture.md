@@ -2,9 +2,25 @@
 
 Research and architecture proposal, 25 November 2026
 
-Build a factory around a work item with an observable outcome. A person or a product signal can open it. The factory should carry it through investigation, implementation, verification and delivery, and retain enough evidence for someone to decide whether the original need was met. A new capability starts with someone deciding what users should be able to do. A recurring defect with a known reproduction can enter much later in the same process.
+The factory's responsibility is to carry a need through to an outcome someone can assess. The need might be a requested capability, a defect observed in use or a question whose answer changes what the team builds. A work item keeps that intent, the person or role accountable for it, and the evidence that would establish success. It can start while the team still has questions about all three. The same work item can outlive several agents, runs and software releases.
 
-The design question is which decisions the factory owns and which it delegates to people, coding agents and delivery tools. This proposal assumes one owner and one repository for the first installation. The design starts independently of the owner's current projects. Product and vendor choices can follow the pilot.
+## Project foundations
+
+Three questions give the graphs and the workflow distinct jobs.
+
+| Question | Where the answer belongs |
+| --- | --- |
+| What may happen next, and who may decide? | The **versioned workflow** defines the actions available, the evidence a consequential decision requires and the authority to take it. A reusable skill can supply a procedure within that workflow. |
+| What actually happened to this work? | The **execution state graph** records the path a run took, including attempts, parallel work, waits, repairs and decisions. A reviewer can trace a transition to the workflow version in force at the time. |
+| What do we know about the product and its use? | The **knowledge graph** connects requirements, people, dependencies, artifacts, observations and open questions across runs. A source has an author or producer, a time, a scope and an audience. It becomes evidence for a claim when the factory records what it establishes about that claim. |
+
+**A decision connects the graphs.** Suppose an owner changes a requirement after a candidate has passed review. The commit is identical. The passing check still establishes something about that commit under the earlier criterion. The run history still explains why the earlier review passed. The new decision is whether the same evidence covers the revised requirement. If it does, the authorized reviewer can cite it and explain why. If it leaves a gap, the workflow can seek an answer or wait. The factory must be able to express both outcomes. [Orbi's changed-requirement case](open-source-software-factories.md#orbi-shows-which-review-can-survive-a-retry)
+
+**Inquiry belongs throughout the work.** A conversation can reveal an undocumented dependency during planning. A check can uncover one during verification. A production observation can reopen a question after delivery. In each case, a person or agent can follow the lead, identify what remains uncertain and bring the finding to whoever can act on it. The project decides whose word can settle a requirement, which observation can establish behavior, and who may see the supporting material. Those judgments depend on the claim and the audience. [Knowledge gathering across sources](knowledge-gathering.md#the-gathering-pattern)
+
+**The factory can learn across runs.** Several incidents might show that a release check misses the same downstream consumer. Their evidence can justify a change to the verification skill or workflow. The person or role responsible for that procedure decides whether to adopt a new version. An earlier release remains explainable under the version that governed it. [Skills, procedures and statecharts](#skills-procedures-and-statecharts)
+
+These are proposed commitments about what the factory must be able to explain. A project sets its own acceptance criteria and delegation rules. The one-owner, one-repository experiment below is a way to evaluate these commitments. Storage, worker technology and the choice of information sources are implementation decisions.
 
 ## What working systems demonstrate
 
@@ -21,9 +37,7 @@ The open-source reference guide follows these decisions into code. Andon ties ac
 
 ## Reference architecture
 
-The factory has two logical graphs. The **execution state graph** records what happened in each run. A step can start an attempt, wait for a result, branch into parallel work or return for repair. Each transition records the workflow rule that fired and the evidence it used. The **knowledge graph** connects requirements, candidate revisions, observations and decisions across runs. A check result names what it tested, which criterion it addressed, who or what produced it, and where to inspect the original output. Both graphs can share one transactional database.
-
-The **workflow** is the versioned definition a run follows. It declares the allowed transitions, the actions a step can request and the conditions for moving on. For the CSV importer, entering verification requests a check against the candidate revision. While that result is missing, the run waits. A trusted result showing a dropped row sends the run to repair. A result showing that all required cases passed sends it to review. The failed result remains evidence about the earlier revision after a repair succeeds. An operator can follow either transition back to the observation that justified it.
+Consider a CSV importer whose acceptance criterion requires preserving each row. Entering verification requests a check against the candidate revision. While the result is missing, the run waits. A trusted result showing a dropped row sends the run to repair. Once the repaired candidate passes all required cases, the run proceeds to review. The failed result remains evidence about the earlier revision. An operator can follow either transition back to the observation that justified it.
 
 ```mermaid
 flowchart LR
