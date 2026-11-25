@@ -6,6 +6,8 @@ The factory's responsibility is to carry a need through to an outcome someone ca
 
 ## Project foundations
 
+The [software factory foundations](../software-factory-foundations.md) outline the structures the project can build on, who owns each one, and how workflows, knowledge sources and workers can evolve independently.
+
 Three questions give the graphs and the workflow distinct jobs.
 
 | Question | Where the answer belongs |

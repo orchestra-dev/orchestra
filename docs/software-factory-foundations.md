@@ -1,0 +1,57 @@
+# Software factory foundations
+
+Proposed architecture, 25 November 2026
+
+Give the factory a small shared model for work, evidence and decisions. Let each project define how it produces software within that model. A team investigating a defect, another delivering a feature and a third answering a design question should be able to use the same factory while following different procedures and accepting different kinds of results.
+
+## What each part owns
+
+| Structure | Responsibility |
+| --- | --- |
+| **Project and work item** | A project owns its vocabulary, acceptance criteria and delegation rules. A work item identifies the outcome sought and who can settle open questions. Its identity survives a revised brief, a different worker or a second run. Related items can express dependencies or contribute to a larger outcome. |
+| **Workflow and skill** | A versioned workflow defines the choices available at each step, what can authorize them and what to do when information is missing. A skill is a reusable procedure a step can invoke. Projects can share a skill and adopt new revisions at different times. |
+| **Execution state graph** | A run follows a specific workflow revision. It records the steps actually taken, attempts, waits, decisions and external operations. The factory owns this history so work can resume after a worker or host disappears. |
+| **Knowledge graph** | Subjects, claims, open questions and observations can be referenced across runs. An observation identifies its source and revision, what it concerns, when it applied and who may use it. New findings can support, qualify or contradict an earlier claim. |
+| **Decision** | A consequential transition identifies the work item, the applicable criterion or rule, the person or delegated authority, and the evidence cited at the time. The execution graph records what the decision authorized. The evidence references explain why. |
+| **Capability and provider** | A workflow can request an observation, a verification, a candidate change or a publication. Each capability declares its own inputs, possible outcomes, required authority and any external effect. A provider implements that contract and translates its native identities and statuses at the boundary. |
+
+These are logical responsibilities. They can begin as modules in one application. A database, a graph index, a message bus and the number of services are separate decisions. The two graphs describe relationships the factory must be able to recover and query.
+
+```mermaid
+flowchart LR
+    Item["Work item"] -->|has| Run["Run"]
+    Run -->|follows| Workflow["Workflow revision"]
+    Workflow -->|can request| Capability["Capability"]
+    Provider["Provider"] -->|implements| Capability
+    Provider -->|returns| Observation["Observation about a subject"]
+    Run -->|records| Decision["Decision"]
+    Decision -->|applies a rule from| Workflow
+    Decision -->|cites| Observation
+```
+
+## The boundaries that make change local
+
+**Projects own the meaning of the work.** The shared execution model needs to understand a wait and what can wake it. A project workflow can say "wait for the data owner to accept this change." Another project can require a reproducible test instead. Adding either rule changes the workflow of the project that needs it. Domain concepts such as a downstream consumer belong in the project's knowledge model. Other projects can adopt their definitions when they need to exchange that information.
+
+**Workflows depend on capabilities.** For example, a verification request names the candidate, the criterion and the scope to check. The response identifies what was actually checked and the evidence it produced. A project can change which verifier fulfills that request. If a replacement can check only one environment, it must report that narrower scope. The workflow can then decide whether the result satisfies its criterion. Permission to perform a check and authority to accept the outcome are distinct.
+
+**Evidence has an identity independent of its interpretation.** Several decisions can cite the same observation, and one decision can cite several sources. Preserve the identity of the subject, the source revision or captured observation, and the exact relationship being asserted. Search indexes, summaries and dashboards can then be rebuilt from the records their audience is entitled to use. A correction or conflicting report stays distinguishable from what an earlier reviewer knew. Current access and retention rules govern what can still be displayed.
+
+**A request for an external action has an identity independent of a worker attempt.** If a release succeeds and the worker loses the acknowledgment, its successor needs to establish what happened before acting again. The run owns the outstanding request. The publication provider owns the means to identify the external effect. An unresolved result is a legitimate reason for a run to wait.
+
+## How the factory evolves
+
+| Change | Where it belongs | What happens to existing work |
+| --- | --- | --- |
+| A new internal system holds relevant knowledge | Add a source provider. Extend the project vocabulary only if the source introduces a concept the project needs to reason about. | Existing decisions retain their citations. A new observation can reopen a question that the workflow allows a reviewer to reconsider. |
+| A team adopts a new engineering practice | Publish a revision of the skill or workflow and choose which projects use it. | New runs can use it immediately. An active run keeps its recorded procedure unless an authorized decision explicitly changes course and identifies which work requires rechecking. Current permissions still govern every action. |
+| A different worker or verification tool becomes available | Bind a provider that fulfills the capability's contract. Record which provider and version handled each attempt. | The work item and run keep their identities. A change to what a result *means* requires an explicit change to the contract and the rules that consume it. |
+| The factory takes on a different kind of work | Define its workflow, accepted outcome and evidence. Add a capability if the work requires an action the factory cannot yet express. | An investigation can finish with an accepted finding while a delivery workflow waits for an observed production outcome. Each project continues to use its own completion rules. |
+
+For example, suppose releases move to a delivery system that returns "accepted for rollout" while the old one returned the version already serving traffic. The new provider can report that the rollout was requested and later supply an observation of the live version. The release workflow can wait between those events. A research workflow and its knowledge sources have no dependency on that change. If the business also wants to count a queued rollout as delivery, that is a change to the project's acceptance rule and deserves a separate decision. [Release and rollback evidence](research/open-source-software-factories.md#shipmill-checks-what-users-actually-received)
+
+Use representative past runs as compatibility examples when a shared contract changes. In the rollout example, exercise a queued request, a confirmed deployment and a lost acknowledgment. Check what each consuming workflow would conclude. If existing consumers would take a different action from the same evidence, give the changed meaning a distinct version and let each affected workflow adopt it deliberately.
+
+I would revisit the shared model when a new requirement changes a guarantee that multiple parts of the factory rely on. One example would be two independently governed projects needing to make one binding decision together. This proposal gives each decision one accountable project. Joint authority would require an explicit design for consent and withdrawal across that boundary. A second repository, another source of context or a new worker can all fit within the existing model.
+
+The [architecture research](research/software-factory-architecture.md) traces these choices to working factories. The [knowledge-gathering research](research/knowledge-gathering.md) examines how a workflow can obtain evidence under different access rules.
