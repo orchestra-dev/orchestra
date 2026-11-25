@@ -31,6 +31,9 @@ flowchart LR
     F["Versioned workflow definition"] --> C
     C <--> S[("Execution state graph")]
     K[("Knowledge graph")] -->|Evidence for this transition| C
+    C -->|Question, scope and audience| G["Gather evidence"]
+    G <-->|Search or read as the authorized principal| X["Project systems, conversations and records"]
+    G -->|Cited observations and unresolved claims| K
     C --> W["Isolated worker"]
     W --> A["Candidate revision or finding"]
     A --> V["Independent verifier"]
@@ -41,6 +44,8 @@ flowchart LR
     D --> O["Deployment and product observations"]
     O -->|Observed outcome| K
 ```
+
+**A workflow can ask for evidence it does not yet have.** Record the question, the decision it will inform and what would settle it. An investigator can search an internal system, follow a link to the original record, request a check or seek an answer from the owner. Return cited findings, disagreements and gaps to the workflow. A missing answer can leave the run waiting for a specific event, such as a reply from the contract owner or a check for the candidate commit. The gathering pattern applies to Teams, Outlook, internal applications and build systems. [Knowledge gathering across sources](knowledge-gathering.md)
 
 **The controller owns progression.** It decides which work is ready, applies dependencies and budgets, starts attempts and records what would wake a waiting item. A person decides ambiguous product intent and contested tradeoffs. An agent can investigate, propose a plan, edit files or interpret a failure. Checks, timers, revision comparisons and release permissions belong in ordinary code. Start with one executable and one transactional database. The controller, dispatcher and review interface can share that process. Worker execution and credentialed release belong across explicit permission boundaries. [Stripe's division of work](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2) · [OpenAI's task and dispatch design](https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/)
 
