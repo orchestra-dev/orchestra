@@ -4,6 +4,8 @@ Research for the clean-sheet factory design, 25 November 2026
 
 Start with **Andon** for the decision to merge, **Orbi** for what happens when the requirements change during review, and **Shipmill** for what happens after release. For the graph design itself, read **Fabro** for execution and **GUAC** for evidence. The design and pilot are in the [architecture proposal](software-factory-architecture.md).
 
+For processes authored as data, the companion survey follows Warp's issue-to-PR Blueprint and compares how twelve open-source project families execute, version or evaluate definitions. [Configurable factory survey](configurable-software-factories.md)
+
 ## Three factories to read first
 
 ### Andon lets one owner delegate the decision to merge
