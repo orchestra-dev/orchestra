@@ -32,18 +32,28 @@ At admission, a new run stream starts with a record referring to the exact brief
 
 ## Data model
 
-The five tables below are a candidate storage model for both graphs. A stream identifies a history. A record gives one revision or occurrence an immutable identity. A reference names the role of another record, such as the visit a decision concerns or the interpretation its assessment cites.
+The factory uses a **directed, typed graph** for evidence and execution history. A decision, a visit and an interpretation each have an identity. A role gives a connection its meaning and direction. A decision refers to its visit. An assessment cites an interpretation. The ERD shows one way to store those nodes and edges in relational tables.
 
-[![Five-table ERD. Project owns Stream, Stream orders Record, Reference connects a record to a target record, and Key binds a scoped external or retry identity to a record.](diagrams/software-factory/core-erd.png)](diagrams/software-factory/core-erd.png)
+[![A decision in run 42 cites a Teams reply through an assessment, interpretation and observation. Below that example, the ERD shows Record as a node and Reference as an edge with its source, role, ordinal and target. Project, Stream and Key establish ownership, history and retry identity.](diagrams/software-factory/core-erd.png)](diagrams/software-factory/core-erd.png)
 
-| Table | What one row means |
-| --- | --- |
-| **Project** | An ownership and access boundary, such as Engineering or Procurement. |
-| **Stream** | A stable, named history within a project, such as the revisions of one workflow, the captures of a Teams message, or the events of one run. |
-| **Record** | One immutable revision or occurrence at a position in a stream. Its type is itself an exact record, so the meaning of an old result can be recovered. |
-| **Reference** | One named connection from a record to an exact target record. A decision can cite several interpretations, and several decisions can use the same interpretation. |
-| **Key** | A name reserved for one record within a scope. The project can recognize the same requested publication across runs, and a connector can recognize a redelivered message. |
+### Follow one edge
 
-The diagram's **Interpretation** is a record of type `evidence`. The **Decision** is a record in the run stream. Its assessment cites that evidence through a named reference.
+Start at the highlighted `cites` arrow across the top. It connects `assessment-2` to `evidence-4`. The **Reference** table on the right shows the actual shape of that edge. Its source is the assessment, its role is `cites`, its ordinal is `0` for the first citation, and its target is the interpretation. Both endpoints are **Record** IDs. Follow the interpretation's `observation` link and then the observation's `source` link to recover the Teams message revision.
 
-The database enforces foreign keys, stream positions and scoped uniqueness. A foreign key can point to a real approval about revision A while a visit expects B. The factory must follow the citation and check the subject before it accepts the decision. That requirement applies to any storage design. A dedicated constraint or table is warranted if a guarantee cannot be enforced reliably at the write boundary. [Editable vector ERD](diagrams/software-factory/core-erd.svg) · [Full schema](software-factory-model.dbml) · [Write guarantees](software-factory-model-reference.md#consistency-at-the-write-boundary) · [Research behind the model](research/software-factory-model-provenance.md)
+The interpretation gets a node of its own because the assessment needs to cite a particular reading of the message. The same interpretation also links to the claim, the interpreter and the stance they took. Another reader can dispute the claim and give a later decision a different interpretation to cite. [Example records and reference roles](software-factory-model-reference.md#from-message-to-decision)
+
+### Why the other tables exist
+
+| Table | Question it answers | Example |
+| --- | --- | --- |
+| **Project** | Who owns this history? | Engineering owns run 42. Current access rules govern who can read the run and the sources it cites. |
+| **Stream** | Which records share a continuing identity, and in what order did the factory append them? | One stream holds the revisions of Engineering's delivery workflow. Another holds the events of run 42. Causal links identify which visit a transition consumed. |
+| **Key** | Have we committed this request before? | In run 42, the key for completing visit 5 identifies one command record. A retry can find that command. Provider evidence establishes whether an external action took effect. |
+
+The workflow definition has a different lifetime from a run. A project publishes its step graph as one **Record**. Step names and routes are local to that revision and live in its value. The run pins the definition and records each actual visit separately. If an author changes a route while run 42 is waiting, the factory can still interpret the visit using the revision the run selected.
+
+### Choosing a database
+
+A relational store can reserve a scoped key and append a decision, its citations and its command in one transaction. The five tables let a team publish a new evidence type or workflow without migrating the shared schema. The cost shows up when following long chains through the same reference table and when validating what each role permits. A foreign key establishes that the cited record exists. The factory must check that the cited approval concerns the revision this visit expects.
+
+A native graph database could represent the same interpretation as a node and its citations as relationships. Its query language could express a question such as "Which decisions relied on this message revision?" as a path through the graph. It would still need to preserve exact revision identities, check access on the path and reserve a completion key under concurrent writes. To choose a store, compare that provenance query and a race between two attempts to complete the same visit on representative data. We have exercised the relational representation in a fixture. We have no comparative benchmark for either workload. [Editable ERD](diagrams/software-factory/core-erd.svg) · [Full schema](software-factory-model.dbml) · [Write guarantees](software-factory-model-reference.md#consistency-at-the-write-boundary) · [Research behind the model](research/software-factory-model-provenance.md)
