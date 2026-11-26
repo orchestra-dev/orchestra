@@ -1,14 +1,14 @@
 # Software factory foundations
 
-Proposed architecture, 25 November 2026
+Proposed architecture, 26 November 2026
 
-Build the factory as an engine that interprets versioned project definitions. A team investigating a defect, another delivering a feature and a third answering a design question should be able to run the same application release while following different procedures and accepting different kinds of results.
+Build the factory around versioned project definitions. The factory evaluates project policy and an execution adapter delegates workflow progression to Flowable. A team investigating a defect, another delivering a feature and a third answering a design question should be able to run the same application release while following different procedures and accepting different kinds of results.
 
 ## Processes and policy as data
 
 The factory has three forms of data with different lifetimes. **Definitions** describe work the project permits. **Execution records** describe what a particular run did. **Knowledge records** describe what people and systems observed and what claims those observations support. Changing a definition can affect a future decision without rewriting either graph.
 
-| Project authors define | The engine provides |
+| Project authors define | The factory and workflow engine provide |
 | --- | --- |
 | Work kinds, fields, criterion types, and the subjects and relationships the project reasons about | Stable identities, type validation and references to revisions. A work item supplies the actual field values and criteria. |
 | Triggers, workflow steps, transitions, reusable skills, time limits, retry rules and what wakes a waiting step | Scheduling, branching, waiting, bounded retries and recovery. A step can request any capability with a compatible contract. |
@@ -36,7 +36,7 @@ policies:
       - approval: {role: service-owner, subject: candidate.revision}
 ```
 
-The delivery workflow declares a policy named `release`. When it reaches that decision, the engine resolves the policy against the run's pinned definition release. A passing check for commit A and an approval for commit B leave the decision open. A second project can bind the same workflow to a different release policy. An investigation can finish with a cited finding under its own workflow.
+The delivery workflow declares a policy named `release`. When it reaches that decision, the factory resolves the policy against the run's pinned definition release. A passing check for commit A and an approval for commit B leave the decision open. A second project can bind the same workflow to a different release policy. An investigation can finish with a cited finding under its own workflow.
 
 **Compose definitions by reference.** Share a workflow or skill once. Give projects named policy slots and typed parameters for the choices they own. Work items supply inputs such as a candidate revision or target environment. Resolve those bindings at publication so a reviewer can see where each effective rule came from. At run time a project can explain which condition matched or which observation is still missing.
 
@@ -52,7 +52,7 @@ The delivery workflow declares a policy named `release`. When it reaches that de
 | --- | --- |
 | **Project and work item** | A project owns its vocabulary, acceptance criteria and delegation rules. A work item identifies the outcome sought and who can settle open questions. Its identity survives a revised brief, a different worker or a second run. Related items can express dependencies or contribute to a larger outcome. |
 | **Workflow and skill** | A versioned workflow defines the choices available at each step, what can authorize them and what to do when information is missing. A skill is a reusable procedure a step can invoke. Projects can share a skill and adopt new revisions at different times. |
-| **Execution state graph** | A run follows a specific workflow revision. It records the steps actually taken, attempts, waits, decisions and external operations. The factory owns this history so work can resume after a worker or host disappears. |
+| **Execution state graph** | A run follows a specific workflow revision. It records the steps actually taken, attempts, waits, decisions and external operations. The engine owns live tasks and their progression. The factory joins observed execution history with the decisions, citations and external operations it owns. |
 | **Knowledge graph** | Subjects, claims, open questions and observations can be referenced across runs. An observation identifies its source and revision, what it concerns, when it applied and who may use it. New findings can support, qualify or contradict an earlier claim. |
 | **Decision** | A consequential transition identifies the work item, the applicable criterion or rule, the person or delegated authority, and the evidence cited at the time. The execution graph records what the decision authorized. The evidence references explain why. |
 | **Capability and provider** | A workflow can request an observation, a verification, a candidate change or a publication. Each capability declares its own inputs, possible outcomes, required authority and any external effect. A provider implements that contract and translates its native identities and statuses at the boundary. |
@@ -61,7 +61,7 @@ These are logical responsibilities. They can begin as modules in one application
 
 For the first execution adapter I would use Flowable. In the engine trial, its human task survived a rejected stale approval, and a call by exact process definition ID retained the original child policy while the run waited. Keep that deployment ID in the adapter's bindings. Projects can continue to refer to the portable policy revision. [Comparison with Conductor OSS](research/workflow-engine-comparison.md)
 
-The [architecture diagrams and logical data model](software-factory-data-model.md) define how a run, its decisions and the evidence they cite fit together.
+The architecture and logical model show deployment, approval delivery and the records that connect engine history to evidence. [Architecture diagrams and logical model](software-factory-data-model.md) · [Schema with keys and relationships](software-factory-model.dbml)
 
 ```mermaid
 flowchart LR
