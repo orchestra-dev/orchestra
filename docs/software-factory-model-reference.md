@@ -14,7 +14,7 @@ Workflow and evidence have different write rules. The factory admits a run under
 
 A stream keeps an identity stable across revisions. A record gives one revision an address. A reference can point to a relationship by targeting the record that asserts it. For example, evidence with a stance and an interpreter is a record. Citing it requires just a reference. The slot is sufficient until the relationship itself needs an independent history or provenance.
 
-A project supplies the security boundary even for an empty history. A key supplies uniqueness across independently written records, including records in different run streams. Folding that key into the record would make two aliases for one command or one publication shared across runs harder to constrain. The five tables are a design choice for these guarantees. Other physical encodings are possible.
+The current schema uses a project to group histories for configuration and access checks, including empty histories. The factory must enforce permissions on each read and action. A key supplies uniqueness across independently written records, including records in different run streams. Folding that key into the record would make two aliases for one command or one publication shared across runs harder to constrain. The five tables are a design choice for these guarantees. Other physical encodings are possible.
 
 ## Names in the ERD
 
@@ -22,11 +22,11 @@ Neo4j calls the two ends of a directed relationship *nodes* and gives the relati
 
 | Current table | Where the name comes from | Recommended vocabulary |
 | --- | --- | --- |
-| **Project** | The factory's name for the owner of a set of histories. | Keep **Project**. Engineering and Procurement can each own workflows, runs and evidence. |
+| **Project** | The factory's name for the owner of a set of histories. | Use **Project** for an independently governed configuration. Requiring one project per stream is an assumption of this ERD. |
 | **Stream** | Event stores use *stream* for an ordered history. KurrentDB calls its entries *events*. | Keep **Stream**. The factory also stores revisions of definitions in streams. [KurrentDB concepts](https://docs.kurrent.io/getting-started/concepts) |
 | **Record** | A storage name. A graph reader sees a node. The factory uses the same table for a published workflow, an observation and an event in a run. | Keep **Record** for the stored revision or occurrence. Call it a node when explaining a traversal. |
 | **Reference** | A factory name for a directed edge. The source record's type declares the roles that its outgoing edges may use. | Prefer **Edge**. With fields called `source_id`, `role` and `target_id`, the citation reads in order. |
-| **Key** | A factory name for an additional, scoped identifier for a record. The same table can identify an incoming message delivery or recognize a repeated request to complete a visit. | Prefer **Identifier**. It distinguishes this table from the primary-key and foreign-key labels elsewhere in the ERD. |
+| **Key** | A factory name for an additional, scoped identifier for a record. The same table can identify an incoming message delivery or recognize a repeated request to complete a visit. | Use **Identifier** for a registry of aliases. A native graph can keep a single retry key on the command itself. |
 
 The field guide uses the current schema names so you can read it alongside the drawing. If we adopt **Edge** and **Identifier**, I would also rename `Reference.record_id` to `source_id` and `Key.scope_id` to `scope_stream_id`. Those two names tell the reader which end of the edge a field identifies and what sets the scope for an identifier.
 
@@ -77,7 +77,7 @@ A stream position orders records in a history. An ordinal distinguishes links on
 | **Key.value** | `visit-5` | The text the writer looks up in that scheme. Here the writer derives it from the visit being completed. |
 | **Key.record_id** | `command-9` | The record that owns this identifier. A matching retry retrieves the same command. |
 
-The three values `run-42`, `complete-visit` and `visit-5` together reserve one name for `command-9`. The command can have additional identifiers. The provider's receipt establishes what happened when a command requested an external action.
+A retry can supply `run-42`, `complete-visit` and `visit-5` even if it never received the command ID. That tuple retrieves `command-9`. The command can have additional identifiers. The provider's receipt establishes what happened when a command requested an external action. [The same lookup in a native graph](software-factory-data-model.md#what-a-native-property-graph-would-store)
 
 ## Definition format
 

@@ -32,15 +32,40 @@ At admission, a new run stream starts with a record referring to the exact brief
 
 ## Data model
 
-The factory uses a **directed, typed graph** for evidence and execution history. A decision, a visit and an interpretation each have an identity. A role gives a connection its meaning and direction. A decision refers to its visit. An assessment cites an interpretation. The ERD shows one way to store those nodes and edges in relational tables.
+The factory uses a **directed, typed graph** for evidence and execution history. A decision, a visit and an interpretation each have an identity. A role gives a connection its meaning and direction. A decision refers to its visit. An assessment cites an interpretation. The figure shows the same citation as a native property graph and as rows in the candidate relational store.
 
-[![A decision in run 42 cites a Teams reply through an assessment, interpretation and observation. Below that example, the ERD shows Record as a node and Reference as an edge with its source, role, ordinal and target. Project, Stream and Key establish ownership, history and retry identity.](diagrams/software-factory/core-erd.png)](diagrams/software-factory/core-erd.png)
+[![A native CITES relationship connects assessment-2 to evidence-4. The ERD below stores this edge as a Reference row, requires one project per stream, and maps run-42, complete-visit and visit-5 to command-9.](diagrams/software-factory/core-erd.png)](diagrams/software-factory/core-erd.png)
 
 In the schema, `Record` is the graph node and `Reference` is its directed edge. The field guide follows the same example through every ERD column. It also compares the current table names with graph and event-store terminology. [21 fields with examples](software-factory-model-reference.md#field-guide) · [Entity names and proposed changes](software-factory-model-reference.md#names-in-the-erd)
 
+### What a native property graph would store
+
+A citation in this ERD takes two records and a reference row. In a Neo4j-style property graph it takes two nodes and a directed relationship. This pattern shows the same assessment and interpretation as the ERD. The IDs abbreviate stable application IDs. Neo4j recommends application-generated IDs for references that must outlive a transaction. [Property graph elements](https://neo4j.com/docs/getting-started/appendix/graphdb-concepts/) · [Neo4j element IDs](https://neo4j.com/docs/cypher-manual/current/functions/scalar/#functions-elementid)
+
+```cypher
+(:Assessment {id: 'assessment-2', outcome: 'met'})
+  -[:CITES {ordinal: 0}]->
+(:Interpretation {id: 'evidence-4'})
+```
+
+| Factory question | Current relational design | Native property graph option |
+| --- | --- | --- |
+| What does this assessment say? | `Record.value` contains `{"outcome":"met"}`. `Reference.role` gives the edge its name, `cites`. | The assessment node has an `outcome` property. The relationship has the type `CITES`. Keep an ordinal if citations occupy numbered slots under the assessment's definition. |
+| How do we read this the same way later? | The run pins the workflow revision. Each record's `type_id` pins its type definition. Events have unique positions in their run stream. | A run can point directly to its workflow revision and its visits. A node label identifies its kind. Where the meaning can change, keep a link to the exact type revision. Represent append order explicitly wherever the runtime relies on it. |
+| Is this visit completion a retry? | A `Key` row maps a name in the run to the command that reserved it. | Put the run ID and visit ID on a `Completion` node with a unique pair. The node's label supplies the operation kind. |
+| Which team uses this workflow? | Every stream has one `project_id`. Each project activates a release that routes requests to a workflow revision. | A team can have a versioned adoption of a release. Admission resolves the route and pins the workflow revision. An ownership edge is useful where an identifiable party actually governs something. |
+
+**What the identifier's value identifies.** Run 42 asks to complete visit 5. Before creating a command, the writer already knows the run `run-42`, the operation `complete-visit` and its input visit `visit-5`. The writer can therefore look up the same three values after a timeout, even if it never received the generated command ID. Here `Key.value` is the input string `visit-5`. The lookup returns `Key.record_id`, here `command-9`. By comparison, `Record.value` in the citation example holds the assessment's content. Calling both fields `value` hides that difference.
+
+In the native option, the writer supplies both identity properties on every completion. A composite uniqueness constraint prevents two completions with the same run and visit. On a retry, the writer checks that the existing command agrees with the request. A provider's later receipt can establish what effect the command had. If a single record accumulates several identifiers from different systems, a separately constrained identifier pointing to that record becomes useful. For the single completion lookup, the constrained properties suffice. Neo4j's property uniqueness check covers nodes that have all constrained properties. [Neo4j composite constraints](https://neo4j.com/docs/cypher-manual/current/schema/constraints/create-constraints/)
+
+**Project ownership and team adoption.** The current foreign key requires every stream to belong to one project. We introduced it so Engineering and Procurement could activate different workflows and control their configuration. Independent adoption requires a way to select a release for each team. It does not require assigning a single owner to every piece of evidence. Both runs can cite the same authorized Teams observation. The source's permissions govern access to the message. A person's grant to approve spec B is another fact again. Neo4j's graph model supplies nodes, labels, typed relationships and properties. Its access rules are configured separately. [Neo4j graph concepts](https://neo4j.com/docs/getting-started/appendix/graphdb-concepts/) · [Neo4j access control](https://neo4j.com/docs/operations-manual/current/authentication-authorization/access-control)
+
+**Design recommendation.** Keep each run's pinned workflow and each decision's evidence trail in the domain model. Put ownership, release selection and access checks where the factory makes those decisions. Give a project an identity when it has its own configuration or delegated authority. Treat a universal project parent and a general identifier registry as options for storage. The ERD documents both assumptions in the current candidate.
+
 ### Follow one edge
 
-Start at the highlighted `cites` arrow across the top. It connects `assessment-2` to `evidence-4`. The **Reference** table on the right shows the actual shape of that edge. Its source is the assessment, its role is `cites`, its ordinal is `0` for the first citation, and its target is the interpretation. Both endpoints are **Record** IDs. Follow the interpretation's `observation` link and then the observation's `source` link to recover the Teams message revision.
+Start at the highlighted `cites` arrow across the top. It connects `assessment-2` to `evidence-4`. The **Reference** table below it shows how the relational store represents that edge. Its source is the assessment, its role is `cites`, its ordinal is `0` for the first citation, and its target is the interpretation. Both endpoints are **Record** IDs. Follow the interpretation's `observation` link and then the observation's `source` link to recover the Teams message revision.
 
 The interpretation gets a node of its own because the assessment needs to cite a particular reading of the message. The same interpretation also links to the claim, the interpreter and the stance they took. Another reader can dispute the claim and give a later decision a different interpretation to cite. [Example records and reference roles](software-factory-model-reference.md#from-message-to-decision)
 

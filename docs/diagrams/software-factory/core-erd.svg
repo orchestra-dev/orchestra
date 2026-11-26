@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 930" role="img" aria-labelledby="title desc">
-  <title id="title">How the factory stores a graph</title>
-  <desc id="desc">An example citation path sits above a five-table ERD. Record stores a node and Reference stores a directed edge. Project owns Stream, Stream orders Record and Key recognizes a previous write. The highlighted cites edge connects assessment-2 to evidence-4.</desc>
+  <title id="title">A property graph and the factory ERD</title>
+  <desc id="desc">The labeled citation path shows a native property graph. The relational ERD below encodes the same CITES relationship in Reference and a completion lookup in Key. Key.value holds visit-5, which resolves under run-42 and complete-visit to command-9. A property graph can put the unique run and visit pair on the completion command.</desc>
   <rect x="0" y="0" width="1440" height="930" fill="#FFFFFF" stroke="none" stroke-width="1" />
-  <text x="44" y="62" font-family="Source Serif 4, Georgia, serif" font-weight="600" font-size="44" text-anchor="start" fill="#153140">How the factory stores a graph</text>
-  <text x="46" y="98" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="21" text-anchor="start" fill="#475D68">A workflow decision can cite a Teams reply. Read the trail across to see which records and references carry the citation.</text>
+  <text x="44" y="62" font-family="Source Serif 4, Georgia, serif" font-weight="600" font-size="44" text-anchor="start" fill="#153140">A property graph and the factory ERD</text>
+  <text x="46" y="98" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="21" text-anchor="start" fill="#475D68">A review cites a Teams reply. The citation is a native relationship above and one row in the Reference table below.</text>
   <rect x="44" y="120" width="1352" height="132" fill="#F4F7F7" stroke="none" stroke-width="1" />
-  <text x="61" y="149" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="21" text-anchor="start" fill="#153140">Approval in run 42</text>
-  <text x="270" y="149" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#475D68">Each box is a Record. Each arrow is a Reference, labeled with its role. IDs are abbreviated.</text>
+  <text x="61" y="149" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="21" text-anchor="start" fill="#146154">Native property graph</text>
+  <text x="307" y="149" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#475D68">Each box shows a node label and an application ID. Each arrow has a relationship type.</text>
   <rect x="62" y="168" width="166" height="61" fill="#FFFFFF" stroke="#ACBFC6" stroke-width="1" />
   <text x="74" y="193" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="20" text-anchor="start" fill="#153140">Decision</text>
   <text x="74" y="215" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">decision-8</text>
@@ -20,21 +20,22 @@
   <rect x="955" y="168" width="167" height="61" fill="#FFFFFF" stroke="#ACBFC6" stroke-width="1" />
   <text x="967" y="193" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="20" text-anchor="start" fill="#153140">Observation</text>
   <text x="967" y="215" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">observation-9</text>
-  <rect x="1221" y="168" width="156" height="61" fill="#FFFFFF" stroke="#ACBFC6" stroke-width="1" />
-  <text x="1233" y="193" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="20" text-anchor="start" fill="#153140">Teams reply</text>
-  <text x="1233" y="215" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">teams-message-v2</text>
+  <rect x="1218" y="168" width="174" height="61" fill="#FFFFFF" stroke="#ACBFC6" stroke-width="1" />
+  <text x="1230" y="193" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="20" text-anchor="start" fill="#153140">MessageRevision</text>
+  <text x="1230" y="215" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">teams-message-v2</text>
   <polyline points="228.00,200.00 343.00,200.00" fill="none" stroke="#475D68" stroke-width="1.6" />
   <polyline points="334.00,204.00 343.00,200.00 334.00,196.00" fill="none" stroke="#475D68" stroke-width="1.6" />
-  <text x="285.5" y="190" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="17" text-anchor="middle" fill="#475D68">assessment</text>
+  <text x="285.5" y="190" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="17" text-anchor="middle" fill="#475D68">ASSESSMENT</text>
   <polyline points="517.00,200.00 638.00,200.00" fill="none" stroke="#146154" stroke-width="2.7" />
   <polyline points="629.00,204.00 638.00,200.00 629.00,196.00" fill="none" stroke="#146154" stroke-width="2.7" />
-  <text x="577.5" y="190" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="17" text-anchor="middle" fill="#146154">cites</text>
+  <text x="577.5" y="190" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="17" text-anchor="middle" fill="#146154">CITES</text>
   <polyline points="818.00,200.00 955.00,200.00" fill="none" stroke="#475D68" stroke-width="1.6" />
   <polyline points="946.00,204.00 955.00,200.00 946.00,196.00" fill="none" stroke="#475D68" stroke-width="1.6" />
-  <text x="886.5" y="190" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="17" text-anchor="middle" fill="#475D68">observation</text>
-  <polyline points="1122.00,200.00 1221.00,200.00" fill="none" stroke="#475D68" stroke-width="1.6" />
-  <polyline points="1212.00,204.00 1221.00,200.00 1212.00,196.00" fill="none" stroke="#475D68" stroke-width="1.6" />
-  <text x="1171.5" y="190" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="17" text-anchor="middle" fill="#475D68">source</text>
+  <text x="886.5" y="190" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="17" text-anchor="middle" fill="#475D68">OBSERVATION</text>
+  <polyline points="1122.00,200.00 1218.00,200.00" fill="none" stroke="#475D68" stroke-width="1.6" />
+  <polyline points="1209.00,204.00 1218.00,200.00 1209.00,196.00" fill="none" stroke="#475D68" stroke-width="1.6" />
+  <text x="1170.0" y="190" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="17" text-anchor="middle" fill="#475D68">SOURCE</text>
+  <text x="46" y="281" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="20" text-anchor="start" fill="#194F71">Relational ERD</text>
   <g id="table-Project">
     <rect x="79" y="293" width="276" height="128" fill="#FFFFFF" stroke="#435A67" stroke-width="1.1" />
     <rect x="79.7" y="293.7" width="274.6" height="65" fill="#F0F4F5" stroke="none" stroke-width="1" />
@@ -122,20 +123,24 @@
     <rect x="519" y="621" width="346" height="176" fill="#FFFFFF" stroke="#855124" stroke-width="1.1" />
     <rect x="519.7" y="621.7" width="344.6" height="65" fill="#FBF2E7" stroke="none" stroke-width="1" />
     <text x="533" y="651" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="27" text-anchor="start" fill="#855124">Key</text>
-    <text x="533" y="675" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="17" text-anchor="start" fill="#855124">Recognizes a request across retries.</text>
+    <text x="533" y="675" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="17" text-anchor="start" fill="#855124">A second name for an existing record.</text>
     <polyline points="519.00,687.00 865.00,687.00" fill="none" stroke="#CEDDDF" stroke-width="1" />
     <text x="531" y="711" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#855124">FK</text>
     <text x="574" y="711" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">record_id</text>
-    <text x="851" y="711" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">uuid</text>
+    <text x="681" y="711" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">uuid</text>
+    <text x="748" y="711" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#855124">command-9</text>
     <text x="531" y="735" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#855124">PK FK</text>
     <text x="574" y="735" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">scope_id</text>
-    <text x="851" y="735" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">uuid</text>
+    <text x="681" y="735" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">uuid</text>
+    <text x="748" y="735" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#855124">run-42</text>
     <text x="531" y="759" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#855124">PK</text>
     <text x="574" y="759" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">namespace</text>
-    <text x="851" y="759" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">text</text>
+    <text x="681" y="759" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">text</text>
+    <text x="748" y="759" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#855124">complete-visit</text>
     <text x="531" y="783" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#855124">PK</text>
     <text x="574" y="783" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">value</text>
-    <text x="851" y="783" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">text</text>
+    <text x="681" y="783" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">text</text>
+    <text x="748" y="783" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#855124">visit-5</text>
   </g>
   <g data-parent="Project" id="fk-Stream-project_id">
     <polyline points="79.00,607.00 46.00,607.00 46.00,377.00 79.00,377.00" fill="none" stroke="#435A67" stroke-width="1.8" />
@@ -169,15 +174,17 @@
     <text x="449" y="716" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="middle" fill="#855124">scope</text>
   </g>
   <text x="471" y="365" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="middle" fill="#194F71">pins its type</text>
-  <text x="80" y="453" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16.5" text-anchor="start" fill="#475D68">Engineering owns the history of run 42.</text>
-  <text x="1032" y="517" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="22" text-anchor="start" fill="#146154">Why give an interpretation an ID?</text>
-  <text x="1032" y="547" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">Two readers may disagree about the same</text>
-  <text x="1032" y="571" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">reply. Each reading gets its own Record.</text>
-  <text x="1032" y="595" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">The decision can then cite the one it used.</text>
-  <text x="1032" y="664" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="22" text-anchor="start" fill="#855124">What happens on a retry?</text>
-  <text x="1032" y="694" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">In run 42, the key for completing visit 5</text>
-  <text x="1032" y="718" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">identifies one command record. A retry can</text>
-  <text x="1032" y="742" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">use that key to find the original command.</text>
+  <text x="80" y="450" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">The ERD requires one project per stream.</text>
+  <text x="80" y="472" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">The graph can link teams to the workflow</text>
+  <text x="80" y="492" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">revisions they adopt.</text>
+  <text x="1032" y="517" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="22" text-anchor="start" fill="#146154">The same citation</text>
+  <text x="1032" y="547" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">Above, CITES is a relationship type.</text>
+  <text x="1032" y="571" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">Here, cites is the role in a Reference row.</text>
+  <text x="1032" y="595" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">Both link assessment-2 to evidence-4.</text>
+  <text x="1032" y="664" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="22" text-anchor="start" fill="#855124">The same retry in a property graph</text>
+  <text x="1032" y="694" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">A Completion node can carry runId = run-42</text>
+  <text x="1032" y="718" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">and visitId = visit-5. A uniqueness constraint</text>
+  <text x="1032" y="742" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">on the pair lets a retry find command-9.</text>
   <polyline points="46.00,827.00 1394.00,827.00" fill="none" stroke="#CEDDDF" stroke-width="1" />
   <text x="46" y="859" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="21" text-anchor="start" fill="#153140">Reading the ERD</text>
   <text x="222" y="859" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">Each arrow starts at an FK and points to one row by its primary key. A parent row can have zero or many referring rows.</text>
