@@ -26,14 +26,14 @@ Publishing a project definition changes what newly admitted runs do without rede
 
 ## Record definitions
 
-Every table has a one-word name. A foreign key can name the role it plays. For example, an observation's `source_snapshot_id` identifies the version it read, while its `about_snapshot_id` can identify the version it concerns. The ERD shows all 41 tables. Its top rows connect the workflow definition to the records for an individual run. [Schema and constraints](software-factory-model.dbml)
+Every table has a one-word name. A foreign key can name the role it plays. For example, an observation's `source_snapshot_id` identifies the version it read, while its `about_snapshot_id` can identify the version it concerns. The ERD shows all 37 tables. Its top rows connect the workflow definition to the records for an individual run. [Schema and constraints](software-factory-model.dbml)
 
 ### Work and authority (8)
 
 | Records | What one row means |
 | --- | --- |
 | `Project`, `Actor`, `Grant` | A project owns work and policy. An actor identifies a person or service within an identity namespace. A grant gives one actor an action within a project, a scope and an effective period. A grant keeps its grantee, issuer, action and scope. Revocation records its time. A reassignment creates a new grant. |
-| `Item`, `Brief`, `Link` | An item is a continuing piece of work. A brief records one revision of its intent, kind and owner. The item selects its current brief. A link is one directed, typed relationship between items. |
+| `Item`, `Brief`, `Link` | An item is a continuing piece of work. A brief records one revision of its intent, kind and owner. Its optional input snapshot pins the artifact or input manifest supplied with the work. The item selects its current brief. A link is one directed, typed relationship between items. |
 | `Criterion`, `Requirement` | A criterion defines one version of an acceptance statement. A requirement assigns that exact criterion to a brief. Several briefs can share it. |
 
 ### Definitions and activation (11)
@@ -74,14 +74,15 @@ At admission, follow `Brief.item_id` to `Item.project_id`, select that project's
 
 The factory checks current authority and the intended audience before returning a passage, a summary or an answer. A citation can retain its identity after retention rules remove its excerpt. Connectors for Teams, Outlook, a repository and CI can supply observations under different access scopes within the same case. [Knowledge gathering across internal systems](research/knowledge-gathering.md#worked-example-across-internal-systems)
 
-### Factory evaluation (4, optional)
+## Scoring as a workflow
 
-| Records | What one row means |
-| --- | --- |
-| `Case`, `Scorer` | A case pins one version of a benchmark's starting inputs and success criteria. A scorer pins one version of the rubric and its implementation. |
-| `Trial`, `Score` | A trial is one planned or attempted repetition of a case against a deployment, with its comparison group, outcome, cost and run if one started. A score links the trial and scorer to the observation containing that judgment. A blocked trial can have no run or score. |
+For a patch review, Engineering publishes a workflow called `score@1`. Its `grade` step pins the skill `acceptance-rubric@2` and requests a capability whose output contract defines the score and scale. The project's release routes the work kind `score` to this workflow. A brief points to the patch through `input_snapshot_id`. Admission checks access to that snapshot and pins the brief, workflow and activation on the run.
 
-Projects can add these four tables when they start comparing releases against a fixed task set. Use test provider bindings for simulated effects and verify that the trial's run uses its recorded deployment. A later adoption decision can cite an evaluation observation through the same evidence model. [Warp factory evaluations](research/configurable-software-factories.md#how-warp-evaluates-changes-to-the-factory)
+The grader returns a report saying which four of five acceptance checks passed. Record one observation with that report as its source snapshot, the patch as its subject (`about_snapshot_id`), and the producing attempt as its provenance. The structured value can hold `{"passed": 4, "total": 5}`. The attempt leads back through the operation and visit to the scoring step, pinned skill and run. The delivery workflow can use a rule requiring five passing checks. If it records a decision, its assessment can cite evidence for the claim that the patch met four checks.
+
+For a benchmark, use a snapshot of the fixed case inputs and expected result. Run the baseline and candidate on those inputs, then grade their output snapshots with the same scoring workflow and rubric. A brief can point to a versioned input manifest when the grader needs several inputs, such as the case, output snapshot and producing run ID. The project defines and validates that manifest's fields. Keep the release under test and the release used for grading identifiable through their respective runs.
+
+A planned repetition can have a brief before admission. Each admitted repetition gets a run. A worker retry stays an attempt within that run. A blocked run can have an observed blocker and no grade. Costs, when reported, are observations with an amount and currency. A comparison report reads the runs and observations. If the project requires one published grade per rubric and repetition, its scoring step supplies a stable operation key and selects the confirmed result on replay. [Warp benchmark examples](research/configurable-software-factories.md#how-warp-evaluates-changes-to-the-factory)
 
 ## Where the model got smaller
 
@@ -93,7 +94,7 @@ Projects can add these four tables when they start comparing releases against a 
 
 When the runtime uses its own instance IDs, the writer makes a canonical, reversible locator from the pinned target and the native ID. For example, encode the UTF-8 bytes of each component in unpadded base64url and join the two encodings with a dot, using the same convention for all targets. This preserves target-local IDs and lets the unique locator constraint reject a second binding to the same execution. A runtime that addresses executions by the factory run ID leaves the locator empty. The confirmed start command remains the record of when the start was acknowledged.
 
-The original 42 tables become 41. Seven tables use composite primary keys to record associations. They are Link, Requirement, Usage, Endpoint, Answer, Citation and Score. For example, embedding evidence IDs in an assessment would sacrifice a foreign key for each citation. Moving the assessment ID onto evidence would prevent two assessments citing the same interpretation. Collapsing a decision into a transition would hide the interval between the owner approving B and the runtime confirming that the visit advanced. The audit gives the sources and design rationale for each original entity. [Entity provenance audit](research/software-factory-model-provenance.md)
+Moving evaluation into project workflows removed Case, Scorer, Trial and Score. This leaves 37 tables. The scoring workflow defines its output contract and repetition policy. The generic schema enforces the input snapshot reference and the identity of the run and its observations. Six tables use composite primary keys to record associations. They are Link, Requirement, Usage, Endpoint, Answer and Citation. For example, embedding evidence IDs in an assessment would sacrifice a foreign key for each citation. Moving the assessment ID onto evidence would prevent two assessments citing the same interpretation. Collapsing a decision into a transition would hide the interval between the owner approving B and the runtime confirming that the visit advanced. The audit gives the sources and design rationale for each original entity. [Entity provenance audit](research/software-factory-model-provenance.md)
 
 ## Consistency at the write boundary
 

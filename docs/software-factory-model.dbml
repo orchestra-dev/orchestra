@@ -75,6 +75,7 @@ Table Brief {
   revision_no int [not null]
   work_kind text [not null]
   intent text [not null]
+  input_snapshot_id uuid [ref: > Snapshot.id]
   owner_actor_id uuid [ref: > Actor.id]
   created_at timestamp [not null]
   indexes {
@@ -408,49 +409,4 @@ Table Citation {
   assessment_id uuid [not null, ref: > Assessment.id]
   evidence_id uuid [not null, ref: > Evidence.id]
   indexes { (assessment_id, evidence_id) [pk] }
-}
-
-Table Case {
-  id uuid [pk]
-  project_id uuid [not null, ref: > Project.id]
-  case_key text [not null]
-  revision_no int [not null]
-  inputs_manifest json [not null]
-  success_criteria json [not null]
-  indexes { (project_id, case_key, revision_no) [unique] }
-}
-
-Table Scorer {
-  id uuid [pk]
-  project_id uuid [not null, ref: > Project.id]
-  scorer_key text [not null]
-  revision_no int [not null]
-  rubric json [not null]
-  implementation_ref text [not null]
-  indexes { (project_id, scorer_key, revision_no) [unique] }
-}
-
-Table Trial {
-  id uuid [pk]
-  case_id uuid [not null, ref: > Case.id]
-  deployment_id uuid [not null, ref: > Deployment.id]
-  comparison_key text [not null]
-  repetition int [not null]
-  run_id uuid [unique, ref: - Run.id]
-  outcome text [not null]
-  cost_amount decimal
-  cost_currency text
-  checks {
-    `repetition > 0`
-    `outcome IN ('planned', 'running', 'finished', 'blocked', 'cancelled')`
-    `(cost_amount IS NULL) = (cost_currency IS NULL)`
-  }
-  indexes { (comparison_key, case_id, deployment_id, repetition) [unique] }
-}
-
-Table Score {
-  trial_id uuid [not null, ref: > Trial.id]
-  scorer_id uuid [not null, ref: > Scorer.id]
-  observation_id uuid [not null, ref: > Observation.id]
-  indexes { (trial_id, scorer_id) [pk] }
 }

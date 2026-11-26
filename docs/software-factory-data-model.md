@@ -25,9 +25,11 @@ An item belongs to its project. When a brief for that item arrives, admission re
 
 A project can select several workflows by using different work kinds in one release. Two projects can also select the same published revision and supply their own policies. `Project` scopes configuration and work. Team membership would be a separate concern if the factory later needs to model it. [Selection and validation rules](software-factory-model-reference.md#workflow-selection)
 
+A check used only during delivery can be a step in the delivery workflow. To score patches independently or repeat the check against saved outputs, Engineering can publish `score@1` with one step that applies a pinned rubric to the input snapshot on a brief. Its run produces an `Observation`, for example “4 of 5 acceptance checks passed” for a specific patch. If the delivery workflow requires all five, its review stays open. Procurement can define a different rubric and acceptance rule on the same factory. [Scoring as a workflow](software-factory-model-reference.md#scoring-as-a-workflow)
+
 ## Data model
 
-[![All 41 entities in a crow's-foot ERD. The top rows show Project, Workflow, Step, Rule and Endpoint above their execution records. A dashed line marks the release manifest's workflow selection.](diagrams/software-factory/core-erd.png)](diagrams/software-factory/core-erd.png)
+[![All 37 entities in a crow's-foot ERD. The top rows show Project, Workflow, Step, Rule and Endpoint above their execution records. A dashed line marks the release manifest's workflow selection.](diagrams/software-factory/core-erd.png)](diagrams/software-factory/core-erd.png)
 
 The top row shows the definition. Read down from **Workflow** to **Run**, **Step** to **Visit**, and **Rule** to **Transition** to see the corresponding execution records. Solid lines show selected foreign-key relationships. The dashed line shows a reference inside the release manifest that the factory validates at publication. [Zoomable PDF](diagrams/software-factory/software-factory-diagrams.pdf) · [Every column and foreign key](software-factory-model.dbml)
 
