@@ -61,7 +61,7 @@ These are logical responsibilities. They can begin as modules in one application
 
 For the first execution adapter I would use Flowable. In the engine trial, its human task survived a rejected stale approval, and a call by exact process definition ID retained the original child policy while the run waited. Keep that deployment ID in the adapter's bindings. Projects can continue to refer to the portable policy revision. [Comparison with Conductor OSS](research/workflow-engine-comparison.md)
 
-The architecture and logical model show deployment, approval delivery and the records that connect engine history to evidence. [Architecture diagrams and logical model](software-factory-data-model.md) · [Schema with keys and relationships](software-factory-model.dbml)
+The overview traces an approval through the records that connect engine history to evidence. [Architecture and core data model](software-factory-data-model.md) · [Schema with keys and relationships](software-factory-model.dbml)
 
 [![A run follows a workflow revision and records decisions supported by observations.](diagrams/software-factory/foundations.png)](diagrams/software-factory/foundations.png)
 
