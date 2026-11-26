@@ -2,43 +2,41 @@
 
 [Open the architecture and ERD together (two-page PDF)](diagrams/software-factory/software-factory-diagrams.pdf)
 
-## Architecture
+## Data model
 
-A project publishes a **Release** that pins the workflow and policy for each kind of work it accepts. When the factory admits a **Run**, it pins the release through its activation. The workflow can ask for evidence. A scoped connector can read a source directly or accept a delivery. A reply in Teams, an Outlook message and a verification result can all supply observations about the same change.
+**A stream has a history. A record captures one fact in that history. A reference says how that fact relates to another.** A workflow revision, an arrival at a step, a source observation and a review decision all fit this representation. Each has its own identity, a pinned type and the exact references needed to interpret it.
 
-[![Release rules and source evidence meet at the decision handler. The runtime reports visit history and the worker returns the publication receipt.](diagrams/software-factory/architecture.png)](diagrams/software-factory/architecture.png)
+[![Five-table ERD. Project owns Stream, Stream orders Record, Reference connects a record to a target record, and Key binds a scoped external or retry identity to a record.](diagrams/software-factory/core-erd.png)](diagrams/software-factory/core-erd.png)
 
-The two graphs meet at a **Decision**. Follow the execution graph to see which visit the owner authorized and whether it advanced. Follow the citations to see what the owner approved and which source supports that interpretation. The runtime can share the factory process or run behind a service boundary. The contract covers preparing a release, starting a run, inspecting or signaling a visit, and reading its history. [Runtime and deployment contract](software-factory-model-reference.md#runtime-contract)
+| Table | What one row means |
+| --- | --- |
+| **Project** | An ownership and access boundary, such as Engineering or Procurement. |
+| **Stream** | A stable, named history within a project, such as the revisions of one workflow, the captures of a Teams message, or the events of one run. |
+| **Record** | One immutable revision or occurrence at a position in a stream. Its type is itself an exact record, so the meaning of an old result can be recovered. |
+| **Reference** | One named connection from a record to an exact target record. A decision can cite several interpretations, and several decisions can use the same interpretation. |
+| **Key** | A name reserved for one record within a scope. The project can recognize the same requested publication across runs, and a connector can recognize a redelivered message. |
+
+The first three concepts to follow on the ERD are **Stream**, **Record** and **Reference**. **Project** determines whose history it is. **Key** lets a writer recognize work it has already committed. [Editable vector ERD](diagrams/software-factory/core-erd.svg) · [Schema with every field and constraint](software-factory-model.dbml)
 
 ## Where a workflow lives
 
-A workflow lives in **Definition**. Each row has an owner, kind, key, revision, pinned schema and immutable body. Engineering's `delivery@3` has kind `workflow`. Its body contains keyed steps and rules, including the input and output steps for each rule. A visit records the step key within the workflow revision pinned by its run. A second arrival at the same step creates a new visit.
+Engineering publishes the third revision in its `workflows/delivery` stream. The record contains the step keys, rules and conditions. Named references pin its reusable skills, capability contracts and predicates. Procurement publishes its own `workflows/onboarding` stream. Both can accept work called `request`.
 
-The same catalog holds skills, capability contracts and knowledge vocabulary. For example, Procurement can declare a supplier-verification observation with a registry number and check date. Its approval rule can require that observation for the supplier under review. The citation records the exact interpretation of the registry report used for the decision. A team can publish a new subject type, claim predicate or evidence stance and use it in its workflow. The knowledge graph retains the exact vocabulary revisions it used. The factory needs an implementation for each executable operation, such as waiting for a reply or invoking a provider. Teams compose those operations in their definitions. [Definition format and validation](software-factory-model-reference.md#definition-format)
-
-Suppose Engineering and Procurement each administer their own processes. Give each a **Project**. Both can accept work with the kind `request`.
-
-| Project | Workflow selected for a request | Steps defined by that workflow |
+| Project | What its release selects for a request | Steps in the selected record |
 | --- | --- | --- |
-| Engineering | `delivery@3` | Specify the change, implement it, review it, release it |
-| Procurement | `onboarding@2` | Collect supplier documents, verify the supplier, approve onboarding |
+| Engineering | Delivery revision 3 | Specify, implement, review, release |
+| Procurement | Onboarding revision 2 | Collect documents, verify supplier, approve |
 
-An item belongs to its project. When a brief for that item arrives, admission reads the project's active release and looks up the brief's `work_kind` in the manifest. For an Engineering request, it writes a `Run` with the ID of `delivery@3`, the activation ID and the brief ID. A Procurement request follows the same lookup and pins `onboarding@2`. Each `Visit` identifies a step in the pinned workflow. If Engineering activates a release selecting `delivery@4`, its next request gets revision 4. Its existing run continues on revision 3.
+At admission, a new run stream starts with a record referring to the exact brief, workflow and activation. Each visit records its local step key. If Engineering publishes revision 4 while a review waits, the existing run still resolves `review` in revision 3. Procurement can later share that same revision through an authorized reference. [Definition format and admission rules](software-factory-model-reference.md#definition-format)
 
-A project can select several workflows by using different work kinds in one release. Two projects can also select the same published revision and supply their own policies. `Project` scopes configuration and work. Team membership would be a separate concern if the factory later needs to model it. [Selection and validation rules](software-factory-model-reference.md#workflow-selection)
+## Where the two graphs meet
 
-A check used only during delivery can be a step in the delivery workflow. To score patches independently or repeat the check against saved outputs, Engineering can publish `score@1` with one step that applies a pinned rubric to the input snapshot on a brief. Its run produces an `Observation`, for example “4 of 5 acceptance checks passed” for a specific patch. If the delivery workflow requires all five, its review stays open. Procurement can define a different rubric and acceptance rule on the same factory. [Scoring as a workflow](software-factory-model-reference.md#scoring-as-a-workflow)
+An owner replies “approved” in Teams while Engineering is reviewing spec B. Intake captures that message revision. An **observation** refers to the capture and identifies the passage. A **claim** says the owner approved B. An **evidence** record refers to the observation, claim, interpreter and stance. A **decision** can cite that interpretation through its assessment and identify the grant and exact visit it authorized.
 
-## Data model
+If someone reads the same reply differently, they can append a second interpretation. The earlier citation continues to resolve to the first. If the runtime later reports that the visit advanced, that is a separate record in the run stream. The state graph follows the causal references among execution records. The knowledge graph follows provenance and interpretation. A citation connects them. [Worked approval and recovery cases](software-factory-model-reference.md#from-message-to-decision)
 
-[![All 28 entities in a crow's-foot ERD. The top rows show the versioned Definition, the release selecting it, and the run, visits and transitions that used it. A dashed line marks the release manifest's workflow selection.](diagrams/software-factory/core-erd.png)](diagrams/software-factory/core-erd.png)
+## Architecture
 
-The top row shows the definition. Follow **Definition** to **Run**. A **Visit** records an arrival at a step in that definition, and a **Transition** records the firing of a rule. Solid lines show selected foreign-key relationships. The dashed line shows a reference inside the release manifest that the factory validates at publication. [Zoomable PDF](diagrams/software-factory/software-factory-diagrams.pdf) · [Every column and foreign key](software-factory-model.dbml)
+[![A pinned project workflow and scoped source evidence meet at the decision handler. The runtime returns execution history. A worker returns the external provider receipt.](diagrams/software-factory/architecture.png)](diagrams/software-factory/architecture.png)
 
-Read a run through its **Definition**, **Visit** and **Decision**. Read the supporting knowledge through **Observation**, **Claim** and **Evidence**. A decision joins the two through its citations. Consider an owner who replies "approved" while a review waits for spec B.
-
-1. **Snapshot** identifies the exact version of the message. **Observation** records its relevant passage. **Claim** says the owner approved spec B. **Evidence** records who interpreted that passage as supporting that claim.
-2. **Decision** names the grant, rule and target snapshot for B. An **Assessment** records whether the criterion was met. A **Citation** links it to the evidence used at the time.
-3. A **Command** addresses the waiting **Visit**. Once the runtime reports that the visit advanced, the factory records the **Transition**. If a worker then publishes B and loses the reply, a second **Attempt** can look up the receipt for the same **Operation**.
-
-The research supports behaviors such as invalidating a review when its brief changes and recovering a publication receipt after a lost reply. The table boundaries, names and keys are our design. The audit traces every original entity to a source, explains the local design choice, and identifies what still needs validation. [Entity provenance audit](research/software-factory-model-provenance.md) · [Simplifications and retained relationships](software-factory-model-reference.md#where-the-model-got-smaller)
+A runtime may share the factory process or implement the execution contract as a separate service. A capability provider handles an actual read or effect. Ordinary changes to workflows, criteria, scoring rubrics and knowledge vocabulary publish as data. A new kind of external effect requires an implementation. [Runtime contract](software-factory-model-reference.md#runtime-contract) · [Research and historical entity mappings](research/software-factory-model-provenance.md)

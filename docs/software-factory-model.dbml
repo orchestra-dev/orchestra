@@ -3,332 +3,42 @@ Table Project {
   name text [not null]
 }
 
-Table Release {
-  id uuid [pk]
-  project_id uuid [not null, ref: > Project.id]
-  revision_no int [not null]
-  language_version text [not null]
-  manifest json [not null]
-  content_digest text [not null]
-  indexes {
-    (project_id, revision_no) [unique]
-    (project_id, id) [unique]
-  }
-}
-
-Table Deployment {
-  id uuid [pk]
-  release_id uuid [not null, ref: > Release.id]
-  runtime_target text [not null]
-  runtime_kind text [not null]
-  runtime_version text [not null]
-  resolved_definitions json [not null]
-  artifact_digest text [not null]
-  deployed_at timestamp [not null]
-  indexes { (release_id, id) [unique] }
-}
-
-Table Activation {
-  id uuid [pk]
-  project_id uuid [not null, ref: > Project.id]
-  release_id uuid [not null]
-  deployment_id uuid [not null]
-  sequence_no int [not null]
-  activated_by uuid [not null, ref: > Actor.id]
-  activated_at timestamp [not null]
-  indexes { (project_id, sequence_no) [unique] }
-}
-
-Ref: Activation.(project_id, release_id) > Release.(project_id, id)
-
-Ref: Activation.(release_id, deployment_id) > Deployment.(release_id, id)
-
-Table Actor {
-  id uuid [pk]
-  identity_namespace text [not null]
-  native_id text [not null]
-  kind text [not null]
-  indexes { (identity_namespace, native_id) [unique] }
-}
-
-Table Grant {
-  id uuid [pk]
-  project_id uuid [not null, ref: > Project.id]
-  actor_id uuid [not null, ref: > Actor.id]
-  issuer_id uuid [not null, ref: > Actor.id]
-  action text [not null]
-  scope_ref text [not null]
-  valid_from timestamp [not null]
-  valid_until timestamp
-  revoked_at timestamp
-}
-
-Table Item {
-  id uuid [pk]
-  project_id uuid [not null, ref: > Project.id]
-  current_brief_id uuid
-}
-
-Table Brief {
-  id uuid [pk]
-  item_id uuid [not null, ref: > Item.id]
-  revision_no int [not null]
-  work_kind text [not null]
-  intent text [not null]
-  input_snapshot_id uuid [ref: > Snapshot.id]
-  owner_actor_id uuid [ref: > Actor.id]
-  created_at timestamp [not null]
-  indexes {
-    (item_id, revision_no) [unique]
-    (item_id, id) [unique]
-  }
-}
-
-Ref: Item.(id, current_brief_id) > Brief.(item_id, id)
-
-Table Link {
-  from_item_id uuid [not null, ref: > Item.id]
-  relation text [not null]
-  to_item_id uuid [not null, ref: > Item.id]
-  indexes { (from_item_id, relation, to_item_id) [pk] }
-}
-
-Table Definition {
-  id uuid [pk]
-  project_id uuid [not null, ref: > Project.id]
-  kind text [not null]
-  definition_key text [not null]
-  revision_no int [not null]
-  schema_ref text [not null]
-  body json [not null]
-  content_digest text [not null]
-  indexes { (project_id, kind, definition_key, revision_no) [unique] }
-}
-
-Table Binding {
-  id uuid [pk]
-  project_id uuid [not null, ref: > Project.id]
-  capability_id uuid [not null, ref: > Definition.id]
-  provider_key text [not null]
-  provider_version text [not null]
-  provider_instance_ref text [not null]
-  scope_ref text [not null]
-}
-
-Table Run {
-  id uuid [pk]
-  activation_id uuid [not null, ref: > Activation.id]
-  brief_id uuid [not null, ref: > Brief.id]
-  workflow_id uuid [not null, ref: > Definition.id]
-  predecessor_run_id uuid [ref: > Run.id]
-  handoff_decision_id uuid [ref: > Decision.id]
-  admitted_at timestamp [not null]
-  checks { `(predecessor_run_id IS NULL) = (handoff_decision_id IS NULL)` }
-}
-
-Table Transition {
-  id uuid [pk]
-  run_id uuid [not null, ref: > Run.id]
-  rule_key text [not null]
-  decision_id uuid [unique]
-  occurrence_key text [not null]
-  sequence_no int [not null]
-  occurred_at timestamp [not null]
-  indexes {
-    (run_id, sequence_no) [unique]
-    (run_id, occurrence_key) [unique]
-    (run_id, id) [unique]
-  }
-}
-
-Table Visit {
-  id uuid [pk]
-  run_id uuid [not null, ref: > Run.id]
-  step_key text [not null]
-  opened_by uuid [not null]
-  consumed_by uuid
-  visit_key text [not null]
-  expected_snapshot_id uuid [ref: > Snapshot.id]
-  branch_scope text [not null]
-  wake_key text
-  waiting_brief_id uuid [ref: > Brief.id]
-  deadline timestamp
-  indexes {
-    (run_id, visit_key) [unique]
-    (run_id, id) [unique]
-  }
-  checks { `consumed_by IS NULL OR consumed_by <> opened_by` }
-}
-
-Ref: Visit.(run_id, opened_by) > Transition.(run_id, id)
-Ref: Visit.(run_id, consumed_by) > Transition.(run_id, id)
-
-Table Decision {
-  id uuid [pk]
-  run_id uuid [not null, ref: > Run.id]
-  rule_key text [not null]
-  visit_id uuid
-  answer_value text [not null]
-  policy_ref text
-  grant_id uuid [not null, ref: > Grant.id]
-  target_snapshot_id uuid [ref: > Snapshot.id]
-  decided_at timestamp [not null]
-  rationale text [not null]
-  indexes {
-    (run_id, id) [unique]
-    (run_id, visit_id, id) [unique]
-  }
-}
-
-Ref: Decision.(run_id, visit_id) > Visit.(run_id, id)
-Ref: Transition.(run_id, decision_id) > Decision.(run_id, id)
-
-Table Command {
-  id uuid [pk]
-  run_id uuid [not null, ref: > Run.id]
-  kind text [not null]
-  command_key text [not null]
-  target_visit_id uuid [unique]
-  decision_id uuid [unique]
-  status text [not null]
-  receipt_ref text
-  confirmed_at timestamp
-  instance_locator text [unique]
-  created_at timestamp [not null]
-  checks {
-    `(status = 'confirmed') = (confirmed_at IS NOT NULL)`
-    `instance_locator IS NULL OR (kind = 'start_run' AND status = 'confirmed')`
-    `kind IN ('start_run', 'complete_wait')`
-    `(kind = 'start_run' AND command_key = 'start' AND target_visit_id IS NULL AND decision_id IS NULL) OR (kind = 'complete_wait' AND target_visit_id IS NOT NULL AND decision_id IS NOT NULL)`
-    `status IN ('pending', 'confirmed', 'unresolved', 'obsolete')`
-  }
-  indexes { (run_id, command_key) [unique] }
-}
-
-Ref: Command.(run_id, target_visit_id) > Visit.(run_id, id)
-Ref: Command.(run_id, target_visit_id, decision_id) > Decision.(run_id, visit_id, id)
-
-Table Assessment {
-  id uuid [pk]
-  decision_id uuid [not null, ref: > Decision.id]
-  criterion_id uuid [ref: > Definition.id]
-  outcome text [not null]
-  reason text [not null]
-}
-
-Table Operation {
-  id uuid [pk]
-  project_id uuid [not null, ref: > Project.id]
-  visit_id uuid [not null, ref: > Visit.id]
-  authorizing_decision_id uuid [ref: > Decision.id]
-  requested_for_actor_id uuid [not null, ref: > Actor.id]
-  audience_ref text [not null]
-  capability_id uuid [not null, ref: > Definition.id]
-  operation_key text [not null]
-  inputs json [not null]
-  preconditions json [not null]
-  status text [not null]
-  indexes { (project_id, operation_key) [unique] }
-}
-
-Table Attempt {
-  id uuid [pk]
-  operation_id uuid [not null, ref: > Operation.id]
-  binding_id uuid [not null, ref: > Binding.id]
-  attempt_no int [not null]
-  mode text [not null]
-  started_at timestamp [not null]
-  ended_at timestamp
-  result_kind text
-  resolved_worker_profile json
-  external_ref text
-  indexes { (operation_id, attempt_no) [unique] }
-}
-
-Table Connection {
-  id uuid [pk]
-  project_id uuid [not null, ref: > Project.id]
-  source_namespace text [not null]
-  scope_ref text [not null]
-}
-
-Table Delivery {
-  id uuid [pk]
-  connection_id uuid [not null, ref: > Connection.id]
-  delivery_key text [not null]
-  thread_ref text
-  reply_brief_id uuid [ref: > Brief.id]
-  received_at timestamp [not null]
-  indexes { (connection_id, delivery_key) [unique] }
-}
-
-Table Subject {
+Table Stream {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
   namespace text [not null]
-  canonical_key text [not null]
-  indexes { (project_id, namespace, canonical_key) [unique] }
+  stream_key text [not null]
+  indexes { (project_id, namespace, stream_key) [unique] }
 }
 
-Table Snapshot {
+Table Record {
   id uuid [pk]
-  subject_id uuid [not null, ref: > Subject.id]
-  type_id uuid [not null, ref: > Definition.id]
-  revision_key text [not null]
-  locator text
-  content_digest text
+  stream_id uuid [not null, ref: > Stream.id]
+  position bigint [not null]
+  type_id uuid [not null, ref: > Record.id]
+  recorded_at timestamptz [not null]
   access_ref text [not null]
-  indexes { (subject_id, revision_key) [unique] }
+  value json [not null]
+  indexes { (stream_id, position) [unique] }
+  checks { `position >= 1` }
 }
 
-Table Claim {
-  id uuid [pk]
-  subject_snapshot_id uuid [not null, ref: > Snapshot.id]
-  predicate_id uuid [not null, ref: > Definition.id]
-  object_snapshot_id uuid [ref: > Snapshot.id]
-  typed_value json
-  valid_from timestamp
-  valid_until timestamp
-  supersedes_claim_id uuid [ref: > Claim.id]
-  checks { `(object_snapshot_id IS NULL) <> (typed_value IS NULL)` }
+Table Reference {
+  record_id uuid [not null, ref: > Record.id]
+  role text [not null]
+  ordinal int [not null]
+  target_id uuid [not null, ref: > Record.id]
+  indexes {
+    (record_id, role, ordinal) [pk]
+    (target_id, role)
+  }
+  checks { `ordinal >= 0` }
 }
 
-Table Finding {
-  brief_id uuid [not null, ref: > Brief.id]
-  claim_id uuid [not null, ref: > Claim.id]
-  indexes { (brief_id, claim_id) [pk] }
-}
-
-Table Observation {
-  id uuid [pk]
-  source_snapshot_id uuid [not null, ref: > Snapshot.id]
-  delivery_id uuid [ref: > Delivery.id]
-  direct_connection_id uuid [ref: > Connection.id]
-  about_snapshot_id uuid [ref: > Snapshot.id]
-  producer_actor_id uuid [not null, ref: > Actor.id]
-  attempt_id uuid [ref: > Attempt.id]
-  corrects_observation_id uuid [ref: > Observation.id]
-  type_id uuid [not null, ref: > Definition.id]
-  position_ref text
-  value json
-  observed_at timestamp
-  collected_at timestamp [not null]
-  access_ref text [not null]
-  checks { `delivery_id IS NULL OR direct_connection_id IS NULL` }
-}
-
-Table Evidence {
-  id uuid [pk]
-  claim_id uuid [not null, ref: > Claim.id]
-  observation_id uuid [not null, ref: > Observation.id]
-  stance_id uuid [not null, ref: > Definition.id]
-  interpreted_by uuid [not null, ref: > Actor.id]
-  extractor_revision_ref text
-  recorded_at timestamp [not null]
-}
-
-Table Citation {
-  assessment_id uuid [not null, ref: > Assessment.id]
-  evidence_id uuid [not null, ref: > Evidence.id]
-  indexes { (assessment_id, evidence_id) [pk] }
+Table Key {
+  scope_id uuid [not null, ref: > Stream.id]
+  namespace text [not null]
+  value text [not null]
+  record_id uuid [not null, ref: > Record.id]
+  indexes { (scope_id, namespace, value) [pk] }
 }

@@ -1,12 +1,12 @@
 # Evidence behind the software factory model
 
-The sources establish behaviors such as pinning the procedure for a run, reconsidering a review after an edit, and recovering a publication receipt. The 28 table names, boundaries and keys are our design. The tables below trace every entity in the previous model to the revised model and distinguish direct precedents from local decisions.
+The sources establish behaviors such as pinning the procedure for a run, reconsidering a review after an edit, and recovering a publication receipt. The audit below traced the original 42 entities into the 28-table design. Those names now describe logical roles, such as a workflow definition or evidence interpretation. The five-table store assigns those roles to typed records, streams, references and keys. The current technical reference maps all 28 roles to their representation. [Current mapping](../software-factory-model-reference.md#what-happened-to-the-28-entities)
 
-The original names identify all 42 tables in the previous schema. Each row gives the behavior the source establishes and the choices we made to represent it. [Previous schema](https://github.com/JimLundin/home/blob/8e80519b1062eb6fb6b63c09f2886832536c4810/docs/software-factory-model.dbml) · [Revised schema](../software-factory-model.dbml)
+The original names identify all 42 tables in the original schema. Each row gives the behavior the source establishes and the choices we made to represent it. [Previous schema](https://github.com/JimLundin/home/blob/8e80519b1062eb6fb6b63c09f2886832536c4810/docs/software-factory-model.dbml) · [Audited 28-table schema](https://github.com/JimLundin/home/blob/5a8ab1bc83527200cd9623468ecf6e2dab727452/docs/software-factory-model.dbml)
 
 ## Definitions and configuration
 
-| Current name | Original name | What the evidence supports |
+| Audited role | Original name | What the evidence supports |
 | --- | --- | --- |
 | `Project` | `Project` | Warp's example groups repository, agent defaults and workflow configuration under a single factory. The factory uses a project as the ownership and lookup scope for records. A separate project row and the scope of its keys are local choices. [Warp configuration](https://github.com/warpdotdev/warp-factory-examples/blob/484a8b431d79407a4623b57503be1dd983080cf5/examples/multi-harness/factory.yaml) |
 | `Release` | `DefinitionRelease` | Warp applies a candidate configuration as a unit. Flowable and Conductor show why nested definitions need explicit binding. The manifest, content digest and language version encode the factory's proposed release boundary. The trials exercised one level of child workflow. [Warp apply](https://github.com/warpdotdev/docs/blob/4748f6306c60d4f0401da0347c96d6c6bb632e5e/src/content/docs/factories/factory-as-code.mdx#L93) · [Trials](workflow-engine-comparison.md#which-policy-governed-the-waiting-run) |
@@ -21,7 +21,7 @@ The original names identify all 42 tables in the previous schema. Each row gives
 
 ## Work and authority
 
-| Current name | Original name | What the evidence supports |
+| Audited role | Original name | What the evidence supports |
 | --- | --- | --- |
 | `Actor` | `Actor` | Teams documents provider-specific identity scope. Neo4j's regression shows how name-based deduplication can merge two people with the same name. A factory actor key needs a trustworthy namespace and native identifier. Identity verification and any cross-directory equivalence require their own rules. [Teams message identity](https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/f725cda6b8c19bacd7aa5a8fb8fa7ed443e16c38/api-reference/v1.0/resources/chatmessage.md#L69) · [Neo4j resolver test](https://github.com/neo4j/neo4j-graphrag-python/blob/eaa01319164fb7a60948a0bf83132e433918b397/tests/e2e/components_e2e/test_entity_resolver_component_e2e.py#L54) |
 | `Grant` | `AuthorityGrant` | Flowable can record who completed a task. GitHub separates a worker's ability to propose an effect from a job's ability to execute it. Issuer, action, scope, validity and revocation in a grant are proposed factory policy. The workflow trials used trusted actor fixtures. They did not test identity federation or live revocation. [Flowable task API](https://github.com/flowable/flowable-engine/blob/0779d68e5a3385b74d8acb8bc37901ff54513249/modules/flowable-engine/src/main/java/org/flowable/engine/TaskService.java#L309) · [GitHub safe outputs](https://github.com/github/gh-aw/blob/ea7bc4dd637ff9c9f61e1706a53041c34cd4724c/docs/src/content/docs/reference/safe-outputs.md#L8) · [Trial actor limits](workflow-engine-comparison.md#what-did-the-owner-approve) |
@@ -32,7 +32,7 @@ The original names identify all 42 tables in the previous schema. Each row gives
 
 ## Execution, decisions and effects
 
-| Current name | Original name | What the evidence supports |
+| Audited role | Original name | What the evidence supports |
 | --- | --- | --- |
 | `Run` | `Run` | Warp documents that already-started work retains its selected definition. Fabro tests what happens when a suspended run resumes after a graph change. Factory admission pins the intent, workflow and activation. The predecessor and authorized handoff are a proposed way to use new rules without changing what governed earlier actions. [Warp routes](https://github.com/warpdotdev/docs/blob/4748f6306c60d4f0401da0347c96d6c6bb632e5e/src/content/docs/factories/blueprints/routes.mdx#L95) · [Fabro resume regression](https://github.com/fabro-sh/fabro/blob/526d61b9e513613c7eca03a8d2036cdc56ea63af/lib/components/fabro-petri/tests/resume.rs#L209) |
 | `Command` (confirmed start) | `EngineInstance` | Flowable can start a native process and query it by its instance ID or business key. The one-to-one mapping from factory admission to confirmed native instance is a proposed receipt on the confirmed start command. The cited API leaves the factory to establish its own start and recovery guarantees. [Flowable runtime API](https://github.com/flowable/flowable-engine/blob/0779d68e5a3385b74d8acb8bc37901ff54513249/modules/flowable-engine/src/main/java/org/flowable/engine/RuntimeService.java) |
@@ -45,7 +45,7 @@ The original names identify all 42 tables in the previous schema. Each row gives
 
 ## Intake and evidence
 
-| Current name | Original name | What the evidence supports |
+| Audited role | Original name | What the evidence supports |
 | --- | --- | --- |
 | `Connection` | `SourceConnection` | Microsoft Graph delta queries apply to scoped collections, and Microsoft documents explicit site or item grants. A connection gives the factory a place to preserve provider and scope. The trust, access and checkpoint rules still need source-specific contracts. [Graph drive delta](https://learn.microsoft.com/en-us/graph/api/driveitem-delta?view=graph-rest-1.0) · [Selected permissions](https://learn.microsoft.com/en-us/graph/permissions-selected-overview) |
 | `Delivery` | `SourceDelivery` | GitHub exposes a delivery ID for duplicate detection. Warp's Slack example resumes the originating thread. The factory proposes a durable scoped delivery key with an optional thread and question association. A live reply correlation and replay path still need verification. [GitHub webhook best practices](https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks#use-the-x-github-delivery-header) · [Warp Slack intake](https://github.com/warpdotdev/warp-factory-examples/blob/484a8b431d79407a4623b57503be1dd983080cf5/examples/slack-to-pr/automations/slack-intake/automation.md) |
@@ -61,7 +61,7 @@ The original names identify all 42 tables in the previous schema. Each row gives
 
 Warp supplies the behavioral precedents below. An earlier factory design assigned four tables to evaluation. The current design expresses those behaviors through a project workflow and the execution and evidence records it already uses. [Scoring as a workflow](../software-factory-model-reference.md#scoring-as-a-workflow)
 
-| Current representation | Original name | What the evidence supports |
+| Audited roles | Original name | What the evidence supports |
 | --- | --- | --- |
 | `Snapshot`, `Brief` | `BenchmarkCaseRevision` | Warp cases can pin starting commits and expected results. A snapshot identifies the revision of a case manifest. A brief pins that snapshot when requesting work. [Warp case setup](https://github.com/warpdotdev/docs/blob/4748f6306c60d4f0401da0347c96d6c6bb632e5e/src/content/docs/factories/benchmarks.mdx#L69) |
 | `Definition` | `ScorerRevision` | Warp lets the author configure a scorer and rubric. The factory pins the rubric through a scoring step's skill. [Warp scorer setup](https://github.com/warpdotdev/docs/blob/4748f6306c60d4f0401da0347c96d6c6bb632e5e/src/content/docs/factories/benchmarks.mdx#L80) |
