@@ -21,14 +21,14 @@ Evidence can arrive before the review opens, in response to a request, or after 
 
 ## Where a workflow lives
 
-Engineering publishes the third revision in its `workflows/delivery` stream. The record contains the step keys, rules and conditions. Named references pin its reusable skills, capability contracts and predicates. Procurement publishes its own `workflows/onboarding` stream. Both can accept work called `request`.
+A **Project** is a named scope for workflow configuration. Its two fields are a stable ID and a display name. The active release is selected through the project's activation stream. That release can route requests to a workflow defined in the same project or to an authorized revision published elsewhere.
 
 | Project | What its release selects for a request | Steps in the selected record |
 | --- | --- | --- |
-| Engineering | Delivery revision 3 | Specify, implement, review, release |
-| Procurement | Onboarding revision 2 | Collect documents, verify supplier, approve |
+| Delivery | Release workflow, revision 3 | Prepare change, approve, deploy |
+| Procurement | Onboarding workflow, revision 2 | Collect documents, verify supplier, approve |
 
-At admission, a new run stream starts with a record referring to the exact brief, workflow and activation. Each visit records its local step key. If Engineering publishes revision 4 while a review waits, the existing run still resolves `review` in revision 3. Procurement can later share that same revision through an authorized reference. [Definition format and admission rules](software-factory-model-reference.md#definition-format)
+Run 42 starts in Delivery and pins release workflow revision 3. Engineering prepares the change, a Security reviewer with the required grant approves that revision, and Operations deploys it. Each handoff creates records in the same run stream. Publishing workflow revision 4 while the reviewer waits leaves the run pinned to revision 3. [Definition format and admission rules](software-factory-model-reference.md#definition-format)
 
 ## Data model
 
@@ -53,15 +53,13 @@ A citation in this ERD takes two records and a reference row. In a Neo4j-style p
 | What does this assessment say? | `Record.value` contains `{"outcome":"met"}`. `Reference.role` gives the edge its name, `cites`. | The assessment node has an `outcome` property. The relationship has the type `CITES`. Keep an ordinal if citations occupy numbered slots under the assessment's definition. |
 | How do we read this the same way later? | The run pins the workflow revision. Each record's `type_id` pins its type definition. Events have unique positions in their run stream. | A run can point directly to its workflow revision and its visits. A node label identifies its kind. Where the meaning can change, keep a link to the exact type revision. Represent append order explicitly wherever the runtime relies on it. |
 | Is this visit completion a retry? | A `Reservation` row reserves one completion command per visit in the run. | Put the run ID and visit ID on a `Completion` node with a unique pair. The node's label supplies the operation kind. |
-| Which team uses this workflow? | Every stream has one `project_id`. Each project activates a release that routes requests to a workflow revision. | A team can have a versioned adoption of a release. Admission resolves the route and pins the workflow revision. An ownership edge is useful where an identifiable party actually governs something. |
+| Which configuration applies to this run? | Its stream has one `project_id`. At admission the project activation selects the release and the run pins the workflow. | A run can link directly to the activation and workflow revision. Step rules and actor grants determine who may perform each action. |
 
 **What a reservation covers.** Run 42 asks to complete visit 5. Before creating a command, the writer already knows the run `run-42`, the operation `complete-visit` and its input visit `visit-5`. The writer can therefore look up the same three values after a timeout, even if it never received the generated command ID. Here `Reservation.value` is the visit ID. The composite primary key on `(scope_id, namespace, value)` gives that combination to one record, `command-9`. A first reminder for the same visit can reserve `visit-5` in the `first-reminder` namespace.
 
 In the native option, the writer supplies both identity properties on every completion. A composite uniqueness constraint prevents two completions with the same run and visit. On a retry, the writer checks that the existing command agrees with the request. A provider's later receipt can establish what effect the command had. If a single record accumulates several identifiers from different systems, a separately constrained identifier pointing to that record becomes useful. For the single completion lookup, the constrained properties suffice. Neo4j's property uniqueness check covers nodes that have all constrained properties. [Neo4j composite constraints](https://neo4j.com/docs/cypher-manual/current/schema/constraints/create-constraints/)
 
-**Project ownership and team adoption.** The current foreign key requires every stream to belong to one project. We introduced it so Engineering and Procurement could activate different workflows and control their configuration. Independent adoption requires a way to select a release for each team. It does not require assigning a single owner to every piece of evidence. Both runs can cite the same authorized Teams observation. The source's permissions govern access to the message. A person's grant to approve spec B is another fact again. Neo4j's graph model supplies nodes, labels, typed relationships and properties. Its access rules are configured separately. [Neo4j graph concepts](https://neo4j.com/docs/getting-started/appendix/graphdb-concepts/) · [Neo4j access control](https://neo4j.com/docs/operations-manual/current/authentication-authorization/access-control)
-
-**Design recommendation.** Keep each run's pinned workflow and each decision's evidence trail in the domain model. Put ownership, release selection and access checks where the factory makes those decisions. Give a project an identity when it has its own configuration or delegated authority. Treat a universal project parent and a shared reservation table as options for storage. The ERD documents both assumptions in the current candidate.
+**Project scope and permissions.** The project ID tells the factory where to resolve a run's configuration. A Security reviewer's grant determines whether they may approve spec B. The Teams source's access rules determine whether they may read the cited message. The same observation can supply evidence to authorized runs in several projects. [Neo4j graph concepts](https://neo4j.com/docs/getting-started/appendix/graphdb-concepts/) · [Neo4j access control](https://neo4j.com/docs/operations-manual/current/authentication-authorization/access-control)
 
 ### Follow one edge
 
@@ -73,8 +71,8 @@ The interpretation gets a node of its own because the assessment needs to cite a
 
 | Table | Question it answers | Example |
 | --- | --- | --- |
-| **Project** | Who owns this history? | Engineering owns run 42. Current access rules govern who can read the run and the sources it cites. |
-| **Stream** | Which records share a continuing identity, and in what order did the factory append them? | One stream holds the revisions of Engineering's delivery workflow. Another holds the events of run 42. Causal links identify which visit a transition consumed. |
+| **Project** | Which configuration scope contains this history? | Run 42 starts in Delivery. Its steps can involve people from several teams. |
+| **Stream** | Which records share a continuing identity, and in what order did the factory append them? | One stream holds the revisions of Delivery's release workflow. Another holds the events of run 42. Causal links identify which visit a transition consumed. |
 | **Reservation** | Which record has reserved this value under this rule? | In run 42, the completion command reserves visit 5 in the `complete-visit` namespace. A retry can find that command. Provider evidence establishes whether an external action took effect. |
 
 The workflow definition has a different lifetime from a run. A project publishes its step graph as one **Record**. Step names and routes are local to that revision and live in its value. The run pins the definition and records each actual visit separately. If an author changes a route while run 42 is waiting, the factory can still interpret the visit using the revision the run selected.

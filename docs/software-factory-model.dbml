@@ -1,4 +1,5 @@
 Table Project {
+  Note: 'A named scope for workflow configuration. A run uses one project and can involve several teams.'
   id uuid [pk]
   name text [not null]
 }

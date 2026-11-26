@@ -6,7 +6,7 @@ Workflow and evidence have different write rules. The factory admits a run under
 
 | Record | Identity and invariant |
 | --- | --- |
-| `Project` | One owner for a collection of streams. Its ID stays stable when its name changes. |
+| `Project` | A named scope for workflow configuration. Its ID stays stable when its name changes. Each run uses the release selected in one project at admission. |
 | `Stream` | One continuing identity, unique by project, namespace and stream key. An authored definition, source object, work item or run can each have a stream. A project can use a shared journal for facts that need no history of their own. |
 | `Record` | One assertion, revision or occurrence with a globally addressable ID and unique position within its stream. It has a pinned type, access reference, recording time and a typed value for local data. A source timestamp can differ from its recording time. |
 | `Reference` | One target in a named role on an exact source record. Source, role and zero-based ordinal are its primary key. The target is a foreign key to a record. Two records can point to the same target. A type can give an ordered role several slots, or declare an unordered set whose targets must be distinct. |
@@ -14,7 +14,7 @@ Workflow and evidence have different write rules. The factory admits a run under
 
 A stream keeps an identity stable across revisions. A record gives one revision an address. A reference can point to a relationship by targeting the record that asserts it. For example, evidence with a stance and an interpreter is a record. Citing it requires just a reference. The slot is sufficient until the relationship itself needs an independent history or provenance.
 
-The current schema uses a project to group histories for configuration and access checks, including empty histories. The factory must enforce permissions on each read and action. Writers in different runs can reserve values in the same scope. This lets a successor run find the publication its predecessor requested. A connector can also reserve a provider-issued identifier for a record. The five tables are a design choice for these guarantees. Other physical encodings are possible.
+The project groups streams in a shared namespace. Activation records select its configuration. The factory checks current grants and source permissions on each action and read. Writers in different runs can reserve values in the same scope. This lets a successor run find the publication its predecessor requested. A connector can also reserve a provider-issued identifier for a record. The five tables are a design choice for these guarantees. Other physical encodings are possible.
 
 ## Names in the ERD
 
@@ -22,7 +22,7 @@ Neo4j calls the two ends of a directed relationship *nodes* and gives the relati
 
 | Current table | Where the name comes from | Recommended vocabulary |
 | --- | --- | --- |
-| **Project** | The factory's name for the owner of a set of histories. | Use **Project** for an independently governed configuration. Requiring one project per stream is an assumption of this ERD. |
+| **Project** | The factory's name for a workflow configuration scope. | Use **Project** for workflows and rules configured together. Several teams can participate in one run. |
 | **Stream** | Event stores use *stream* for an ordered history. KurrentDB calls its entries *events*. | Keep **Stream**. The factory also stores revisions of definitions in streams. [KurrentDB concepts](https://docs.kurrent.io/getting-started/concepts) |
 | **Record** | A storage name. A graph reader sees a node. The factory uses the same table for a published workflow, an observation and an event in a run. | Keep **Record** for the stored revision or occurrence. Call it a node when explaining a traversal. |
 | **Reference** | A factory name for a directed edge. The source record's type declares the roles that its outgoing edges may use. | Prefer **Edge**. With fields called `source_id`, `role` and `target_id`, the citation reads in order. |
@@ -34,16 +34,25 @@ The diagram uses the current schema names. For the proposed **Edge** rename, `so
 
 The four values pictured in the ERD say that assessment 2 cites interpretation 4 as its first citation. The role `cites` gives the edge its meaning. The source and target identify records. The ordinal distinguishes this citation from the next one. The examples below abbreviate UUIDs with names such as `assessment-2`. PK marks the column or combination of columns that uniquely identifies a row. FK marks a column that must point to an existing row.
 
-### Project and Stream
+### Project
 
 | Field | Example | What it tells you |
 | --- | --- | --- |
-| **Project.id** | `project-eng` | The stable identity of Engineering's project. Its histories still have the same owner after a display-name change. |
-| **Project.name** | `Engineering` | The project's display name. |
-| **Stream.id** | `run-42` | One continuing history. Every record in this run points here. |
-| **Stream.project_id** | `project-eng` | The project that owns this history. |
-| **Stream.namespace** | `runs` | The group in which to look up this stream. Engineering can reuse the same key in different groups, such as `runs` and `workflows`. |
-| **Stream.stream_key** | `42` | The stream's name within that group. The combination of project, namespace and stream key is unique. Another example is Engineering's `workflows/delivery` history. |
+| **Project.id** | `project-delivery` | The stable UUID for this configuration scope. Streams continue to refer to it if the display name changes. |
+| **Project.name** | `Delivery` | The display name. The schema allows projects with the same name. |
+
+### Stream
+
+A stream gives one history a stable address. The release workflow's revisions form one stream. Each run of that workflow has its own stream of events.
+
+| Field | Example | What it tells you |
+| --- | --- | --- |
+| **Stream.id** | `run-42` | The stable UUID for this history. Every event recorded in this run refers to this ID. |
+| **Stream.project_id** | `project-delivery` | The project in which this stream is named. Run 42 uses Delivery's active configuration at admission. |
+| **Stream.namespace** | `runs` | The group of names within the project. Delivery can keep names for runs and workflow definitions in separate groups. |
+| **Stream.stream_key** | `42` | This history's local name within the group. The combination of project ID, namespace and stream key must be unique. |
+
+Engineering preparing a change, Security approving it and Operations deploying it all produce records in the same run history. Its ID and its lookup name remain stable through those handoffs.
 
 ### Record
 
@@ -158,7 +167,7 @@ Prepare a release, start an admitted run, inspect live visits, signal one exact 
 
 A visit can be authorized while still waiting. Write the decision, assessments, evidence references and completion command atomically. Reserve a key in the run scope for completion of that visit. A competing command for the same visit cannot commit under that key. A reader derives pending, confirmed, obsolete or unresolved status from the command and correlated outcome records. A ready-to-send queue can be maintained transactionally or rebuilt from these records.
 
-Before calling an external provider, reserve the operation key in a project-owned scope shared by successor runs. Retries write attempts referring to that operation. If the provider applied the effect but lost the reply, reconcile using its idempotency facility or receipt lookup. A unique factory key cannot guarantee that a remote provider performed an effect once. If the outcome is ambiguous, preserve that state. [Execution trials](research/workflow-engine-comparison.md)
+Before calling an external provider, reserve the operation key in a stream in the project shared by successor runs. Retries write attempts referring to that operation. If the provider applied the effect but lost the reply, reconcile using its idempotency facility or receipt lookup. A unique factory key cannot guarantee that a remote provider performed an effect once. If the outcome is ambiguous, preserve that state. [Execution trials](research/workflow-engine-comparison.md)
 
 ## Scoring as a workflow
 
@@ -168,7 +177,7 @@ A scoring workflow pins a rubric and requests a grading capability. Its input br
 
 | Previous entities | Representation in the proposed store |
 | --- | --- |
-| Project | The project remains an ownership boundary. |
+| Project | The project identifies a workflow configuration scope. Actor and grant records express authority. |
 | Item, Brief, Subject, Snapshot | A stream identifies the continuing item or subject. A brief or capture is an exact record in it. A selected-brief record can name the current choice. |
 | Definition, Release, Deployment, Activation, Binding | Versioned definition and release records have typed references. Preparation, activation and provider binding have their own records because their times, target or authority differ. |
 | Run, Visit, Transition | A run stream starts with admission. Visits and transitions are occurrences in the stream. Causal references distinguish arrivals, loops and joins. |
@@ -183,7 +192,7 @@ The previous schema made many domain relationships foreign keys. Moving them int
 
 ## Where the model got smaller
 
-One history mechanism covers both revisions and occurrences. One typed record format covers definitions, observations, decisions and receipts. A reference with a declared role covers the connections among them. Most ordinary domain events require publishing a type or workflow revision. SQL schema changes are reserved for changes to how the store preserves identity, history, references, project ownership or uniqueness.
+One history mechanism covers both revisions and occurrences. One typed record format covers definitions, observations, decisions and receipts. A reference with a declared role covers the connections among them. Most ordinary domain events require publishing a type or workflow revision. SQL schema changes are reserved for changes to how the store preserves identity, history, references, project scoping or uniqueness.
 
 ## Consistency at the write boundary
 
