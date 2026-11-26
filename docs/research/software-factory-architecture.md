@@ -2,7 +2,7 @@
 
 Research and architecture proposal, 25 November 2026
 
-This exploratory design predates the engine comparison. The current architecture assigns live task progression to Flowable and keeps decisions, evidence and external operation identities in the factory. [Current architecture and data model](../software-factory-data-model.md)
+This exploratory design predates the execution trials. The current architecture defines a runtime contract for live progression. The factory owns decisions, evidence and external operation identities. [Current architecture and data model](../software-factory-data-model.md)
 
 The factory's responsibility is to carry a need through to an outcome someone can assess. The need might be a requested capability, a defect observed in use or a question whose answer changes what the team builds. A work item keeps that intent, the person or role accountable for it, and the evidence that would establish success. It can start while the team still has questions about all three. The same work item can outlive several agents, runs and software releases.
 

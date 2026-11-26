@@ -3,7 +3,7 @@ Table Project {
   name text [not null]
 }
 
-Table DefinitionRelease {
+Table Release {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
   revision_no int [not null]
@@ -16,32 +16,32 @@ Table DefinitionRelease {
   }
 }
 
-Table EngineDeployment {
+Table Deployment {
   id uuid [pk]
-  release_id uuid [not null, ref: > DefinitionRelease.id]
-  engine_target text [not null]
-  adapter_kind text [not null]
-  adapter_version text [not null]
+  release_id uuid [not null, ref: > Release.id]
+  runtime_target text [not null]
+  runtime_kind text [not null]
+  runtime_version text [not null]
   resolved_definitions json [not null]
   artifact_digest text [not null]
   deployed_at timestamp [not null]
   indexes { (release_id, id) [unique] }
 }
 
-Table DefinitionActivation {
+Table Activation {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
   release_id uuid [not null]
-  engine_deployment_id uuid [not null]
+  deployment_id uuid [not null]
   sequence_no int [not null]
   activated_by uuid [not null, ref: > Actor.id]
   activated_at timestamp [not null]
   indexes { (project_id, sequence_no) [unique] }
 }
 
-Ref: DefinitionActivation.(project_id, release_id) > DefinitionRelease.(project_id, id)
+Ref: Activation.(project_id, release_id) > Release.(project_id, id)
 
-Ref: DefinitionActivation.(release_id, engine_deployment_id) > EngineDeployment.(release_id, id)
+Ref: Activation.(release_id, deployment_id) > Deployment.(release_id, id)
 
 Table Actor {
   id uuid [pk]
@@ -51,7 +51,7 @@ Table Actor {
   indexes { (identity_namespace, native_id) [unique] }
 }
 
-Table AuthorityGrant {
+Table Grant {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
   actor_id uuid [not null, ref: > Actor.id]
@@ -63,36 +63,36 @@ Table AuthorityGrant {
   revoked_at timestamp
 }
 
-Table WorkItem {
+Table Item {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
-  current_revision_id uuid
+  current_brief_id uuid
 }
 
-Table WorkRevision {
+Table Brief {
   id uuid [pk]
-  work_item_id uuid [not null, ref: > WorkItem.id]
+  item_id uuid [not null, ref: > Item.id]
   revision_no int [not null]
   work_kind text [not null]
   intent text [not null]
   owner_actor_id uuid [ref: > Actor.id]
   created_at timestamp [not null]
   indexes {
-    (work_item_id, revision_no) [unique]
-    (work_item_id, id) [unique]
+    (item_id, revision_no) [unique]
+    (item_id, id) [unique]
   }
 }
 
-Ref: WorkItem.(id, current_revision_id) > WorkRevision.(work_item_id, id)
+Ref: Item.(id, current_brief_id) > Brief.(item_id, id)
 
-Table WorkLink {
-  from_item_id uuid [not null, ref: > WorkItem.id]
+Table Link {
+  from_item_id uuid [not null, ref: > Item.id]
   relation text [not null]
-  to_item_id uuid [not null, ref: > WorkItem.id]
+  to_item_id uuid [not null, ref: > Item.id]
   indexes { (from_item_id, relation, to_item_id) [pk] }
 }
 
-Table CriterionRevision {
+Table Criterion {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
   criterion_key text [not null]
@@ -101,13 +101,13 @@ Table CriterionRevision {
   indexes { (project_id, criterion_key, revision_no) [unique] }
 }
 
-Table WorkRevisionCriterion {
-  work_revision_id uuid [not null, ref: > WorkRevision.id]
-  criterion_revision_id uuid [not null, ref: > CriterionRevision.id]
-  indexes { (work_revision_id, criterion_revision_id) [pk] }
+Table Requirement {
+  brief_id uuid [not null, ref: > Brief.id]
+  criterion_id uuid [not null, ref: > Criterion.id]
+  indexes { (brief_id, criterion_id) [pk] }
 }
 
-Table WorkflowRevision {
+Table Workflow {
   id uuid [pk]
   owner_project_id uuid [not null, ref: > Project.id]
   workflow_key text [not null]
@@ -117,7 +117,7 @@ Table WorkflowRevision {
   indexes { (owner_project_id, workflow_key, revision_no) [unique] }
 }
 
-Table SkillRevision {
+Table Skill {
   id uuid [pk]
   owner_project_id uuid [not null, ref: > Project.id]
   skill_key text [not null]
@@ -127,7 +127,7 @@ Table SkillRevision {
   indexes { (owner_project_id, skill_key, revision_no) [unique] }
 }
 
-Table CapabilityRevision {
+Table Capability {
   id uuid [pk]
   capability_key text [not null]
   revision_no int [not null]
@@ -138,114 +138,105 @@ Table CapabilityRevision {
   indexes { (capability_key, revision_no) [unique] }
 }
 
-Table ProviderBinding {
+Table Binding {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
-  capability_revision_id uuid [not null, ref: > CapabilityRevision.id]
+  capability_id uuid [not null, ref: > Capability.id]
   provider_key text [not null]
   provider_version text [not null]
   provider_instance_ref text [not null]
   scope_ref text [not null]
 }
 
-Table StepDefinition {
+Table Step {
   id uuid [pk]
-  workflow_revision_id uuid [not null, ref: > WorkflowRevision.id]
+  workflow_id uuid [not null, ref: > Workflow.id]
   step_key text [not null]
-  skill_revision_id uuid [ref: > SkillRevision.id]
+  skill_id uuid [ref: > Skill.id]
   behavior json [not null]
-  indexes { (workflow_revision_id, step_key) [unique] }
+  indexes { (workflow_id, step_key) [unique] }
 }
 
-Table StepCapability {
-  step_id uuid [not null, ref: > StepDefinition.id]
-  capability_revision_id uuid [not null, ref: > CapabilityRevision.id]
-  indexes { (step_id, capability_revision_id) [pk] }
+Table Usage {
+  step_id uuid [not null, ref: > Step.id]
+  capability_id uuid [not null, ref: > Capability.id]
+  indexes { (step_id, capability_id) [pk] }
 }
 
-Table TransitionRule {
+Table Rule {
   id uuid [pk]
-  workflow_revision_id uuid [not null, ref: > WorkflowRevision.id]
+  workflow_id uuid [not null, ref: > Workflow.id]
   rule_key text [not null]
   condition json [not null]
   required_decision_action text
-  indexes { (workflow_revision_id, rule_key) [unique] }
+  indexes { (workflow_id, rule_key) [unique] }
 }
 
-Table RuleEndpoint {
-  rule_id uuid [not null, ref: > TransitionRule.id]
+Table Endpoint {
+  rule_id uuid [not null, ref: > Rule.id]
   direction text [not null]
-  step_id uuid [not null, ref: > StepDefinition.id]
+  step_id uuid [not null, ref: > Step.id]
   indexes { (rule_id, direction, step_id) [pk] }
   checks { `direction IN ('input', 'output')` }
 }
 
 Table Run {
   id uuid [pk]
-  activation_id uuid [not null, ref: > DefinitionActivation.id]
-  work_revision_id uuid [not null, ref: > WorkRevision.id]
-  workflow_revision_id uuid [not null, ref: > WorkflowRevision.id]
+  activation_id uuid [not null, ref: > Activation.id]
+  brief_id uuid [not null, ref: > Brief.id]
+  workflow_id uuid [not null, ref: > Workflow.id]
   predecessor_run_id uuid [ref: > Run.id]
   handoff_decision_id uuid [ref: > Decision.id]
   admitted_at timestamp [not null]
   checks { `(predecessor_run_id IS NULL) = (handoff_decision_id IS NULL)` }
 }
 
-Table EngineInstance {
-  run_id uuid [pk, ref: - Run.id]
-  engine_target text [not null]
-  native_instance_ref text [not null]
-  confirmed_at timestamp [not null]
-  indexes { (engine_target, native_instance_ref) [unique] }
-}
-
 Table Transition {
   id uuid [pk]
   run_id uuid [not null, ref: > Run.id]
-  rule_id uuid [not null, ref: > TransitionRule.id]
+  rule_id uuid [not null, ref: > Rule.id]
   decision_id uuid [unique]
-  engine_occurrence_ref text [not null]
+  occurrence_key text [not null]
   sequence_no int [not null]
   occurred_at timestamp [not null]
   indexes {
     (run_id, sequence_no) [unique]
-    (run_id, engine_occurrence_ref) [unique]
+    (run_id, occurrence_key) [unique]
     (run_id, id) [unique]
   }
 }
 
-Table StepVisit {
+Table Visit {
   id uuid [pk]
   run_id uuid [not null, ref: > Run.id]
-  step_id uuid [not null, ref: > StepDefinition.id]
+  step_id uuid [not null, ref: > Step.id]
   opened_by uuid [not null]
   consumed_by uuid
-  engine_visit_ref text [not null]
-  expected_revision_id uuid [ref: > SubjectRevision.id]
+  visit_key text [not null]
+  expected_snapshot_id uuid [ref: > Snapshot.id]
   branch_scope text [not null]
   wake_key text
   waiting_question_id uuid [ref: > Question.id]
   deadline timestamp
   indexes {
-    (run_id, engine_visit_ref) [unique]
+    (run_id, visit_key) [unique]
     (run_id, id) [unique]
   }
   checks { `consumed_by IS NULL OR consumed_by <> opened_by` }
 }
 
-Ref: StepVisit.(run_id, opened_by) > Transition.(run_id, id)
-Ref: StepVisit.(run_id, consumed_by) > Transition.(run_id, id)
+Ref: Visit.(run_id, opened_by) > Transition.(run_id, id)
+Ref: Visit.(run_id, consumed_by) > Transition.(run_id, id)
 
 Table Decision {
   id uuid [pk]
   run_id uuid [not null, ref: > Run.id]
-  rule_id uuid [not null, ref: > TransitionRule.id]
+  rule_id uuid [not null, ref: > Rule.id]
   visit_id uuid
   answer_value text [not null]
   policy_ref text
-  actor_id uuid [not null, ref: > Actor.id]
-  authority_grant_id uuid [not null, ref: > AuthorityGrant.id]
-  target_revision_id uuid [ref: > SubjectRevision.id]
+  grant_id uuid [not null, ref: > Grant.id]
+  target_snapshot_id uuid [ref: > Snapshot.id]
   decided_at timestamp [not null]
   rationale text [not null]
   indexes {
@@ -254,10 +245,10 @@ Table Decision {
   }
 }
 
-Ref: Decision.(run_id, visit_id) > StepVisit.(run_id, id)
+Ref: Decision.(run_id, visit_id) > Visit.(run_id, id)
 Ref: Transition.(run_id, decision_id) > Decision.(run_id, id)
 
-Table EngineCommand {
+Table Command {
   id uuid [pk]
   run_id uuid [not null, ref: > Run.id]
   kind text [not null]
@@ -265,9 +256,13 @@ Table EngineCommand {
   target_visit_id uuid [unique]
   decision_id uuid [unique]
   status text [not null]
-  native_receipt_ref text
+  receipt_ref text
+  confirmed_at timestamp
+  instance_locator text [unique]
   created_at timestamp [not null]
   checks {
+    `(status = 'confirmed') = (confirmed_at IS NOT NULL)`
+    `instance_locator IS NULL OR (kind = 'start_run' AND status = 'confirmed')`
     `kind IN ('start_run', 'complete_wait')`
     `(kind = 'start_run' AND command_key = 'start' AND target_visit_id IS NULL AND decision_id IS NULL) OR (kind = 'complete_wait' AND target_visit_id IS NOT NULL AND decision_id IS NOT NULL)`
     `status IN ('pending', 'confirmed', 'unresolved', 'obsolete')`
@@ -275,13 +270,13 @@ Table EngineCommand {
   indexes { (run_id, command_key) [unique] }
 }
 
-Ref: EngineCommand.(run_id, target_visit_id) > StepVisit.(run_id, id)
-Ref: EngineCommand.(run_id, target_visit_id, decision_id) > Decision.(run_id, visit_id, id)
+Ref: Command.(run_id, target_visit_id) > Visit.(run_id, id)
+Ref: Command.(run_id, target_visit_id, decision_id) > Decision.(run_id, visit_id, id)
 
 Table Assessment {
   id uuid [pk]
   decision_id uuid [not null, ref: > Decision.id]
-  criterion_revision_id uuid [ref: > CriterionRevision.id]
+  criterion_id uuid [ref: > Criterion.id]
   outcome text [not null]
   reason text [not null]
   checks { `outcome IN ('met', 'unmet', 'unknown', 'waived')` }
@@ -290,11 +285,11 @@ Table Assessment {
 Table Operation {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
-  visit_id uuid [not null, ref: > StepVisit.id]
+  visit_id uuid [not null, ref: > Visit.id]
   authorizing_decision_id uuid [ref: > Decision.id]
   requested_for_actor_id uuid [not null, ref: > Actor.id]
   audience_ref text [not null]
-  capability_revision_id uuid [not null, ref: > CapabilityRevision.id]
+  capability_id uuid [not null, ref: > Capability.id]
   operation_key text [not null]
   inputs json [not null]
   preconditions json [not null]
@@ -305,7 +300,7 @@ Table Operation {
 Table Attempt {
   id uuid [pk]
   operation_id uuid [not null, ref: > Operation.id]
-  binding_id uuid [not null, ref: > ProviderBinding.id]
+  binding_id uuid [not null, ref: > Binding.id]
   attempt_no int [not null]
   mode text [not null]
   started_at timestamp [not null]
@@ -316,21 +311,21 @@ Table Attempt {
   indexes { (operation_id, attempt_no) [unique] }
 }
 
-Table SourceConnection {
+Table Connection {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
   source_namespace text [not null]
   scope_ref text [not null]
 }
 
-Table SourceDelivery {
+Table Delivery {
   id uuid [pk]
-  source_connection_id uuid [not null, ref: > SourceConnection.id]
+  connection_id uuid [not null, ref: > Connection.id]
   delivery_key text [not null]
   thread_ref text
   question_id uuid [ref: > Question.id]
   received_at timestamp [not null]
-  indexes { (source_connection_id, delivery_key) [unique] }
+  indexes { (connection_id, delivery_key) [unique] }
 }
 
 Table Subject {
@@ -342,7 +337,7 @@ Table Subject {
   indexes { (project_id, namespace, canonical_key) [unique] }
 }
 
-Table SubjectRevision {
+Table Snapshot {
   id uuid [pk]
   subject_id uuid [not null, ref: > Subject.id]
   revision_key text [not null]
@@ -355,7 +350,7 @@ Table SubjectRevision {
 Table Question {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
-  work_item_id uuid [ref: > WorkItem.id]
+  item_id uuid [ref: > Item.id]
   subject_id uuid [ref: > Subject.id]
   audience_ref text [not null]
   question text [not null]
@@ -364,14 +359,14 @@ Table Question {
 
 Table Claim {
   id uuid [pk]
-  subject_revision_id uuid [not null, ref: > SubjectRevision.id]
+  subject_snapshot_id uuid [not null, ref: > Snapshot.id]
   predicate_ref text [not null]
-  object_revision_id uuid [ref: > SubjectRevision.id]
+  object_snapshot_id uuid [ref: > Snapshot.id]
   typed_value json
   valid_from timestamp
   valid_until timestamp
   supersedes_claim_id uuid [ref: > Claim.id]
-  checks { `(object_revision_id IS NULL) <> (typed_value IS NULL)` }
+  checks { `(object_snapshot_id IS NULL) <> (typed_value IS NULL)` }
 }
 
 Table Answer {
@@ -382,10 +377,10 @@ Table Answer {
 
 Table Observation {
   id uuid [pk]
-  source_revision_id uuid [not null, ref: > SubjectRevision.id]
-  delivery_id uuid [ref: > SourceDelivery.id]
-  source_connection_id uuid [ref: > SourceConnection.id]
-  about_revision_id uuid [ref: > SubjectRevision.id]
+  source_snapshot_id uuid [not null, ref: > Snapshot.id]
+  delivery_id uuid [ref: > Delivery.id]
+  direct_connection_id uuid [ref: > Connection.id]
+  about_snapshot_id uuid [ref: > Snapshot.id]
   producer_actor_id uuid [not null, ref: > Actor.id]
   attempt_id uuid [ref: > Attempt.id]
   corrects_observation_id uuid [ref: > Observation.id]
@@ -395,6 +390,7 @@ Table Observation {
   observed_at timestamp
   collected_at timestamp [not null]
   access_ref text [not null]
+  checks { `delivery_id IS NULL OR direct_connection_id IS NULL` }
 }
 
 Table Evidence {
@@ -414,7 +410,7 @@ Table Citation {
   indexes { (assessment_id, evidence_id) [pk] }
 }
 
-Table BenchmarkCaseRevision {
+Table Case {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
   case_key text [not null]
@@ -424,7 +420,7 @@ Table BenchmarkCaseRevision {
   indexes { (project_id, case_key, revision_no) [unique] }
 }
 
-Table ScorerRevision {
+Table Scorer {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
   scorer_key text [not null]
@@ -434,10 +430,10 @@ Table ScorerRevision {
   indexes { (project_id, scorer_key, revision_no) [unique] }
 }
 
-Table EvaluationTrial {
+Table Trial {
   id uuid [pk]
-  case_revision_id uuid [not null, ref: > BenchmarkCaseRevision.id]
-  deployment_id uuid [not null, ref: > EngineDeployment.id]
+  case_id uuid [not null, ref: > Case.id]
+  deployment_id uuid [not null, ref: > Deployment.id]
   comparison_key text [not null]
   repetition int [not null]
   run_id uuid [unique, ref: - Run.id]
@@ -449,12 +445,12 @@ Table EvaluationTrial {
     `outcome IN ('planned', 'running', 'finished', 'blocked', 'cancelled')`
     `(cost_amount IS NULL) = (cost_currency IS NULL)`
   }
-  indexes { (comparison_key, case_revision_id, deployment_id, repetition) [unique] }
+  indexes { (comparison_key, case_id, deployment_id, repetition) [unique] }
 }
 
-Table TrialScore {
-  trial_id uuid [not null, ref: > EvaluationTrial.id]
-  scorer_revision_id uuid [not null, ref: > ScorerRevision.id]
+Table Score {
+  trial_id uuid [not null, ref: > Trial.id]
+  scorer_id uuid [not null, ref: > Scorer.id]
   observation_id uuid [not null, ref: > Observation.id]
-  indexes { (trial_id, scorer_revision_id) [pk] }
+  indexes { (trial_id, scorer_id) [pk] }
 }

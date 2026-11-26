@@ -65,7 +65,7 @@ A Teams message illustrates where the two graphs meet. A trigger binding can use
 
 ## What to compare before choosing an engine
 
-We ran Flowable and Conductor OSS against the approval and publication scenario from Warp's issue-to-PR example. Both recovered an existing publication when the worker reconciled by operation key. The comparison recommends Flowable for the first execution adapter and identifies the exact binding each engine needed to preserve the intended policy. Comparing the quality of two factory releases on a fixed task set remains a separate experiment. [Engine comparison and recorded trials](workflow-engine-comparison.md)
+We ran Flowable and Conductor OSS against the approval and publication scenario from Warp's issue-to-PR example. Both recovered an existing publication when the worker reconciled by operation key. The comparison identifies the exact binding each runtime needed to preserve the intended policy. Comparing the quality of two factory releases on a fixed task set remains a separate experiment. [Engine comparison and recorded trials](workflow-engine-comparison.md)
 
 ## Coverage and verification
 

@@ -2,228 +2,97 @@
 
 Proposed logical design, 26 November 2026
 
-A project defines what counts as an acceptable outcome. The factory records which procedure a run followed, what people and tools observed, and who authorized the next action. The model gives independent identities to a work item, a run, a piece of evidence and a decision. One item can take several runs, and one observation can inform several decisions. The companion DBML file specifies the records, keys and relationships in full. [Logical schema](software-factory-model.dbml) · [Factory foundations](software-factory-foundations.md)
+The execution graph records how a run progressed. The knowledge graph records what people and systems observed and how those observations bear on claims. A decision connects the two. It identifies the run, rule, authority and exact subject of the decision. Its assessments cite the evidence used at the time. [Architecture and core ERD](software-factory-data-model.md) · [Full DBML](software-factory-model.dbml)
 
-[Architecture overview and core data model](software-factory-data-model.md)
+## Runtime contract
 
-## Architecture
+Project authors configure workflows, steps, rules, skills and provider bindings as versioned data. One runtime owns live progression for an admitted run, including active visits, deadlines, worker leases and recovery. The factory owns the meaning of a decision and the evidence for it. The provider that performs an external action owns the receipt for its effect.
 
-Project authors publish a versioned procedure. The factory evaluates the project's rules against evidence. Flowable owns the active tasks, timers, worker leases and execution history of the runs it hosts. The adapter translates between the project vocabulary and Flowable's deployed definitions and task occurrences.
+| Operation | Guarantee the factory needs |
+| --- | --- |
+| Prepare a release | Validate the supported language and freeze the selected definitions, including child workflows and policies. Record the resolved references and digest in a deployment. An interpreter can use the unchanged release and its digest directly. |
+| Start a run | Use the admitted deployment and stable run and command IDs. A retry recovers the same execution or reports that its outcome is unresolved. A runtime that addresses runs by factory ID can use that ID throughout. |
+| Inspect a run | Return its live visits with stable occurrence identities. A second visit to the same review step gets its own identity, even when both visits concern the same candidate. |
+| Signal a visit | Apply the decision to the exact run, visit and expected snapshot. Serialize competing signals. Describe the outcome as confirmed, obsolete, pending or unresolved and return the evidence for confirmation. |
+| Read history | Return stable occurrence keys for observed transitions and visits. Preserve their causal links across forks, joins and loops. Re-reading a page of history must yield the same occurrences. |
 
-[View the architecture overview](software-factory-data-model.md#architecture)
-
-A workflow can ask for evidence by capability, such as “find the contract that governs this importer.” A source binding selects an installed connector and the scope it can read. A trigger can also open work from a message. Intake records the delivery identity once and resumes any unfinished processing on redelivery. It records the source revision, passage, author, collection time and audience for each observation. A Teams report, a requirement in Outlook and a CI result can contribute different evidence to the same decision. [Knowledge gathering across internal systems](research/knowledge-gathering.md#worked-example-across-internal-systems)
+A direct implementation can commit the command, progression and receipt in one local transaction. A separate runtime can return the receipt later. After a lost response, confirm the run, occurrence and decision using durable history or receiver-side deduplication. A closed task alone is ambiguous. Retain the history needed for reconciliation. The comparison exercised pinned definitions, stale approvals and recovery of a **publication**. Recovery of factory start and visit commands still needs a conformance test for each implementation. [Recorded behavior and trial limits](research/workflow-engine-comparison.md)
 
 ### Deployment
 
-<details>
-<summary>Deployment details diagram and source</summary>
+A first installation can run the factory API, intake, policy evaluation and runtime in one application process, with a worker process for capability execution, a transactional store for durable records and access-controlled storage for large artifacts. A runtime hosted separately implements the same operations through an adapter and can own its own persistence. The boxes in the architecture diagram can share a process. Relational joins can supply both graphs. A graph or search index can be rebuilt as access rules and query loads change.
 
-[![The factory and Flowable services use separate schemas; workers interact with both services.](diagrams/software-factory/deployment.png)](diagrams/software-factory/deployment.png)
+Publishing a project definition changes what newly admitted runs do without redeploying the application. Installing a connector or a runtime with new execution semantics requires code. Reverting a project definition appends an activation pointing to a previously prepared deployment. An explicit handoff to a successor run records the decision and reconciles outstanding effects first. [Factory foundations](software-factory-foundations.md)
 
-```text
-flowchart LR
-    Client["Author or project user"] --> App["Factory application<br/>API, intake, policy and workflow adapter"]
-    App --> FactoryDB[("Factory schema<br/>definitions, decisions, evidence and commands")]
-    App --> Engine["Flowable service"]
-    Engine --> EngineDB[("Flowable schema<br/>instances, tasks, jobs and history")]
-    Worker["Worker process"] -->|claim and complete work| Engine
-    Worker -->|request operation, record result| App
-    Worker --> External["Connected systems"]
-    App --> Objects[("Access-controlled artifact storage")]
-```
+## Record definitions
 
-</details>
+Every table has a one-word name. A foreign key can name the role it plays. For example, an observation's `source_snapshot_id` identifies the version it read, while its `about_snapshot_id` can identify the version it concerns. The 15 boxes in the core ERD illustrate one approval and publication. The tables below account for all 41 records. [Schema and constraints](software-factory-model.dbml)
 
-For the pilot I would deploy a factory application, a Flowable service and worker processes. The two schemas can use one PostgreSQL server with separate owners. The application stores large artifacts by reference. The factory reads engine state through the adapter API. New workflows, policies and source bindings can ship as definition releases. A new connector requires deploying its implementation. The execution and knowledge graphs are logical views over these records. A graph index can be added when traversal workloads justify it. [Engine comparison](research/workflow-engine-comparison.md)
+### Work and authority (8)
 
-### From approval to engine history
-
-<details>
-<summary>Approval sequence diagram and source</summary>
-
-[![An owner reply becomes evidence. An accepted decision generates a command for an exact Flowable task.](diagrams/software-factory/approval.png)](diagrams/software-factory/approval.png)
-
-```text
-sequenceDiagram
-    actor Owner
-    participant F as Factory intake and policy
-    participant DB as Factory store
-    participant A as Workflow adapter
-    participant E as Flowable
-    Owner->>F: Reply to the open review question
-    F->>DB: Save delivery and source observation
-    F->>A: Resolve the expected wait occurrence
-    A->>E: Inspect run and active task
-    E-->>A: Review visit for spec B
-    A-->>F: Visit identity and expected revision
-    alt Reply approves A or lacks authority
-        F->>DB: Retain the evidence and leave the question open
-    else Authorized owner approves B
-        F->>DB: Commit decision, citations and completion command together
-        A->>DB: Read pending command
-        A->>E: Complete this occurrence with decision ID and command ID
-        E-->>A: Completion receipt or correlated history
-        A->>DB: Confirm command and project observed transition
-    end
-```
-
-</details>
-
-A reply is evidence as soon as intake records it. The factory can then reject a stale answer without losing the record of what the user said. An accepted decision records which action the project authorized. The engine transition appears in the execution graph only once the adapter observes it. If the response is lost, the adapter reconciles the original command against engine history. This contract is part of the proposed factory adapter. The engine trial verified exact definition binding and publication recovery separately. A later visit to the same named step is a different occurrence.
-
-### What the adapter must support
-
-| Operation | Contract |
+| Records | What one row means |
 | --- | --- |
-| Deploy a release | Validate supported step semantics, compile the project workflow, resolve all child definitions and retain an immutable map of portable revisions to concrete engine IDs. For Flowable, use exact child definition IDs. |
-| Start an admitted run | Target the deployment pinned at admission and pass the factory run ID as correlation. Recover the native instance identity on retry. |
-| Inspect a run | Read its open tasks and history, map native occurrences to portable step and rule IDs, and report which occurrence and subject revision a reply concerns. |
-| Deliver a decision | Address the exact run and visit, with a stable command ID, decision ID and expected revision. Confirm the result or report a stale, pending or ambiguous outcome. |
+| `Project`, `Actor`, `Grant` | A project owns work and policy. An actor identifies a person or service within an identity namespace. A grant gives one actor an action within a project, a scope and an effective period. A grant keeps its grantee, issuer, action and scope. Revocation records its time. A reassignment creates a new grant. |
+| `Item`, `Brief`, `Link` | An item is a continuing piece of work. A brief records one revision of its intent, kind and owner. The item selects its current brief. A link is one directed, typed relationship between items. |
+| `Criterion`, `Requirement` | A criterion defines one version of an acceptance statement. A requirement assigns that exact criterion to a brief. Several briefs can share it. |
 
-The adapter carries the guarantees of each operation through to the caller. For example, after a lost start response, a business-key search can find an existing Flowable instance. An empty search under concurrent starts is insufficient proof that issuing another start is safe. A receiver that can atomically deduplicate commands can retry automatically. Otherwise the adapter holds an ambiguous command for reconciliation. Active runs stay bound to their admitted deployment. A deliberate move to another engine creates a linked successor run and reconciles outstanding effects first.
+### Definitions and activation (11)
 
-## Relationships at a glance
-
-The release and deployment records answer “what did we intend to run, and where did it run?” A release can be deployed more than once. Activation selects one verified deployment. A run can be admitted before the engine acknowledges its start.
-
-<details>
-<summary>Release and run relationships diagram and source</summary>
-
-[![Work revisions and activated definition deployments identify what each run executes.](diagrams/software-factory/release-model.png)](diagrams/software-factory/release-model.png)
-
-```text
-erDiagram
-    Project ||--o{ DefinitionRelease : publishes
-    DefinitionRelease ||--o{ EngineDeployment : compiles
-    EngineDeployment ||--o{ DefinitionActivation : backs
-    DefinitionActivation ||--o{ Run : admits
-    WorkItem ||--|{ WorkRevision : revises
-    WorkRevision ||--o{ Run : starts
-    WorkflowRevision ||--o{ Run : governs
-    Run ||--o| EngineInstance : correlates
-```
-
-</details>
-
-The execution graph joins observed engine history to decisions and operations. A **visit** is one arrival at a step. A review loop creates a new visit each time it returns. An accepted decision can exist while its command awaits delivery and its eventual transition has yet to occur.
-
-<details>
-<summary>Execution records diagram and source</summary>
-
-[![A run links visits, decisions, commands, observed transitions and external operations.](diagrams/software-factory/execution-model.png)](diagrams/software-factory/execution-model.png)
-
-```text
-erDiagram
-    Run ||--o{ StepVisit : visits
-    StepDefinition ||--o{ StepVisit : defines
-    Run ||--o{ Decision : records
-    StepVisit |o--o{ Decision : concerns
-    Run ||--o{ EngineCommand : queues
-    Decision |o--o| EngineCommand : authorizes
-    Run ||--o{ Transition : observes
-    TransitionRule ||--o{ Transition : defines
-    Decision |o--o| Transition : authorizes
-    Transition ||--o{ StepVisit : opens
-    Transition |o--o{ StepVisit : consumes
-    StepVisit ||--o{ Operation : requests
-    Operation ||--o{ Attempt : receives
-    ProviderBinding ||--o{ Attempt : handles
-```
-
-</details>
-
-The knowledge graph links a decision to the evidence its assessments cited. In these diagrams, a circle means optional, a bar means one, and a fork means many. A **claim** states something about a subject. An **observation** records what a source said or what a check measured. **Evidence** records how that observation supports, contradicts or qualifies that claim. A decision cites that particular relationship. A later interpretation can coexist with the earlier one.
-
-<details>
-<summary>Evidence records diagram and source</summary>
-
-[![Decision assessments cite evidence that connects claims to observations and source revisions.](diagrams/software-factory/evidence-model.png)](diagrams/software-factory/evidence-model.png)
-
-```text
-erDiagram
-    Decision ||--|{ Assessment : records
-    Assessment }o--o| CriterionRevision : evaluates
-    Assessment ||--o{ Citation : cites
-    Evidence ||--o{ Citation : supplies
-    Evidence }o--|| Claim : assesses
-    Evidence }o--|| Observation : interprets
-    Subject ||--|{ SubjectRevision : has
-    Claim }o--|| SubjectRevision : concerns
-    Observation }o--|| SubjectRevision : reads
-    SourceConnection ||--o{ SourceDelivery : receives
-    SourceDelivery |o--o{ Observation : supplied
-    Attempt |o--o{ Observation : produced
-    Question ||--o{ Answer : receives
-    Claim ||--o{ Answer : proposes
-```
-
-</details>
-
-## Logical records and keys
-
-Each named record has a stable ID unless a composite key is given. A revision has its own ID and retains its parent identity. Definition references identify immutable contents, and timestamps represent UTC instants. A decision therefore identifies the workflow, criterion, skill, capability contract and evidence as they were used. The tables describe ownership and constraints. They can also be used to evaluate a graph or workflow engine.
-
-### Project definitions and intent
-
-| Record | Fields and relationships that matter |
+| Records | What one row means |
 | --- | --- |
-| **Project, Actor, AuthorityGrant** | A project owns its work and decisions. An actor identifies a person or service. A grant identifies the actor, project, allowed action, resource scope, issuer and effective period. Keep the authority used at decision time and evaluate current authority before executing an external action. |
-| **DefinitionRelease, DefinitionActivation** | A release holds an immutable manifest, its digest and its definition language version. The manifest maps each work kind to its workflow revision and typed policy bindings. It carries the project's type declarations, policy definitions and provider binding references. References to separately stored workflows, skills, contracts and bindings resolve to exact revisions or immutable IDs. An activation records which release a project selected, who selected it and in what order. |
-| **WorkItem, WorkRevision, CriterionRevision** | The item has one accountable project. A work revision captures its project-defined work kind, intent, owner and applicable criterion revisions. The item identifies its current revision. A criterion has a stable identity across its revisions. A work item can relate to other items through typed links such as *depends on*. |
-| **WorkflowRevision, StepDefinition, TransitionRule, SkillRevision** | A workflow declares its language version and the named, typed policies a project can supply. Each step has typed behavior data, such as a capability request with input mappings or a wait with a deadline. A rule names its input and output steps, its declarative condition and any authority required. A condition can refer to a policy slot by name. A skill reference pins a revision. Entry and exit rules have an empty input or output respectively. |
-| **CapabilityRevision, ProviderBinding** | The contract defines typed inputs, possible outcomes, required permissions and the meaning of any external effect. A binding connects a project and contract revision to an identified provider, provider version and authorized scope. Each attempt records which binding it actually used. |
+| `Release`, `Deployment`, `Activation` | A release is one immutable project manifest with its digest and language version. A deployment identifies that release prepared for a particular runtime target and version. Its resolved references can point back to the release itself. An activation selects one deployment for new work in the project and records the actor and sequence. The same release can be prepared for two targets or activated more than once. |
+| `Workflow`, `Step`, `Skill` | A workflow is one immutable version of a procedure with named policy slots. A step is one named behavior in that workflow, with typed configuration and an optional skill. A skill is one version of a reusable procedure. |
+| `Rule`, `Endpoint` | A rule defines when the workflow can advance and which decision action it requires. Each endpoint assigns one step to the input or output side of that rule. An entry can have no inputs, an exit no outputs, and a join several inputs. |
+| `Capability`, `Usage`, `Binding` | A capability is one version of a contract for inputs, outcomes, authority and external effects. A usage declares that a step may request the capability. A binding identifies the provider instance, version and scope that can fulfill it for a project. |
 
-### Engine bindings and execution history
+The release resolves policy slots by work kind. Before activation, validate step behavior, graph endpoints, rule operators, input and outcome schemas, grant requirements and the full set of referenced definitions. Definition rows own their content and the manifest pins their identities. A failed preparation leaves the last valid activation in force.
 
-| Record | Fields and relationships that matter |
+### Execution and decisions (8)
+
+| Records | What one row means |
 | --- | --- |
-| **EngineDeployment, DefinitionActivation** | A successful deployment identifies the engine target, adapter and version, compiled artifact digest and an immutable mapping of portable revisions to native definitions. Each activation selects exactly one deployment from the same release. The manifest stays portable across environments. |
-| **Run, EngineInstance** | A run pins the work revision, workflow and activation at admission. The adapter records the native instance reference after confirming the start. The pair of engine target and native instance reference identifies one factory run. A successor run records its predecessor and the decision ordering a handoff. |
-| **StepVisit, Transition** | Factory-side history derived from engine observations. Each visit identifies the native occurrence within its run, the step, opening transition and optional consuming transition. A review visit names its expected revision and can link to a question. Each transition records a stable engine occurrence reference, workflow rule and timestamp. A transition can open several visits or consume several at a join. |
-| **Decision, Assessment, Citation** | A decision records the run, rule, actor, authority grant, answer, optional selected policy reference and target revision. A decision at a wait names the visit. An assessment can evaluate a criterion or the rule itself. A citation points to the evidence used in that assessment. An observed transition can link back to the decision that authorized it. |
-| **EngineCommand** | A durable request to start a run or complete a wait. A start is unique per run. A completion carries a decision and targets one exact visit. The delivery status and receipt distinguish a pending request, confirmed delivery, an obsolete wait and an outcome requiring reconciliation. Once a completion becomes obsolete, the workflow must open a fresh review occurrence before accepting another decision for that gate. |
-| **Operation, Attempt** | An operation identifies the intended external effect or read, its stable project-scoped key, requester, contract, inputs and preconditions. Each attempt records its actual provider binding, time, mode and result. For an agent, capture the resolved skill, harness, model and environment identifiers to the extent the provider reports them. A provider's receipt identifies what happened outside the engine. |
+| `Run`, `Visit`, `Transition` | A run pins one brief, workflow and activation. A visit is one arrival at one step. It identifies its opening transition, optional consuming transition and, for a wait, its expected snapshot or open question. A transition is one observed firing of a rule. Opening and consuming edges carry causality when several visits are active. |
+| `Decision`, `Assessment` | A decision records the rule, answer, grant, time and rationale. It can also name the visit, selected policy and target snapshot. Each assessment records an outcome and reason for a criterion or the rule itself. |
+| `Command` | One durable request starts a run or signals a waiting visit. The admission transaction creates the run and its unique start command. A confirmed command records the confirmation time. A separately identified runtime instance supplies its locator on the start command. |
+| `Operation`, `Attempt` | An operation identifies one intended read or effect under a stable project-scoped key, with the caller, contract, inputs and preconditions. An attempt is one submission or reconciliation against a provider binding. It records the result or receipt and the resolved worker, model and environment when available. |
 
-The adapter imports engine history idempotently by run and occurrence. It gives visits stable IDs so the factory can refer to them before a decision arrives. For a source that exposes several lifecycle events for one occurrence, the adapter qualifies its reference by event kind. The sequence number provides display order. Opening and consuming edges preserve causality across forks, joins and loops. Imported history can lag. Live task status and eligibility to advance come from the engine. A terminal engine instance ends the run. The project's acceptance criteria determine whether the work item achieved its outcome.
+### Knowledge and intake (10)
 
-### Knowledge graph
-
-| Record | Fields and relationships that matter |
+| Records | What one row means |
 | --- | --- |
-| **Subject, SubjectRevision, SourceConnection** | A subject identifies a project concept or source object, such as a service, release, contract or conversation. For external material, use the source namespace and native key, including the container when IDs are local. Record which scoped connection supplied each observation. A revision identifies the observed version, immutable artifact digest or captured snapshot, plus a locator and access scope. Map identities across sources through explicit claims. |
-| **SourceDelivery** | A connector deduplicates incoming events by connection and source delivery key. A delivery can retain its thread and the question it answers. Several observations can cite one delivery. Polling a source directly can also produce observations. |
-| **Question, Answer** | A question names the project, the subject or work item, the audience and what would settle it. An answer links a question to a proposed claim. Several answers can disagree. An open question can outlive the run that raised it. |
-| **Claim** | Names a subject revision, a project-defined predicate and either an object revision or a typed value. Record its applicable time or interval when known. A claim that release A served an environment at noon can coexist with a claim that release B served it later. |
-| **Observation** | Names the source revision, passage or event, producer, observation time, collection time and access scope. It can also name a producing attempt and the candidate or environment observed. Store structured values or a reference to captured material. A trusted receipt, a test result and an owner's statement are different observation types. |
-| **Evidence** | Names one claim, one observation, the relationship between them, and who or what made that interpretation. Record the extractor revision for machine-derived links. A revised interpretation gets a new identity. **Citation** connects this record to a decision assessment. |
+| `Connection`, `Delivery` | A connection identifies a source namespace and authorized scope in the project. A delivery is one inbound event identified by a key within that connection. It can correlate several observations to one thread or question. Intake resumes unfinished processing on redelivery. |
+| `Subject`, `Snapshot` | A subject is a stable identity for a source object or a project concept. Its key includes the source namespace and any container needed to distinguish local IDs. A snapshot identifies one revision or capture with its locator, digest when available and access rule. Cross-source identity is an explicit claim. |
+| `Observation`, `Claim` | An observation records a passage, measurement or event, its source snapshot, producer, collection time and access rule. It can identify the producing attempt and what was observed. A claim asserts a predicate about a subject snapshot and an object snapshot or typed value. It can specify when the assertion applied or supersede an earlier claim. |
+| `Evidence`, `Citation` | Evidence gives one interpretation of one observation in relation to one claim. It records support, contradiction or qualification, the interpreter and time. A citation records which assessment used that evidence. A later interpretation can coexist with the one a reviewer cited. |
+| `Question`, `Answer` | A question gives its audience and what would settle it. It can outlive the run that raised it. An answer proposes an existing claim for a particular question. Several claims can answer a question and several questions can use a claim. |
 
-Access applies to queries, derived answers and stored excerpts. The factory evaluates the requesting actor, project and intended audience before returning evidence. A durable citation can retain its identity while its contents become restricted or expire under retention policy. Indexes and graph views can be rebuilt from the records that remain available.
+The factory checks current authority and the intended audience before returning a passage, a summary or an answer. A citation can retain its identity after retention rules remove its excerpt. Connectors for Teams, Outlook, a repository and CI can supply observations under different access scopes within the same case. [Knowledge gathering across internal systems](research/knowledge-gathering.md#worked-example-across-internal-systems)
 
-### Evaluating changes to the factory
+### Factory evaluation (4, optional)
 
-A project can compare two factory releases by running the same case against each deployment. A **BenchmarkCaseRevision** pins the starting inputs, repository revisions and success criteria. An **EvaluationTrial** identifies the case, deployment, comparison group, repetition, actual run if it started, outcome and measured cost. Use an evaluation project or environment with test provider bindings so a trial can exercise publication against a simulator. The run uses the selected release through an evaluation activation. Validate that its deployment matches the trial. A case can also remain blocked before a worker starts.
+| Records | What one row means |
+| --- | --- |
+| `Case`, `Scorer` | A case pins one version of a benchmark's starting inputs and success criteria. A scorer pins one version of the rubric and its implementation. |
+| `Trial`, `Score` | A trial is one planned or attempted repetition of a case against a deployment, with its comparison group, outcome, cost and run if one started. A score links the trial and scorer to the observation containing that judgment. A blocked trial can have no run or score. |
 
-A **TrialScore** links the trial and an immutable **ScorerRevision** to the observation containing the judgment and its inputs. These observations can support a claim about a proposed skill change. An adoption decision can cite that claim just as a release decision can cite a passing check. This gives the team a way to compare definitions before project activation and to examine later live outcomes separately. [Worked example of factory evaluation](research/configurable-software-factories.md#how-warp-evaluates-changes-to-the-factory)
+Projects can add these four tables when they start comparing releases against a fixed task set. Use test provider bindings for simulated effects and verify that the trial's run uses its recorded deployment. A later adoption decision can cite an evaluation observation through the same evidence model. [Warp factory evaluations](research/configurable-software-factories.md#how-warp-evaluates-changes-to-the-factory)
+
+## Where the model got smaller
+
+| Change | Dependency that makes it safe |
+| --- | --- |
+| Put the instance receipt on the start command | Each admitted run has exactly one start command and at most one confirmed instance. Confirmation time and an optional instance locator belong to that start. Reading confirmed starts with a locator reconstructs the former instance mapping. No other table referenced the old instance row. |
+| Derive the connection for delivered observations | A delivery identifies exactly one connection. An observation either refers to its delivery or records the connection used for a direct read. The database rejects both paths on the same row. An internally produced observation can have neither path. |
+| Derive the deciding actor from the grant | Every decision exercises one grant, and a grant has one immutable grantee. Intake checks the authenticated actor against that grantee. The grant also identifies its issuer. The author of the source observation remains a separate fact. |
+
+When the runtime uses its own instance IDs, the writer makes a canonical, reversible locator from the pinned target and the native ID. For example, encode the UTF-8 bytes of each component in unpadded base64url and join the two encodings with a dot, using the same convention for all targets. This preserves target-local IDs and lets the unique locator constraint reject a second binding to the same execution. A runtime that addresses executions by the factory run ID leaves the locator empty. The confirmed start command remains the record of when the start was acknowledged.
+
+The original 42 tables become 41. Seven tables use composite primary keys to record associations. They are Link, Requirement, Usage, Endpoint, Answer, Citation and Score. For example, embedding evidence IDs in an assessment would sacrifice a foreign key for each citation. Moving the assessment ID onto evidence would prevent two assessments citing the same interpretation. Collapsing a decision into a transition would hide the interval between the owner approving B and the runtime confirming that the visit advanced. The audit gives the sources and design rationale for each original entity. [Entity provenance audit](research/software-factory-model-provenance.md)
 
 ## Consistency at the write boundary
 
-Validate each definition against its declared language version before publishing. Check step behavior, rule operators, data types, graph endpoints, declared capability inputs and outcomes, and every policy slot binding. The manifest digest covers the resolved selections. Published workflow rows own the graph and step behavior. The manifest references those rows and supplies project-specific choices. Credentials and current grants are resolved at use time. An engine must support the pinned language semantics to admit or resume a run. A new operator with different semantics requires a distinct language version or operator identity.
+The DBML enforces unique project release numbers, the activation's project and deployment match, same-run references on visits, one accepted completion command per visit and unique occurrence keys within a run. A composite foreign key ties a completion command to the decision for that exact run and visit. Several composite keys deliberately carry scope so the database can reject mismatched references.
 
-Deployment precedes activation. A failed compile or incomplete binding leaves the current activation in place. Admission checks that the work belongs to the activating project and maps to its selected workflow. It writes the run and the start command together. The adapter writes the confirmed native instance mapping against that run. A rollback for future runs appends an activation selecting a previously verified deployment. In-flight runs keep their recorded selection.
+Application transactions enforce the rest. At admission, validate the brief's project, its mapping to the workflow and the runtime's compatibility with the deployment. Create the start command with the run. At decision time, check the grant, question, visit, candidate and rule. Write the decision, its assessments, citations and command together. Check current authority and any superseding work before dispatch. An obsolete completion requires a fresh review visit. On confirmation, a runtime with a separate identity supplies its canonical locator. Keep confirmed start receipts, delivery-to-connection links and grant identities immutable for the applicable retention period. If a future runtime starts several independent executions for one factory run, those instances will need their own records.
 
-**At the decision boundary**, deduplicate the source delivery, verify the responding actor's current grant, match the question, visit and expected revision, and evaluate the rule from the run's release. Store the decision, assessments, citations and command in one factory transaction. Enforce one accepted completion command per waiting visit. Apply the rule's policy and criterion revisions to the candidate, environment and time in scope. A receipt or a projected transition can arrive later. Recheck applicable current grants and supersession at dispatch. If two events race, only a command that the engine accepts for that exact occurrence can advance it.
-
-**At the engine boundary**, a receiver can record the command ID alongside completion in the engine transaction. On timeout, correlate the instance, occurrence and decision before confirming or retrying. A closed task alone cannot distinguish approval from cancellation or another decision. Unprovable outcomes remain unresolved. History import must preserve visit identities already cited by decisions, for example by deriving IDs from the run and native occurrence. Engine history retention must cover this reconciliation window, and the factory retains the decision and its observed receipt within project retention rules.
-
-**At the provider boundary**, the worker claims engine work and registers or recovers the factory operation by its stable key before acting. The operation carries the originating decision where authorization is required. Record the attempted provider binding and reconcile an unknown result with that provider. Starting new work under a successor run also requires resolving any existing effect with the same key.
-
-DBML enforces the identifiers, per-run occurrence uniqueness, single completion per visit, release/deployment match and same-run references shown in the schema. A composite key ties a completion command to the decision for that same run and visit. The application also checks that a rule belongs to the pinned workflow and the engine instance belongs to its admitted target. It checks current grants, source access, capability compatibility and any project-specific evidence requirements. The workflow engine serializes advancement of native tasks.
-
-## Two checks on the design
-
-**The requirement changes after the code passes.** Work item W has revision W1 with criterion C1. Run R1 evaluates commit A. Observation O1 records the check on A, and evidence E1 connects O1 to the claim that A satisfies C1. The review decision cites E1 in its assessment of C1. The owner then adopts W2, which adds criterion C2. A successor run can cite E1 for the criterion that still applies. It must separately assess C2 before authorizing release. Inspecting R1 still yields W1, C1 and the rationale available at the time.
-
-**The release lands and the acknowledgment is lost.** The factory records the release decision. When the engine schedules publication, the worker registers the operation under that decision before calling the provider. The operation key identifies this intended release of a particular artifact to a particular environment and stays the same across retries. The dispatcher rechecks current authority and work revision before publication. When the provider times out, the next attempt reconciles with the original provider and target using that key or external identity. A confirmed landing supplies an observation for the waiting run. If the provider cannot establish what happened, the operation stays unresolved for review. A successor run taking over the same intended effect must reconcile the existing operation before submitting another.
-
-The first case protects the meaning of a decision across revisions. The second depends on the delivery provider's ability to identify its effects. A provider offering only a queue acknowledgment can satisfy a request to submit a rollout. A workflow requiring proof of a live deployment needs a subsequent observation. [Research on review, release and recovery](research/open-source-software-factories.md)
+Two cases exercise these boundaries. If brief B adds a criterion after brief A passed review, a successor run can reuse evidence for the unchanged criterion. It still needs an assessment for the added criterion. If publication succeeded but the worker lost its reply, a second attempt looks up the receipt under the same operation key. If the provider cannot establish what happened, the operation stays unresolved. A provider offering a queue acknowledgment can establish that the rollout was submitted. Proof that it reached production needs a later observation. [Review and publication research](research/open-source-software-factories.md) · [Execution trials](research/workflow-engine-comparison.md)

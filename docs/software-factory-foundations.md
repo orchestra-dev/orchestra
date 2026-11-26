@@ -2,13 +2,13 @@
 
 Proposed architecture, 26 November 2026
 
-Build the factory around versioned project definitions. The factory evaluates project policy and an execution adapter delegates workflow progression to Flowable. A team investigating a defect, another delivering a feature and a third answering a design question should be able to run the same application release while following different procedures and accepting different kinds of results.
+Build the factory around versioned project definitions. The factory evaluates project policy. A runtime advances each run under the definitions pinned at admission. A team investigating a defect, another delivering a feature and a third answering a design question should be able to run the same application release while following different procedures and accepting different kinds of results.
 
 ## Processes and policy as data
 
 The factory has three forms of data with different lifetimes. **Definitions** describe work the project permits. **Execution records** describe what a particular run did. **Knowledge records** describe what people and systems observed and what claims those observations support. Changing a definition can affect a future decision without rewriting either graph.
 
-| Project authors define | The factory and workflow engine provide |
+| Project authors define | The factory and runtime provide |
 | --- | --- |
 | Work kinds, fields, criterion types, and the subjects and relationships the project reasons about | Stable identities, type validation and references to revisions. A work item supplies the actual field values and criteria. |
 | Triggers, workflow steps, transitions, reusable skills, time limits, retry rules and what wakes a waiting step | Scheduling, branching, waiting, bounded retries and recovery. A step can request any capability with a compatible contract. |
@@ -44,7 +44,7 @@ The delivery workflow declares a policy named `release`. When it reaches that de
 
 **Evaluate changes to how the factory works.** A policy edit can be checked against saved observations. To find out whether a revised skill produces better work, run the existing and proposed releases on the same task from the same starting revisions. Record the worker, scorer, outcome and cost for each trial, including blocked attempts. Link the project's adoption decision to those results so later runs can supply evidence about how the change performed in use. Warp's benchmarks provide a worked example. [Configurable factory survey](research/configurable-software-factories.md#how-warp-evaluates-changes-to-the-factory)
 
-**Extend the smallest part that owns the change.** Adding an approval or changing which evidence settles a question is a definition change. Connecting a new service that can perform an existing capability calls for a provider implementation and a binding. Introducing a new execution guarantee, such as a joint decision across independently governed projects, calls for a change to the engine and its definition language. Keep conditions inspectable and free of side effects. A rule can request more evidence through a workflow step and be evaluated again once the evidence arrives.
+**Extend the smallest part that owns the change.** Adding an approval or changing which evidence settles a question is a definition change. Connecting a new service that can perform an existing capability calls for a provider implementation and a binding. Introducing a new execution guarantee, such as a joint decision across independently governed projects, calls for a change to the runtime contract and its definition language. Keep conditions inspectable and free of side effects. A rule can request more evidence through a workflow step and be evaluated again once the evidence arrives.
 
 ## What each part owns
 
@@ -52,35 +52,16 @@ The delivery workflow declares a policy named `release`. When it reaches that de
 | --- | --- |
 | **Project and work item** | A project owns its vocabulary, acceptance criteria and delegation rules. A work item identifies the outcome sought and who can settle open questions. Its identity survives a revised brief, a different worker or a second run. Related items can express dependencies or contribute to a larger outcome. |
 | **Workflow and skill** | A versioned workflow defines the choices available at each step, what can authorize them and what to do when information is missing. A skill is a reusable procedure a step can invoke. Projects can share a skill and adopt new revisions at different times. |
-| **Execution state graph** | A run follows a specific workflow revision. It records the steps actually taken, attempts, waits, decisions and external operations. The engine owns live tasks and their progression. The factory joins observed execution history with the decisions, citations and external operations it owns. |
+| **Execution state graph** | A run follows a specific workflow revision. It records the steps actually taken, attempts, waits, decisions and external operations. The runtime owns live visits and their progression. The factory joins observed execution history with the decisions, citations and external operations it owns. |
 | **Knowledge graph** | Subjects, claims, open questions and observations can be referenced across runs. An observation identifies its source and revision, what it concerns, when it applied and who may use it. New findings can support, qualify or contradict an earlier claim. |
 | **Decision** | A consequential transition identifies the work item, the applicable criterion or rule, the person or delegated authority, and the evidence cited at the time. The execution graph records what the decision authorized. The evidence references explain why. |
 | **Capability and provider** | A workflow can request an observation, a verification, a candidate change or a publication. Each capability declares its own inputs, possible outcomes, required authority and any external effect. A provider implements that contract and translates its native identities and statuses at the boundary. |
 
 These are logical responsibilities. They can begin as modules in one application. A database, a graph index, a message bus and the number of services are separate decisions. The two graphs describe relationships the factory must be able to recover and query.
 
-For the first execution adapter I would use Flowable. In the engine trial, its human task survived a rejected stale approval, and a call by exact process definition ID retained the original child policy while the run waited. Keep that deployment ID in the adapter's bindings. Projects can continue to refer to the portable policy revision. [Comparison with Conductor OSS](research/workflow-engine-comparison.md)
+Preparation, start, inspection, signaling and history are the runtime contract. A runtime in the factory process can use the factory's identifiers and transaction. An independently deployed runtime can correlate its own occurrences and receipts through an adapter. In both cases a run keeps the definitions selected at admission. [Runtime contract and deployment](software-factory-model-reference.md#runtime-contract)
 
-The overview traces an approval through the records that connect engine history to evidence. [Architecture and core data model](software-factory-data-model.md) · [Schema with keys and relationships](software-factory-model.dbml)
-
-[![A run follows a workflow revision and records decisions supported by observations.](diagrams/software-factory/foundations.png)](diagrams/software-factory/foundations.png)
-
-<details>
-<summary>Diagram source</summary>
-
-```text
-flowchart LR
-    Item["Work item"] -->|has| Run["Run"]
-    Run -->|follows| Workflow["Workflow revision"]
-    Workflow -->|can request| Capability["Capability"]
-    Provider["Provider"] -->|implements| Capability
-    Provider -->|returns| Observation["Observation about a subject"]
-    Run -->|records| Decision["Decision"]
-    Decision -->|applies a rule from| Workflow
-    Decision -->|cites| Observation
-```
-
-</details>
+The overview traces an approval through the records that connect observed execution history to source evidence. [Architecture and core ERD](software-factory-data-model.md) · [Full schema](software-factory-model.dbml) · [Evidence for the entity choices](research/software-factory-model-provenance.md)
 
 ## The boundaries that make change local
 
