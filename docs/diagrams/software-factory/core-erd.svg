@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 930" role="img" aria-labelledby="title desc">
   <title id="title">A property graph and the factory ERD</title>
-  <desc id="desc">The labeled citation path shows a native property graph. The relational ERD below encodes the same CITES relationship in Reference and a completion lookup in Key. Key.value holds visit-5, which resolves under run-42 and complete-visit to command-9. A property graph can put the unique run and visit pair on the completion command.</desc>
+  <desc id="desc">The labeled citation path shows a native property graph. The relational ERD below encodes the same CITES relationship in Reference and a completion lookup in Reservation. Reservation.value holds visit-5, which resolves under run-42 and complete-visit to command-9. A property graph can put the unique run and visit pair on the completion command.</desc>
   <rect x="0" y="0" width="1440" height="930" fill="#FFFFFF" stroke="none" stroke-width="1" />
   <text x="44" y="62" font-family="Source Serif 4, Georgia, serif" font-weight="600" font-size="44" text-anchor="start" fill="#153140">A property graph and the factory ERD</text>
   <text x="46" y="98" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="21" text-anchor="start" fill="#475D68">A review cites a Teams reply. The citation is a native relationship above and one row in the Reference table below.</text>
@@ -119,11 +119,11 @@
     <text x="1193" y="455" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">uuid</text>
     <text x="1260" y="455" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#146154">evidence-4</text>
   </g>
-  <g id="table-Key">
+  <g id="table-Reservation">
     <rect x="519" y="621" width="346" height="176" fill="#FFFFFF" stroke="#855124" stroke-width="1.1" />
     <rect x="519.7" y="621.7" width="344.6" height="65" fill="#FBF2E7" stroke="none" stroke-width="1" />
-    <text x="533" y="651" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="27" text-anchor="start" fill="#855124">Key</text>
-    <text x="533" y="675" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="17" text-anchor="start" fill="#855124">A second name for an existing record.</text>
+    <text x="533" y="651" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="27" text-anchor="start" fill="#855124">Reservation</text>
+    <text x="533" y="675" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="17" text-anchor="start" fill="#855124">Reserves a scoped value for one record.</text>
     <polyline points="519.00,687.00 865.00,687.00" fill="none" stroke="#CEDDDF" stroke-width="1" />
     <text x="531" y="711" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#855124">FK</text>
     <text x="574" y="711" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">record_id</text>
@@ -164,11 +164,11 @@
     <polyline points="874.00,373.00 865.00,377.00 874.00,381.00" fill="none" stroke="#146154" stroke-width="1.8" />
     <text x="991" y="438" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="middle" fill="#146154">target node</text>
   </g>
-  <g data-parent="Record" id="fk-Key-record_id">
+  <g data-parent="Record" id="fk-Reservation-record_id">
     <polyline points="865.00,705.00 908.00,705.00 908.00,384.00 865.00,384.00" fill="none" stroke="#855124" stroke-width="1.8" />
     <polyline points="874.00,380.00 865.00,384.00 874.00,388.00" fill="none" stroke="#855124" stroke-width="1.8" />
   </g>
-  <g data-parent="Stream" id="fk-Key-scope_id">
+  <g data-parent="Stream" id="fk-Reservation-scope_id">
     <polyline points="519.00,729.00 390.00,729.00 390.00,589.00 355.00,589.00" fill="none" stroke="#855124" stroke-width="1.8" />
     <polyline points="364.00,585.00 355.00,589.00 364.00,593.00" fill="none" stroke="#855124" stroke-width="1.8" />
     <text x="449" y="716" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="middle" fill="#855124">scope</text>

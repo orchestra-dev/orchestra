@@ -10,11 +10,11 @@ Workflow and evidence have different write rules. The factory admits a run under
 | `Stream` | One continuing identity, unique by project, namespace and stream key. An authored definition, source object, work item or run can each have a stream. A project can use a shared journal for facts that need no history of their own. |
 | `Record` | One assertion, revision or occurrence with a globally addressable ID and unique position within its stream. It has a pinned type, access reference, recording time and a typed value for local data. A source timestamp can differ from its recording time. |
 | `Reference` | One target in a named role on an exact source record. Source, role and zero-based ordinal are its primary key. The target is a foreign key to a record. Two records can point to the same target. A type can give an ordered role several slots, or declare an unordered set whose targets must be distinct. |
-| `Key` | One record owns a particular namespace and value within a scope stream. An immutable record can acquire several aliases, such as a command ID and a later-confirmed external instance locator. A key never silently changes owners. |
+| `Reservation` | One record has exclusive use of a value in a stream and namespace. The primary key is the combination of scope, namespace and value. A record can hold several reservations. |
 
 A stream keeps an identity stable across revisions. A record gives one revision an address. A reference can point to a relationship by targeting the record that asserts it. For example, evidence with a stance and an interpreter is a record. Citing it requires just a reference. The slot is sufficient until the relationship itself needs an independent history or provenance.
 
-The current schema uses a project to group histories for configuration and access checks, including empty histories. The factory must enforce permissions on each read and action. A key supplies uniqueness across independently written records, including records in different run streams. Folding that key into the record would make two aliases for one command or one publication shared across runs harder to constrain. The five tables are a design choice for these guarantees. Other physical encodings are possible.
+The current schema uses a project to group histories for configuration and access checks, including empty histories. The factory must enforce permissions on each read and action. Writers in different runs can reserve values in the same scope. This lets a successor run find the publication its predecessor requested. A connector can also reserve a provider-issued identifier for a record. The five tables are a design choice for these guarantees. Other physical encodings are possible.
 
 ## Names in the ERD
 
@@ -26,9 +26,9 @@ Neo4j calls the two ends of a directed relationship *nodes* and gives the relati
 | **Stream** | Event stores use *stream* for an ordered history. KurrentDB calls its entries *events*. | Keep **Stream**. The factory also stores revisions of definitions in streams. [KurrentDB concepts](https://docs.kurrent.io/getting-started/concepts) |
 | **Record** | A storage name. A graph reader sees a node. The factory uses the same table for a published workflow, an observation and an event in a run. | Keep **Record** for the stored revision or occurrence. Call it a node when explaining a traversal. |
 | **Reference** | A factory name for a directed edge. The source record's type declares the roles that its outgoing edges may use. | Prefer **Edge**. With fields called `source_id`, `role` and `target_id`, the citation reads in order. |
-| **Key** | A factory name for an additional, scoped identifier for a record. The same table can identify an incoming message delivery or recognize a repeated request to complete a visit. | Use **Identifier** for a registry of aliases. A native graph can keep a single retry key on the command itself. |
+| **Reservation** | The factory's name for reserving a scoped value for one record. It covers both operation uniqueness and external identifiers. | Use **Reservation**. The name describes the exclusive assignment that the database enforces. |
 
-The field guide uses the current schema names so you can read it alongside the drawing. If we adopt **Edge** and **Identifier**, I would also rename `Reference.record_id` to `source_id` and `Key.scope_id` to `scope_stream_id`. Those two names tell the reader which end of the edge a field identifies and what sets the scope for an identifier.
+The diagram uses the current schema names. For the proposed **Edge** rename, `source_id` would clarify which end of the edge `Reference.record_id` identifies.
 
 ## Field guide
 
@@ -68,14 +68,14 @@ The four values pictured in the ERD say that assessment 2 cites interpretation 4
 
 A stream position orders records in a history. An ordinal distinguishes links on one record. Assessment 2 can occupy position 7 in run 42 and have two citations at ordinals 0 and 1.
 
-### Key
+### Reservation
 
 | Field | Example | What it tells you |
 | --- | --- | --- |
-| **Key.scope_id** | `run-42` | The stream in which the identifier is reserved. A run can supply the scope for completing one of its visits. A shared project stream can supply the scope for a publication that spans runs. |
-| **Key.namespace** | `complete-visit` | The naming scheme for this identifier. The factory reserves completion keys separately from other identifiers in the same scope. |
-| **Key.value** | `visit-5` | The text the writer looks up in that scheme. Here the writer derives it from the visit being completed. |
-| **Key.record_id** | `command-9` | The record that owns this identifier. A matching retry retrieves the same command. |
+| **Reservation.scope_id** | `run-42` | The stream within which the reservation applies. A run can supply the scope for completing one of its visits. A shared project stream can supply the scope for a publication that spans runs. |
+| **Reservation.namespace** | `complete-visit` | The name of the uniqueness rule. A first reminder for the same visit uses its own namespace, `first-reminder`. |
+| **Reservation.value** | `visit-5` | The value reserved under this rule. A completion command reserves the ID of the visit it completes. |
+| **Reservation.record_id** | `command-9` | The record that holds the reservation. A matching retry retrieves the same command. |
 
 A retry can supply `run-42`, `complete-visit` and `visit-5` even if it never received the command ID. That tuple retrieves `command-9`. The command can have additional identifiers. The provider's receipt establishes what happened when a command requested an external action. [The same lookup in a native graph](software-factory-data-model.md#what-a-native-property-graph-would-store)
 
@@ -174,12 +174,12 @@ A scoring workflow pins a rubric and requests a grading capability. Its input br
 | Run, Visit, Transition | A run stream starts with admission. Visits and transitions are occurrences in the stream. Causal references distinguish arrivals, loops and joins. |
 | Actor, Grant | A stable actor stream has identity records. Grant issuance and revocation are independently ordered facts. Decide using the exact grant and check its current validity at dispatch. |
 | Decision, Assessment, Citation | Decision and assessment records retain outcomes and authority. Citation is an assessment's repeated reference to evidence. |
-| Operation, Attempt, Command | Their logical types persist. Keys identify requests across retries. Attempts, confirmations and provider receipts append distinct facts. |
+| Operation, Attempt, Command | Their logical types persist. Reservations identify previously committed requests. Attempts, confirmations and provider receipts append distinct facts. |
 | Connection, Delivery | A protected connection configuration has revisions. A delivery record claims a provider delivery key in the connection's scope. Direct reads and delivered observations retain their different provenance. |
 | Claim, Observation, Evidence | Independently addressable typed records for an assertion, an observation and an interpretation linking the two. |
 | Link, Finding | To link continuing items, use their immutable identity records as endpoints. An independently asserted work link or finding is a typed relationship record. Its roles point to the two items, or to a brief and a proposed claim. |
 
-The previous schema made many domain relationships foreign keys. Moving them into record roles retains foreign keys to targets and gives up SQL enforcement of each target's semantic kind. A read model can expose familiar tables such as current grants, open visits, unresolved operations and decision evidence. Each view needs to be reproducible from exact records, references and keys. [Previous 28-table schema](https://github.com/JimLundin/home/blob/5a8ab1bc83527200cd9623468ecf6e2dab727452/docs/software-factory-model.dbml) · [Research behind the distinctions](research/software-factory-model-provenance.md)
+The previous schema made many domain relationships foreign keys. Moving them into record roles retains foreign keys to targets and gives up SQL enforcement of each target's semantic kind. A read model can expose familiar tables such as current grants, open visits, unresolved operations and decision evidence. Each view needs to be reproducible from exact records, references and reservations. [Previous 28-table schema](https://github.com/JimLundin/home/blob/5a8ab1bc83527200cd9623468ecf6e2dab727452/docs/software-factory-model.dbml) · [Research behind the distinctions](research/software-factory-model-provenance.md)
 
 ## Where the model got smaller
 

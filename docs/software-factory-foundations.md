@@ -8,7 +8,7 @@ Engineering can publish a delivery workflow and Procurement can publish an onboa
 
 ## Processes and policy as data
 
-Prefer a versioned definition whenever a project changes what work means, which evidence it needs, or how existing operations compose. Use the same definition catalog for workflow graphs, reusable procedures, capability contracts and knowledge vocabulary. The runtime supplies execution and validation. Streams identify histories. Typed records preserve exact definitions, occurrences and assertions. Named references connect decisions to their authority and evidence. Scoped keys identify a request across retries. [Definition format and validation](software-factory-model-reference.md#definition-format)
+Prefer a versioned definition whenever a project changes what work means, which evidence it needs, or how existing operations compose. Use the same definition catalog for workflow graphs, reusable procedures, capability contracts and knowledge vocabulary. The runtime supplies execution and validation. Streams identify histories. Typed records preserve exact definitions, occurrences and assertions. Named references connect decisions to their authority and evidence. Reservations let a retry find the record already committed for a request. [Definition format and validation](software-factory-model-reference.md#definition-format)
 
 The two components use records with different lifetimes. **Definitions** describe work the project permits. **Execution records** describe what a particular run did. **Knowledge records** describe what people and systems observed and what claims those observations support. Changing a definition can affect a future decision without rewriting either graph.
 

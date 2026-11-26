@@ -35,7 +35,7 @@ Table Reference {
   checks { `ordinal >= 0` }
 }
 
-Table Key {
+Table Reservation {
   scope_id uuid [not null, ref: > Stream.id]
   namespace text [not null]
   value text [not null]
