@@ -1,27 +1,23 @@
 # Software factory architecture and data model
 
-[Open the two-page overview (PDF)](diagrams/software-factory/software-factory-diagrams.pdf)
+[Open the architecture graph and ERD (two-page PDF)](diagrams/software-factory/software-factory-diagrams.pdf)
 
 ## Architecture
 
-Project definitions specify which rules apply. The factory checks those rules against evidence and records what an authorized actor decided. Its workflow adapter delivers the decision to the exact task waiting in Flowable.
+The solid arrows follow a request or input. A project publishes a definition release. Its pinned rule and the evidence gathered by scoped source connectors meet at the decision handler. An authorized decision produces a durable command addressed to the exact Flowable visit waiting for it.
 
-[![Versioned rules and evidence sources feed the factory. The adapter exchanges commands and task history with Flowable; workers claim tasks and return results.](diagrams/software-factory/architecture.png)](diagrams/software-factory/architecture.png)
+[![Project rules and source evidence meet at the decision handler. The adapter sends commands to Flowable. Task history, provider receipts and verification results return on separate paths.](diagrams/software-factory/architecture.png)](diagrams/software-factory/architecture.png)
+
+The dashed arrows carry outcomes back. Flowable can confirm that the visit advanced. The delivery provider can confirm that publication happened. A worker records that receipt against the operation and can supply new observations for the next decision.
 
 For the pilot, deploy the factory application, Flowable service and workers separately. The factory and Flowable can share one PostgreSQL server with separate schemas. Store large artifacts by reference.
 
 ## Core data model
 
-In this example, an owner requests a change to an importer specification and later approves revision B in Teams. Each row identifies the records involved and one field you can follow in the schema.
+The ERD shows 18 core entities and selected relationships from the full schema. Each box lists its keys and identifying fields. Crow’s feet mark the many side of a relationship, circles mark optional participation, and bars mark one. Both fields in `Citation` belong to its primary key.
 
-| Records and key field | Relationship | Example in run R8 |
-| --- | --- | --- |
-| `DefinitionRelease`, `DefinitionActivation`<br>`DefinitionActivation.release_id` | An activation selects one release and its engine deployment for new runs. | The project activates delivery v3, which requires the owner's approval. |
-| `WorkItem`, `WorkRevision`<br>`Run.work_revision_id` | One item can have several briefs. Each run pins the revision it will address. | Work item W17 asks for a revised importer spec. Run R8 uses brief 2. |
-| `Run`, `StepVisit`<br>`StepVisit.run_id` | A run pins its activation. Each arrival at a step creates a separate visit. | After changes to spec A, visit V2 waits for review of spec B. |
-| `Observation`, `Claim`, `Evidence`<br>`Evidence.observation_id` | Evidence links a source observation to the claim it supports, qualifies or contradicts. | A Teams reply supports the claim that the owner approved B. |
-| `Decision`, `Assessment`, `Citation`<br>`Decision.target_revision_id` | A decision names the actor, grant and target. Its assessments cite the evidence used. | Decision D5 records the owner's approval of B at visit V2. |
-| `EngineCommand`, `Transition`<br>`EngineCommand.target_visit_id` | One completion command targets one visit. The adapter records the transition once it observes it. | D5 can be accepted while the command to complete V2 is still pending. |
-| `Operation`, `Attempt`<br>`Attempt.operation_id` | One operation keeps its key across attempts. An attempt can record the provider's receipt. | After a lost reply, a worker looks up the existing receipt for publishing B. |
+[![Crow's-foot ERD connecting release and work revisions to runs, decisions to assessments and cited evidence, and operations to provider attempts. Primary and foreign keys appear inside each entity.](diagrams/software-factory/core-erd.png)](diagrams/software-factory/core-erd.png)
 
-The [technical reference](software-factory-model-reference.md) covers adapter contracts, source access, retries and factory evaluation. The [full schema](software-factory-model.dbml) gives every field, foreign key and uniqueness constraint.
+**Follow one approval.** A `Decision` can target the `SubjectRevision` for spec B. Its `Assessment` cites `Evidence` through a `Citation`. The evidence joins the claim that the owner approved B to the `Observation` of the owner's Teams reply. The factory commits the decision and its `EngineCommand` together. The adapter records the `Transition` after Flowable advances the visit. Between those events, the owner has approved B and the engine is still waiting.
+
+The [technical reference](software-factory-model-reference.md) covers adapter contracts, source access, retries and factory evaluation. The [full schema](software-factory-model.dbml) lists all 42 entities, complete composite keys and constraints.
