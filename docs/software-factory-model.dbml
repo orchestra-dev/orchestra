@@ -7,9 +7,8 @@ Table Project {
 Table Stream {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
-  namespace text [not null]
-  stream_key text [not null]
-  indexes { (project_id, namespace, stream_key) [unique] }
+  name text [not null]
+  indexes { (project_id, name) [unique] }
 }
 
 Table Record {

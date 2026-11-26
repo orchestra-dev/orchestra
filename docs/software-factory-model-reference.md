@@ -7,7 +7,7 @@ Workflow and evidence have different write rules. The factory admits a run under
 | Record | Identity and invariant |
 | --- | --- |
 | `Project` | A named scope for workflow configuration. Its ID stays stable when its name changes. Each run uses the release selected in one project at admission. |
-| `Stream` | One continuing identity, unique by project, namespace and stream key. An authored definition, source object, work item or run can each have a stream. A project can use a shared journal for facts that need no history of their own. |
+| `Stream` | One named history. Its ID is stable and its full name is unique within the project. An authored definition, source object, work item or run can each have a stream. A project can use a shared journal for facts that need no history of their own. |
 | `Record` | One assertion, revision or occurrence with a globally addressable ID and unique position within its stream. It has a pinned type, access reference, recording time and a typed value for local data. A source timestamp can differ from its recording time. |
 | `Reference` | One target in a named role on an exact source record. Source, role and zero-based ordinal are its primary key. The target is a foreign key to a record. Two records can point to the same target. A type can give an ordered role several slots, or declare an unordered set whose targets must be distinct. |
 | `Reservation` | One record has exclusive use of a value in a stream and namespace. The primary key is the combination of scope, namespace and value. A record can hold several reservations. |
@@ -49,8 +49,9 @@ A stream gives one history a stable address. The release workflow's revisions fo
 | --- | --- | --- |
 | **Stream.id** | `run-42` | The stable UUID for this history. Every event recorded in this run refers to this ID. |
 | **Stream.project_id** | `project-delivery` | The project in which this stream is named. Run 42 uses Delivery's active configuration at admission. |
-| **Stream.namespace** | `runs` | The group of names within the project. Delivery can keep names for runs and workflow definitions in separate groups. |
-| **Stream.stream_key** | `42` | This history's local name within the group. The combination of project ID, namespace and stream key must be unique. |
+| **Stream.name** | `runs/42` | The full lookup name within the project. The database enforces uniqueness on `(project_id, name)`. |
+
+A name can be a single word or contain several segments, such as `workflows/security/release`. The factory looks up the whole string. Slashes are a naming convention. Access rules apply independently of prefixes.
 
 Engineering preparing a change, Security approving it and Operations deploying it all produce records in the same run history. Its ID and its lookup name remain stable through those handoffs.
 
