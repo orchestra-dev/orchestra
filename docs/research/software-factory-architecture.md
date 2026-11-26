@@ -43,7 +43,12 @@ The open-source reference guide follows these decisions into code. Andon ties ac
 
 Consider a CSV importer whose acceptance criterion requires preserving each row. Entering verification requests a check against the candidate revision. While the result is missing, the run waits. A trusted result showing a dropped row sends the run to repair. Once the repaired candidate passes all required cases, the run proceeds to review. The failed result remains evidence about the earlier revision. An operator can follow either transition back to the observation that justified it.
 
-```mermaid
+[![The early controller proposal connects investigation, verification, review and delivery.](../diagrams/software-factory/research-architecture.png)](../diagrams/software-factory/research-architecture.png)
+
+<details>
+<summary>Diagram source</summary>
+
+```text
 flowchart LR
     I["Owner, issue or product signal"] --> C["Workflow controller"]
     F["Versioned workflow definition"] --> C
@@ -62,6 +67,8 @@ flowchart LR
     D --> O["Deployment and product observations"]
     O -->|Observed outcome| K
 ```
+
+</details>
 
 **A workflow can ask for evidence it does not yet have.** Record the question, the decision it will inform and what would settle it. An investigator can search an internal system, follow a link to the original record, request a check or seek an answer from the owner. Return cited findings, disagreements and gaps to the workflow. A missing answer can leave the run waiting for a specific event, such as a reply from the contract owner or a check for the candidate commit. The gathering pattern applies to Teams, Outlook, internal applications and build systems. [Knowledge gathering across sources](knowledge-gathering.md)
 

@@ -4,11 +4,18 @@ Proposed logical design, 26 November 2026
 
 A project defines what counts as an acceptable outcome. The factory records which procedure a run followed, what people and tools observed, and who authorized the next action. The model gives independent identities to a work item, a run, a piece of evidence and a decision. One item can take several runs, and one observation can inform several decisions. The companion DBML file specifies the records, keys and relationships in full. [Logical schema](software-factory-model.dbml) · [Factory foundations](software-factory-foundations.md)
 
+[Download the six architecture and data model diagrams as a PDF](diagrams/software-factory/software-factory-diagrams.pdf)
+
 ## Architecture
 
 Project authors publish a versioned procedure. The factory evaluates the project's rules against evidence. Flowable owns the active tasks, timers, worker leases and execution history of the runs it hosts. The adapter translates between the project vocabulary and Flowable's deployed definitions and task occurrences.
 
-```mermaid
+[![Project definitions, evidence intake, the decision handler, the workflow adapter and Flowable.](diagrams/software-factory/architecture.png)](diagrams/software-factory/architecture.png)
+
+<details>
+<summary>Diagram source</summary>
+
+```text
 flowchart TB
     Authors["Project authors"] --> Release["Definition release<br/>process, skills, policies and capability bindings"]
     Release -->|deploy exact revisions| Adapter["Workflow adapter"]
@@ -29,11 +36,18 @@ flowchart TB
     Knowledge -->|cited evidence| View
 ```
 
+</details>
+
 A workflow can ask for evidence by capability, such as “find the contract that governs this importer.” A source binding selects an installed connector and the scope it can read. A trigger can also open work from a message. Intake records the delivery identity once and resumes any unfinished processing on redelivery. It records the source revision, passage, author, collection time and audience for each observation. A Teams report, a requirement in Outlook and a CI result can contribute different evidence to the same decision. [Knowledge gathering across internal systems](research/knowledge-gathering.md#worked-example-across-internal-systems)
 
 ### Deployment
 
-```mermaid
+[![The factory and Flowable services use separate schemas; workers interact with both services.](diagrams/software-factory/deployment.png)](diagrams/software-factory/deployment.png)
+
+<details>
+<summary>Diagram source</summary>
+
+```text
 flowchart LR
     Client["Author or project user"] --> App["Factory application<br/>API, intake, policy and workflow adapter"]
     App --> FactoryDB[("Factory schema<br/>definitions, decisions, evidence and commands")]
@@ -45,11 +59,18 @@ flowchart LR
     App --> Objects[("Access-controlled artifact storage")]
 ```
 
+</details>
+
 For the pilot I would deploy a factory application, a Flowable service and worker processes. The two schemas can use one PostgreSQL server with separate owners. The application stores large artifacts by reference. The factory reads engine state through the adapter API. New workflows, policies and source bindings can ship as definition releases. A new connector requires deploying its implementation. The execution and knowledge graphs are logical views over these records. A graph index can be added when traversal workloads justify it. [Engine comparison](research/workflow-engine-comparison.md)
 
 ### From approval to engine history
 
-```mermaid
+[![An owner reply becomes evidence. An accepted decision generates a command for an exact Flowable task.](diagrams/software-factory/approval.png)](diagrams/software-factory/approval.png)
+
+<details>
+<summary>Diagram source</summary>
+
+```text
 sequenceDiagram
     actor Owner
     participant F as Factory intake and policy
@@ -73,6 +94,8 @@ sequenceDiagram
     end
 ```
 
+</details>
+
 A reply is evidence as soon as intake records it. The factory can then reject a stale answer without losing the record of what the user said. An accepted decision records which action the project authorized. The engine transition appears in the execution graph only once the adapter observes it. If the response is lost, the adapter reconciles the original command against engine history. This contract is part of the proposed factory adapter. The engine trial verified exact definition binding and publication recovery separately. A later visit to the same named step is a different occurrence.
 
 ### What the adapter must support
@@ -90,7 +113,12 @@ The adapter carries the guarantees of each operation through to the caller. For 
 
 The release and deployment records answer “what did we intend to run, and where did it run?” A release can be deployed more than once. Activation selects one verified deployment. A run can be admitted before the engine acknowledges its start.
 
-```mermaid
+[![Work revisions and activated definition deployments identify what each run executes.](diagrams/software-factory/release-model.png)](diagrams/software-factory/release-model.png)
+
+<details>
+<summary>Diagram source</summary>
+
+```text
 erDiagram
     Project ||--o{ DefinitionRelease : publishes
     DefinitionRelease ||--o{ EngineDeployment : compiles
@@ -102,9 +130,16 @@ erDiagram
     Run ||--o| EngineInstance : correlates
 ```
 
+</details>
+
 The execution graph joins observed engine history to decisions and operations. A **visit** is one arrival at a step. A review loop creates a new visit each time it returns. An accepted decision can exist while its command awaits delivery and its eventual transition has yet to occur.
 
-```mermaid
+[![A run links visits, decisions, commands, observed transitions and external operations.](diagrams/software-factory/execution-model.png)](diagrams/software-factory/execution-model.png)
+
+<details>
+<summary>Diagram source</summary>
+
+```text
 erDiagram
     Run ||--o{ StepVisit : visits
     StepDefinition ||--o{ StepVisit : defines
@@ -122,9 +157,16 @@ erDiagram
     ProviderBinding ||--o{ Attempt : handles
 ```
 
+</details>
+
 The knowledge graph links a decision to the evidence its assessments cited. In these diagrams, a circle means optional, a bar means one, and a fork means many. A **claim** states something about a subject. An **observation** records what a source said or what a check measured. **Evidence** records how that observation supports, contradicts or qualifies that claim. A decision cites that particular relationship. A later interpretation can coexist with the earlier one.
 
-```mermaid
+[![Decision assessments cite evidence that connects claims to observations and source revisions.](diagrams/software-factory/evidence-model.png)](diagrams/software-factory/evidence-model.png)
+
+<details>
+<summary>Diagram source</summary>
+
+```text
 erDiagram
     Decision ||--|{ Assessment : records
     Assessment }o--o| CriterionRevision : evaluates
@@ -141,6 +183,8 @@ erDiagram
     Question ||--o{ Answer : receives
     Claim ||--o{ Answer : proposes
 ```
+
+</details>
 
 ## Logical records and keys
 

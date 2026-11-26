@@ -54,7 +54,12 @@ For Microsoft 365, scoped discovery can begin with separate entity queries to `P
 
 In the importer example, a reviewer can follow a decision back to the evidence for two different claims. The email that points to the contract remains discoverable as the route the investigator took.
 
-```mermaid
+[![A Teams reply and email lead to a contract revision; a verifier supplies evidence about commit A.](../diagrams/software-factory/source-evidence.png)](../diagrams/software-factory/source-evidence.png)
+
+<details>
+<summary>Diagram source</summary>
+
+```text
 flowchart LR
     D["Candidate accepted for review"] -->|cites| C["Finance requires row-count preservation"]
     D -->|cites| R["Commit A preserved the row count"]
@@ -63,6 +68,8 @@ flowchart LR
     E["Project email"] -->|links to| S
     M["Teams reply"] -->|links to| E
 ```
+
+</details>
 
 Store a reference to a **versioned source record**, an **observation** about that record and the **claim** the observation supports or contradicts. Give the observation its own ID so several investigations can cite it. Record who said or measured what, when it applied, when the factory received it, and how it was extracted. A finding about yesterday's release can be correct even after today's release fixes the defect. A correction creates another observation and links to the earlier one. W3C PROV provides established relations for derivation, revision, quotation and primary sources. GUAC's GitHub collector shows what this looks like for a build artifact. It records the collector, the asset URL and a reference derived from the bytes it downloaded. [W3C PROV-O](https://www.w3.org/TR/prov-o/#description-starting-point-terms) · [GUAC collector](https://github.com/guacsec/guac/blob/e130b879490cc7ba2e606e7f894df8b891f92c7b/pkg/handler/collector/github/github.go#L300)
 

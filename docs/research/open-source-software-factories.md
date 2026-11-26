@@ -66,7 +66,12 @@ Suppose a CSV importer must preserve the field value and row count when a row co
 
 If the owner adds the row-count requirement after the first review, the commit can stay fixed. The earlier pass still explains the first review.
 
-```mermaid
+[![Two review decisions cite checks against different requirements on the same commit.](../diagrams/software-factory/review-revisions.png)](../diagrams/software-factory/review-revisions.png)
+
+<details>
+<summary>Diagram source</summary>
+
+```text
 flowchart LR
     subgraph W["Versioned workflow"]
         Rule["Review requires evidence for the current criteria and commit"]
@@ -88,6 +93,8 @@ flowchart LR
     D1 -->|"cites"| P1
     D2 -->|"cites"| P2
 ```
+
+</details>
 
 | Exercise in the pilot | Observable result |
 | --- | --- |

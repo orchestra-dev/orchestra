@@ -63,7 +63,12 @@ For the first execution adapter I would use Flowable. In the engine trial, its h
 
 The architecture and logical model show deployment, approval delivery and the records that connect engine history to evidence. [Architecture diagrams and logical model](software-factory-data-model.md) · [Schema with keys and relationships](software-factory-model.dbml)
 
-```mermaid
+[![A run follows a workflow revision and records decisions supported by observations.](diagrams/software-factory/foundations.png)](diagrams/software-factory/foundations.png)
+
+<details>
+<summary>Diagram source</summary>
+
+```text
 flowchart LR
     Item["Work item"] -->|has| Run["Run"]
     Run -->|follows| Workflow["Workflow revision"]
@@ -74,6 +79,8 @@ flowchart LR
     Decision -->|applies a rule from| Workflow
     Decision -->|cites| Observation
 ```
+
+</details>
 
 ## The boundaries that make change local
 
