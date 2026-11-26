@@ -2,13 +2,15 @@
 
 Proposed architecture, 26 November 2026
 
-Build the factory around versioned project definitions. The factory evaluates project policy. A runtime advances each run under the definitions pinned at admission. A team investigating a defect, another delivering a feature and a third answering a design question should be able to run the same application release while following different procedures and accepting different kinds of results.
+The factory has two core components. **Workflow** defines how a project acts and keeps a state graph of what each run did. **Evidence** keeps a knowledge graph of claims, source observations and interpretations. At a decision, a workflow applies its rule to cited evidence under the authority of a person or delegation. The decision records what it authorized. The run records what happened next. [Architecture and ERD](software-factory-data-model.md)
+
+Engineering can publish a delivery workflow and Procurement can publish an onboarding workflow on the same application release. Each team defines its own steps, required evidence and approval policy. A Teams message, an email or a CI result can supply evidence independently of either workflow. Current access rules govern which runs can use it.
 
 ## Processes and policy as data
 
 Prefer a versioned definition whenever a project changes what work means, which evidence it needs, or how existing operations compose. Use the same definition catalog for workflow graphs, reusable procedures, capability contracts and knowledge vocabulary. The runtime supplies execution and validation. Streams identify histories. Typed records preserve exact definitions, occurrences and assertions. Named references connect decisions to their authority and evidence. Scoped keys identify a request across retries. [Definition format and validation](software-factory-model-reference.md#definition-format)
 
-The factory has three forms of data with different lifetimes. **Definitions** describe work the project permits. **Execution records** describe what a particular run did. **Knowledge records** describe what people and systems observed and what claims those observations support. Changing a definition can affect a future decision without rewriting either graph.
+The two components use records with different lifetimes. **Definitions** describe work the project permits. **Execution records** describe what a particular run did. **Knowledge records** describe what people and systems observed and what claims those observations support. Changing a definition can affect a future decision without rewriting either graph.
 
 | Project authors define | The factory and runtime provide |
 | --- | --- |

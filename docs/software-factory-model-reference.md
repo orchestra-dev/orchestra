@@ -1,6 +1,6 @@
 # Software factory model reference
 
-The proposed store is a typed, versioned graph. Both workflow history and knowledge use the same records. An executable workflow needs a pinned definition and an interpreter. A decision needs stable references to the evidence and authority it used. Those are requirements on the **meaning** of the data. Five tables supply its physical representation. [Overview and ERD](software-factory-data-model.md) · [DBML](software-factory-model.dbml)
+Workflow and evidence have different write rules. The factory admits a run under a pinned workflow. The runtime opens visits and reports transitions. Evidence intake records source revisions, observations and interpretations that authorized runs can share. A decision checks authority and cites the interpretation used for a specific visit. The proposed five-table store gives both components immutable identities and named references. Its suitability depends on enforcing the write rules below. [Domain architecture and ERD](software-factory-data-model.md) · [DBML](software-factory-model.dbml)
 
 ## Record definitions
 
@@ -73,10 +73,21 @@ evidence-4      observation   observation-9
 evidence-4      claim         claim-3
 evidence-4      stance        supports-v1
 evidence-4      interpreter   actor-6
+claim-3         subject       spec-B
+visit-5         expected      spec-B
+decision-8      visit         visit-5
 observation-9   source        teams-message-v2
 ```
 
 Causality must survive forks, joins and repeated visits. For example, record `visit.opened_by` on each new visit and `transition.consumes` on a firing transition for each consumed visit. These references can be written without changing an earlier visit. Stream position orders writes within one history. It cannot establish causality across branches or streams. A stale reply remains an observation even when the expected snapshot or grant check fails.
+
+## Three cases that test the boundary
+
+| Case | What the project defines | What the factory must establish | What a reader can verify |
+| --- | --- | --- | --- |
+| An approval names spec A while the visit expects B. | The owner must approve the exact spec under review. | At decision time, follow each citation used to satisfy the approval rule to the claim's subject and predicate. Check the approving actor's grant, the expected revision and the live visit in this run. | The message about A remains available as evidence about A. The attempted approval cannot authorize this visit. |
+| Two interpretations disagree about the same claim. | The review policy decides whether to hold, escalate or reopen the work. | Evidence intake appends each interpretation with its own stance and provenance. An assessment pins the interpretation it used. | A reader can see the disagreement and recover the evidence cited by the earlier decision, subject to current access rules. |
+| A publication request loses its acknowledgment. | The release workflow defines what provider result counts as success and what to do if the outcome stays uncertain. | Dispatch reserves one operation key. Each submission or lookup records its own attempt. Reconciliation seeks provider evidence for that operation and the claimed effect. | The history distinguishes a request, a lost reply and a confirmed effect. If the provider cannot establish what happened, the outcome remains unresolved. |
 
 ## Runtime contract
 

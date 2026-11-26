@@ -1,22 +1,23 @@
 # Software factory architecture and data model
 
-[Open the architecture and ERD together (two-page PDF)](diagrams/software-factory/software-factory-diagrams.pdf)
+**Workflow** defines how a project does its work and records what happened in each run. **Evidence** records what people and systems observed, what claims those observations bear on, and how they were interpreted. A **decision** connects them when a workflow uses evidence to authorize a particular step. [Download the architecture and ERD (two-page PDF)](diagrams/software-factory/software-factory-diagrams.pdf)
 
-## Data model
+## Architecture
 
-**A stream has a history. A record captures one fact in that history. A reference says how that fact relates to another.** A workflow revision, an arrival at a step, a source observation and a review decision all fit this representation. Each has its own identity, a pinned type and the exact references needed to interpret it.
+[![Workflow and evidence. A run pins a definition and opens a visit. Sources supply observations independently or on request. A decision for the visit cites a specific interpretation through an assessment. A transition records the advance once it occurs.](diagrams/software-factory/architecture.png)](diagrams/software-factory/architecture.png)
 
-[![Five-table ERD. Project owns Stream, Stream orders Record, Reference connects a record to a target record, and Key binds a scoped external or retry identity to a record.](diagrams/software-factory/core-erd.png)](diagrams/software-factory/core-erd.png)
+| Component | Project-defined data | What the factory guarantees |
+| --- | --- | --- |
+| **Workflow** | Step graph, transition rules, capabilities, evidence requirements and who may decide. Scoring and evidence gathering can each be workflows. | A run pins its definition. The state graph records each visit, any decision that authorized it to advance and the observed transitions. Returning to the same step creates a new visit. |
+| **Evidence** | Source bindings, claim types, predicates and ways an observation can support, qualify or contradict a claim. | Each interpretation names the claim, observation, interpreter and stance. The observation identifies the source revision. Authorized runs can reuse the interpretation. A later interpretation has its own identity. |
 
-| Table | What one row means |
-| --- | --- |
-| **Project** | An ownership and access boundary, such as Engineering or Procurement. |
-| **Stream** | A stable, named history within a project, such as the revisions of one workflow, the captures of a Teams message, or the events of one run. |
-| **Record** | One immutable revision or occurrence at a position in a stream. Its type is itself an exact record, so the meaning of an old result can be recovered. |
-| **Reference** | One named connection from a record to an exact target record. A decision can cite several interpretations, and several decisions can use the same interpretation. |
-| **Key** | A name reserved for one record within a scope. The project can recognize the same requested publication across runs, and a connector can recognize a redelivered message. |
+Both components can begin as modules in one application. A runtime advances workflow visits. Source providers translate systems such as Teams, Outlook, GitHub and CI into observations with provenance and access rules. Workers perform requested actions and return provider results as evidence. Changing the runtime or a source provider must preserve the identities and history on which decisions depend. [Editable architecture diagram](diagrams/software-factory/architecture.svg) · [Runtime contract](software-factory-model-reference.md#runtime-contract)
 
-The first three concepts to follow on the ERD are **Stream**, **Record** and **Reference**. **Project** determines whose history it is. **Key** lets a writer recognize work it has already committed. [Editable vector ERD](diagrams/software-factory/core-erd.svg) · [Schema with every field and constraint](software-factory-model.dbml)
+## Where the two graphs meet
+
+Engineering is reviewing spec B. The workflow asks whether its owner approved that revision. Evidence intake has already captured a Teams reply, "approved." To use it, the review needs an interpretation that ties the passage to the claim *the owner approved spec B*. The factory checks the claim's subject against the visit's expected revision and verifies the approver's authority. It writes a decision in the run history with an assessment that cites the exact interpretation. The run records the transition when the runtime confirms that the visit advanced.
+
+Evidence can arrive before the review opens, in response to a request, or after the decision. A later reading can dispute what the owner approved. A reviewer can recover the interpretation the decision used and inspect the new evidence under current access rules. The project's workflow determines whether to reopen review. [Stale approvals, conflicting evidence and lost receipts](software-factory-model-reference.md#three-cases-that-test-the-boundary)
 
 ## Where a workflow lives
 
@@ -29,14 +30,20 @@ Engineering publishes the third revision in its `workflows/delivery` stream. The
 
 At admission, a new run stream starts with a record referring to the exact brief, workflow and activation. Each visit records its local step key. If Engineering publishes revision 4 while a review waits, the existing run still resolves `review` in revision 3. Procurement can later share that same revision through an authorized reference. [Definition format and admission rules](software-factory-model-reference.md#definition-format)
 
-## Where the two graphs meet
+## Data model
 
-An owner replies “approved” in Teams while Engineering is reviewing spec B. Intake captures that message revision. An **observation** refers to the capture and identifies the passage. A **claim** says the owner approved B. An **evidence** record refers to the observation, claim, interpreter and stance. A **decision** can cite that interpretation through its assessment and identify the grant and exact visit it authorized.
+The five tables below are a candidate storage model for both graphs. A stream identifies a history. A record gives one revision or occurrence an immutable identity. A reference names the role of another record, such as the visit a decision concerns or the interpretation its assessment cites.
 
-If someone reads the same reply differently, they can append a second interpretation. The earlier citation continues to resolve to the first. If the runtime later reports that the visit advanced, that is a separate record in the run stream. The state graph follows the causal references among execution records. The knowledge graph follows provenance and interpretation. A citation connects them. [Worked approval and recovery cases](software-factory-model-reference.md#from-message-to-decision)
+[![Five-table ERD. Project owns Stream, Stream orders Record, Reference connects a record to a target record, and Key binds a scoped external or retry identity to a record.](diagrams/software-factory/core-erd.png)](diagrams/software-factory/core-erd.png)
 
-## Architecture
+| Table | What one row means |
+| --- | --- |
+| **Project** | An ownership and access boundary, such as Engineering or Procurement. |
+| **Stream** | A stable, named history within a project, such as the revisions of one workflow, the captures of a Teams message, or the events of one run. |
+| **Record** | One immutable revision or occurrence at a position in a stream. Its type is itself an exact record, so the meaning of an old result can be recovered. |
+| **Reference** | One named connection from a record to an exact target record. A decision can cite several interpretations, and several decisions can use the same interpretation. |
+| **Key** | A name reserved for one record within a scope. The project can recognize the same requested publication across runs, and a connector can recognize a redelivered message. |
 
-[![A pinned project workflow and scoped source evidence meet at the decision handler. The runtime returns execution history. A worker returns the external provider receipt.](diagrams/software-factory/architecture.png)](diagrams/software-factory/architecture.png)
+The diagram's **Interpretation** is a record of type `evidence`. The **Decision** is a record in the run stream. Its assessment cites that evidence through a named reference.
 
-A runtime may share the factory process or implement the execution contract as a separate service. A capability provider handles an actual read or effect. Ordinary changes to workflows, criteria, scoring rubrics and knowledge vocabulary publish as data. A new kind of external effect requires an implementation. [Runtime contract](software-factory-model-reference.md#runtime-contract) · [Research and historical entity mappings](research/software-factory-model-provenance.md)
+The database enforces foreign keys, stream positions and scoped uniqueness. A foreign key can point to a real approval about revision A while a visit expects B. The factory must follow the citation and check the subject before it accepts the decision. That requirement applies to any storage design. A dedicated constraint or table is warranted if a guarantee cannot be enforced reliably at the write boundary. [Editable vector ERD](diagrams/software-factory/core-erd.svg) · [Full schema](software-factory-model.dbml) · [Write guarantees](software-factory-model-reference.md#consistency-at-the-write-boundary) · [Research behind the model](research/software-factory-model-provenance.md)
