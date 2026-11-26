@@ -16,6 +16,69 @@ A stream keeps an identity stable across revisions. A record gives one revision 
 
 A project supplies the security boundary even for an empty history. A key supplies uniqueness across independently written records, including records in different run streams. Folding that key into the record would make two aliases for one command or one publication shared across runs harder to constrain. The five tables are a design choice for these guarantees. Other physical encodings are possible.
 
+## Names in the ERD
+
+Neo4j calls the two ends of a directed relationship *nodes* and gives the relationship a *type*. Apache TinkerPop calls the connected elements *vertices* and *edges* and gives an edge a *label*. In the ERD, `assessment-2` and `evidence-4` are nodes. The arrow between them is an edge whose label is `cites`. In this example, the target identifies a particular interpretation of a Teams reply. An assessment can still cite that reading after another reader disputes it. [Neo4j graph concepts](https://neo4j.com/docs/getting-started/appendix/graphdb-concepts/) · [Apache TinkerPop reference](https://tinkerpop.apache.org/docs/current/reference/#mergeedge-step)
+
+| Current table | Where the name comes from | Recommended vocabulary |
+| --- | --- | --- |
+| **Project** | The factory's name for the owner of a set of histories. | Keep **Project**. Engineering and Procurement can each own workflows, runs and evidence. |
+| **Stream** | Event stores use *stream* for an ordered history. KurrentDB calls its entries *events*. | Keep **Stream**. The factory also stores revisions of definitions in streams. [KurrentDB concepts](https://docs.kurrent.io/getting-started/concepts) |
+| **Record** | A storage name. A graph reader sees a node. The factory uses the same table for a published workflow, an observation and an event in a run. | Keep **Record** for the stored revision or occurrence. Call it a node when explaining a traversal. |
+| **Reference** | A factory name for a directed edge. The source record's type declares the roles that its outgoing edges may use. | Prefer **Edge**. With fields called `source_id`, `role` and `target_id`, the citation reads in order. |
+| **Key** | A factory name for an additional, scoped identifier for a record. The same table can identify an incoming message delivery or recognize a repeated request to complete a visit. | Prefer **Identifier**. It distinguishes this table from the primary-key and foreign-key labels elsewhere in the ERD. |
+
+The field guide uses the current schema names so you can read it alongside the drawing. If we adopt **Edge** and **Identifier**, I would also rename `Reference.record_id` to `source_id` and `Key.scope_id` to `scope_stream_id`. Those two names tell the reader which end of the edge a field identifies and what sets the scope for an identifier.
+
+## Field guide
+
+The four values pictured in the ERD say that assessment 2 cites interpretation 4 as its first citation. The role `cites` gives the edge its meaning. The source and target identify records. The ordinal distinguishes this citation from the next one. The examples below abbreviate UUIDs with names such as `assessment-2`. PK marks the column or combination of columns that uniquely identifies a row. FK marks a column that must point to an existing row.
+
+### Project and Stream
+
+| Field | Example | What it tells you |
+| --- | --- | --- |
+| **Project.id** | `project-eng` | The stable identity of Engineering's project. Its histories still have the same owner after a display-name change. |
+| **Project.name** | `Engineering` | The project's display name. |
+| **Stream.id** | `run-42` | One continuing history. Every record in this run points here. |
+| **Stream.project_id** | `project-eng` | The project that owns this history. |
+| **Stream.namespace** | `runs` | The group in which to look up this stream. Engineering can reuse the same key in different groups, such as `runs` and `workflows`. |
+| **Stream.stream_key** | `42` | The stream's name within that group. The combination of project, namespace and stream key is unique. Another example is Engineering's `workflows/delivery` history. |
+
+### Record
+
+| Field | Example | What it tells you |
+| --- | --- | --- |
+| **Record.id** | `assessment-2` | The identity of this exact assessment. Another decision can cite it later. |
+| **Record.stream_id** | `run-42` | The history to which the assessment belongs. |
+| **Record.position** | `7` | Where the factory appended it in that history. Positions start at 1 and are unique within the stream. Causal references explain which earlier events it depends on. |
+| **Record.type_id** | `assessment-type-v1` | The ID of the record defining this version of an assessment. Its schema tells the factory which fields and outgoing roles to accept, including `outcome` and `cites`. |
+| **Record.recorded_at** | `2026-11-26 14:06 UTC` | When the factory recorded the assessment. An observation can separately preserve the time the source sent a message. |
+| **Record.access_ref** | A reference to Engineering's access rules | What the factory consults to check the reader's current access. The schema declares a text field. The format, resolver and handling of source permission changes are open design decisions. The factory must verify permission when it uses the record. |
+| **Record.value** | `{"outcome":"met"}` | The local properties of this assessment, validated against its type. A project can define an assessment with a different outcome vocabulary. The citation points to another record and lives in a Reference row. |
+
+### Reference
+
+| Field | Example | What it tells you |
+| --- | --- | --- |
+| **Reference.record_id** | `assessment-2` | The source record where the arrow starts. |
+| **Reference.role** | `cites` | What the source says about the target. The assessment type declares this role. |
+| **Reference.ordinal** | `0` | Which slot this target occupies among this assessment's `cites` links. A second citation uses slot 1. The type determines whether their order has meaning. |
+| **Reference.target_id** | `evidence-4` | The exact record the arrow reaches, here the interpretation the assessment used. |
+
+A stream position orders records in a history. An ordinal distinguishes links on one record. Assessment 2 can occupy position 7 in run 42 and have two citations at ordinals 0 and 1.
+
+### Key
+
+| Field | Example | What it tells you |
+| --- | --- | --- |
+| **Key.scope_id** | `run-42` | The stream in which the identifier is reserved. A run can supply the scope for completing one of its visits. A shared project stream can supply the scope for a publication that spans runs. |
+| **Key.namespace** | `complete-visit` | The naming scheme for this identifier. The factory reserves completion keys separately from other identifiers in the same scope. |
+| **Key.value** | `visit-5` | The text the writer looks up in that scheme. Here the writer derives it from the visit being completed. |
+| **Key.record_id** | `command-9` | The record that owns this identifier. A matching retry retrieves the same command. |
+
+The three values `run-42`, `complete-visit` and `visit-5` together reserve one name for `command-9`. The command can have additional identifiers. The provider's receipt establishes what happened when a command requested an external action.
+
 ## Definition format
 
 The value holds local data, such as a step key, a measurement or an expression. Independently addressable objects occupy reference roles. Store each reference once. Use its role to resolve it when interpreting the value. For example, these are the logical contents of a workflow revision. The names under `references` stand for exact record IDs resolved at publication.

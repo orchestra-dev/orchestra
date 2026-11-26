@@ -36,6 +36,8 @@ The factory uses a **directed, typed graph** for evidence and execution history.
 
 [![A decision in run 42 cites a Teams reply through an assessment, interpretation and observation. Below that example, the ERD shows Record as a node and Reference as an edge with its source, role, ordinal and target. Project, Stream and Key establish ownership, history and retry identity.](diagrams/software-factory/core-erd.png)](diagrams/software-factory/core-erd.png)
 
+In the schema, `Record` is the graph node and `Reference` is its directed edge. The field guide follows the same example through every ERD column. It also compares the current table names with graph and event-store terminology. [21 fields with examples](software-factory-model-reference.md#field-guide) · [Entity names and proposed changes](software-factory-model-reference.md#names-in-the-erd)
+
 ### Follow one edge
 
 Start at the highlighted `cites` arrow across the top. It connects `assessment-2` to `evidence-4`. The **Reference** table on the right shows the actual shape of that edge. Its source is the assessment, its role is `cites`, its ordinal is `0` for the first citation, and its target is the interpretation. Both endpoints are **Record** IDs. Follow the interpretation's `observation` link and then the observation's `source` link to recover the Teams message revision.
