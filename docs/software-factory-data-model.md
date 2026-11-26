@@ -12,7 +12,9 @@ The two graphs meet at a **Decision**. Follow the execution graph to see which v
 
 ## Where a workflow lives
 
-A `Workflow` row identifies **one published revision of a process**. Its owner, key and revision number identify it by name, for example Engineering's `delivery@3`. Its `Step` rows define what can happen. Its `Rule` rows define when work can advance. An `Endpoint` connects a rule to each input or output step. For example, a “changes requested” rule can take a review back to implementation. The graph exists before anyone starts a run.
+A workflow lives in **Definition**. Each row has an owner, kind, key, revision, pinned schema and immutable body. Engineering's `delivery@3` has kind `workflow`. Its body contains keyed steps and rules, including the input and output steps for each rule. A visit records the step key within the workflow revision pinned by its run. A second arrival at the same step creates a new visit.
+
+The same catalog holds skills, capability contracts and knowledge vocabulary. For example, Procurement can declare a supplier-verification observation with a registry number and check date. Its approval rule can require that observation for the supplier under review. The citation records the exact interpretation of the registry report used for the decision. A team can publish a new subject type, claim predicate or evidence stance and use it in its workflow. The knowledge graph retains the exact vocabulary revisions it used. The factory needs an implementation for each executable operation, such as waiting for a reply or invoking a provider. Teams compose those operations in their definitions. [Definition format and validation](software-factory-model-reference.md#definition-format)
 
 Suppose Engineering and Procurement each administer their own processes. Give each a **Project**. Both can accept work with the kind `request`.
 
@@ -29,11 +31,11 @@ A check used only during delivery can be a step in the delivery workflow. To sco
 
 ## Data model
 
-[![All 37 entities in a crow's-foot ERD. The top rows show Project, Workflow, Step, Rule and Endpoint above their execution records. A dashed line marks the release manifest's workflow selection.](diagrams/software-factory/core-erd.png)](diagrams/software-factory/core-erd.png)
+[![All 28 entities in a crow's-foot ERD. The top rows show the versioned Definition, the release selecting it, and the run, visits and transitions that used it. A dashed line marks the release manifest's workflow selection.](diagrams/software-factory/core-erd.png)](diagrams/software-factory/core-erd.png)
 
-The top row shows the definition. Read down from **Workflow** to **Run**, **Step** to **Visit**, and **Rule** to **Transition** to see the corresponding execution records. Solid lines show selected foreign-key relationships. The dashed line shows a reference inside the release manifest that the factory validates at publication. [Zoomable PDF](diagrams/software-factory/software-factory-diagrams.pdf) · [Every column and foreign key](software-factory-model.dbml)
+The top row shows the definition. Follow **Definition** to **Run**. A **Visit** records an arrival at a step in that definition, and a **Transition** records the firing of a rule. Solid lines show selected foreign-key relationships. The dashed line shows a reference inside the release manifest that the factory validates at publication. [Zoomable PDF](diagrams/software-factory/software-factory-diagrams.pdf) · [Every column and foreign key](software-factory-model.dbml)
 
-The short vocabulary is **Workflow**, **Run**, **Visit** and **Decision** for execution, and **Observation**, **Claim** and **Evidence** for knowledge. A decision joins the two through its citations. Consider an owner who replies "approved" while a review waits for spec B.
+Read a run through its **Definition**, **Visit** and **Decision**. Read the supporting knowledge through **Observation**, **Claim** and **Evidence**. A decision joins the two through its citations. Consider an owner who replies "approved" while a review waits for spec B.
 
 1. **Snapshot** identifies the exact version of the message. **Observation** records its relevant passage. **Claim** says the owner approved spec B. **Evidence** records who interpreted that passage as supporting that claim.
 2. **Decision** names the grant, rule and target snapshot for B. An **Assessment** records whether the criterion was met. A **Citation** links it to the evidence used at the time.

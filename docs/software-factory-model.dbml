@@ -93,99 +93,33 @@ Table Link {
   indexes { (from_item_id, relation, to_item_id) [pk] }
 }
 
-Table Criterion {
+Table Definition {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
-  criterion_key text [not null]
+  kind text [not null]
+  definition_key text [not null]
   revision_no int [not null]
-  statement text [not null]
-  indexes { (project_id, criterion_key, revision_no) [unique] }
-}
-
-Table Requirement {
-  brief_id uuid [not null, ref: > Brief.id]
-  criterion_id uuid [not null, ref: > Criterion.id]
-  indexes { (brief_id, criterion_id) [pk] }
-}
-
-Table Workflow {
-  id uuid [pk]
-  owner_project_id uuid [not null, ref: > Project.id]
-  workflow_key text [not null]
-  revision_no int [not null]
-  language_version text [not null]
-  policy_slots json [not null]
-  indexes { (owner_project_id, workflow_key, revision_no) [unique] }
-}
-
-Table Skill {
-  id uuid [pk]
-  owner_project_id uuid [not null, ref: > Project.id]
-  skill_key text [not null]
-  revision_no int [not null]
-  procedure_ref text [not null]
+  schema_ref text [not null]
+  body json [not null]
   content_digest text [not null]
-  indexes { (owner_project_id, skill_key, revision_no) [unique] }
-}
-
-Table Capability {
-  id uuid [pk]
-  capability_key text [not null]
-  revision_no int [not null]
-  input_schema_ref text [not null]
-  outcome_schema_ref text [not null]
-  effect_contract_ref text [not null]
-  required_action text [not null]
-  indexes { (capability_key, revision_no) [unique] }
+  indexes { (project_id, kind, definition_key, revision_no) [unique] }
 }
 
 Table Binding {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
-  capability_id uuid [not null, ref: > Capability.id]
+  capability_id uuid [not null, ref: > Definition.id]
   provider_key text [not null]
   provider_version text [not null]
   provider_instance_ref text [not null]
   scope_ref text [not null]
 }
 
-Table Step {
-  id uuid [pk]
-  workflow_id uuid [not null, ref: > Workflow.id]
-  step_key text [not null]
-  skill_id uuid [ref: > Skill.id]
-  behavior json [not null]
-  indexes { (workflow_id, step_key) [unique] }
-}
-
-Table Usage {
-  step_id uuid [not null, ref: > Step.id]
-  capability_id uuid [not null, ref: > Capability.id]
-  indexes { (step_id, capability_id) [pk] }
-}
-
-Table Rule {
-  id uuid [pk]
-  workflow_id uuid [not null, ref: > Workflow.id]
-  rule_key text [not null]
-  condition json [not null]
-  required_decision_action text
-  indexes { (workflow_id, rule_key) [unique] }
-}
-
-Table Endpoint {
-  rule_id uuid [not null, ref: > Rule.id]
-  direction text [not null]
-  step_id uuid [not null, ref: > Step.id]
-  indexes { (rule_id, direction, step_id) [pk] }
-  checks { `direction IN ('input', 'output')` }
-}
-
 Table Run {
   id uuid [pk]
   activation_id uuid [not null, ref: > Activation.id]
   brief_id uuid [not null, ref: > Brief.id]
-  workflow_id uuid [not null, ref: > Workflow.id]
+  workflow_id uuid [not null, ref: > Definition.id]
   predecessor_run_id uuid [ref: > Run.id]
   handoff_decision_id uuid [ref: > Decision.id]
   admitted_at timestamp [not null]
@@ -195,7 +129,7 @@ Table Run {
 Table Transition {
   id uuid [pk]
   run_id uuid [not null, ref: > Run.id]
-  rule_id uuid [not null, ref: > Rule.id]
+  rule_key text [not null]
   decision_id uuid [unique]
   occurrence_key text [not null]
   sequence_no int [not null]
@@ -210,14 +144,14 @@ Table Transition {
 Table Visit {
   id uuid [pk]
   run_id uuid [not null, ref: > Run.id]
-  step_id uuid [not null, ref: > Step.id]
+  step_key text [not null]
   opened_by uuid [not null]
   consumed_by uuid
   visit_key text [not null]
   expected_snapshot_id uuid [ref: > Snapshot.id]
   branch_scope text [not null]
   wake_key text
-  waiting_question_id uuid [ref: > Question.id]
+  waiting_brief_id uuid [ref: > Brief.id]
   deadline timestamp
   indexes {
     (run_id, visit_key) [unique]
@@ -232,7 +166,7 @@ Ref: Visit.(run_id, consumed_by) > Transition.(run_id, id)
 Table Decision {
   id uuid [pk]
   run_id uuid [not null, ref: > Run.id]
-  rule_id uuid [not null, ref: > Rule.id]
+  rule_key text [not null]
   visit_id uuid
   answer_value text [not null]
   policy_ref text
@@ -277,10 +211,9 @@ Ref: Command.(run_id, target_visit_id, decision_id) > Decision.(run_id, visit_id
 Table Assessment {
   id uuid [pk]
   decision_id uuid [not null, ref: > Decision.id]
-  criterion_id uuid [ref: > Criterion.id]
+  criterion_id uuid [ref: > Definition.id]
   outcome text [not null]
   reason text [not null]
-  checks { `outcome IN ('met', 'unmet', 'unknown', 'waived')` }
 }
 
 Table Operation {
@@ -290,7 +223,7 @@ Table Operation {
   authorizing_decision_id uuid [ref: > Decision.id]
   requested_for_actor_id uuid [not null, ref: > Actor.id]
   audience_ref text [not null]
-  capability_id uuid [not null, ref: > Capability.id]
+  capability_id uuid [not null, ref: > Definition.id]
   operation_key text [not null]
   inputs json [not null]
   preconditions json [not null]
@@ -324,7 +257,7 @@ Table Delivery {
   connection_id uuid [not null, ref: > Connection.id]
   delivery_key text [not null]
   thread_ref text
-  question_id uuid [ref: > Question.id]
+  reply_brief_id uuid [ref: > Brief.id]
   received_at timestamp [not null]
   indexes { (connection_id, delivery_key) [unique] }
 }
@@ -332,7 +265,6 @@ Table Delivery {
 Table Subject {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
-  kind text [not null]
   namespace text [not null]
   canonical_key text [not null]
   indexes { (project_id, namespace, canonical_key) [unique] }
@@ -341,6 +273,7 @@ Table Subject {
 Table Snapshot {
   id uuid [pk]
   subject_id uuid [not null, ref: > Subject.id]
+  type_id uuid [not null, ref: > Definition.id]
   revision_key text [not null]
   locator text
   content_digest text
@@ -348,20 +281,10 @@ Table Snapshot {
   indexes { (subject_id, revision_key) [unique] }
 }
 
-Table Question {
-  id uuid [pk]
-  project_id uuid [not null, ref: > Project.id]
-  item_id uuid [ref: > Item.id]
-  subject_id uuid [ref: > Subject.id]
-  audience_ref text [not null]
-  question text [not null]
-  settlement_condition text [not null]
-}
-
 Table Claim {
   id uuid [pk]
   subject_snapshot_id uuid [not null, ref: > Snapshot.id]
-  predicate_ref text [not null]
+  predicate_id uuid [not null, ref: > Definition.id]
   object_snapshot_id uuid [ref: > Snapshot.id]
   typed_value json
   valid_from timestamp
@@ -370,10 +293,10 @@ Table Claim {
   checks { `(object_snapshot_id IS NULL) <> (typed_value IS NULL)` }
 }
 
-Table Answer {
-  question_id uuid [not null, ref: > Question.id]
+Table Finding {
+  brief_id uuid [not null, ref: > Brief.id]
   claim_id uuid [not null, ref: > Claim.id]
-  indexes { (question_id, claim_id) [pk] }
+  indexes { (brief_id, claim_id) [pk] }
 }
 
 Table Observation {
@@ -385,7 +308,7 @@ Table Observation {
   producer_actor_id uuid [not null, ref: > Actor.id]
   attempt_id uuid [ref: > Attempt.id]
   corrects_observation_id uuid [ref: > Observation.id]
-  observation_type text [not null]
+  type_id uuid [not null, ref: > Definition.id]
   position_ref text
   value json
   observed_at timestamp
@@ -398,11 +321,10 @@ Table Evidence {
   id uuid [pk]
   claim_id uuid [not null, ref: > Claim.id]
   observation_id uuid [not null, ref: > Observation.id]
-  stance text [not null]
+  stance_id uuid [not null, ref: > Definition.id]
   interpreted_by uuid [not null, ref: > Actor.id]
   extractor_revision_ref text
   recorded_at timestamp [not null]
-  checks { `stance IN ('supports', 'contradicts', 'qualifies')` }
 }
 
 Table Citation {
