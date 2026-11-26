@@ -59,6 +59,8 @@ The delivery workflow declares a policy named `release`. When it reaches that de
 
 These are logical responsibilities. They can begin as modules in one application. A database, a graph index, a message bus and the number of services are separate decisions. The two graphs describe relationships the factory must be able to recover and query.
 
+For the first execution adapter I would use Flowable. In the engine trial, its human task survived a rejected stale approval, and a call by exact process definition ID retained the original child policy while the run waited. Keep that deployment ID in the adapter's bindings. Projects can continue to refer to the portable policy revision. [Comparison with Conductor OSS](research/workflow-engine-comparison.md)
+
 The [architecture diagrams and logical data model](software-factory-data-model.md) define how a run, its decisions and the evidence they cite fit together.
 
 ```mermaid

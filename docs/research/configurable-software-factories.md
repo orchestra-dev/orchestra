@@ -65,7 +65,7 @@ A Teams message illustrates where the two graphs meet. A trigger binding can use
 
 ## What to compare before choosing an engine
 
-Use Flowable and Conductor OSS as the initial execution-engine comparison, and Warp's issue-to-PR example as the common scenario. Give each engine the same owner decision, candidate revision and simulated delivery provider. Pause at spec review, publish a revised child policy, request changes to the first spec, then approve its replacement. Lose one provider acknowledgment after publication. Check which policy governed the resumed work, which revision the owner approved, and whether the engine recovered the external receipt without publishing twice. A second, separate experiment can compare old and new factory definitions on the same fixed tasks. This is a proposed evaluation. Engine selection remains open.
+We ran Flowable and Conductor OSS against the approval and publication scenario from Warp's issue-to-PR example. Both recovered an existing publication when the worker reconciled by operation key. The comparison recommends Flowable for the first execution adapter and identifies the exact binding each engine needed to preserve the intended policy. Comparing the quality of two factory releases on a fixed task set remains a separate experiment. [Engine comparison and recorded trials](workflow-engine-comparison.md)
 
 ## Coverage and verification
 
