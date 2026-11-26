@@ -2,7 +2,7 @@
 
 Proposed logical design, 26 November 2026
 
-The execution graph records how a run progressed. The knowledge graph records what people and systems observed and how those observations bear on claims. A decision connects the two. It identifies the run, rule, authority and exact subject of the decision. Its assessments cite the evidence used at the time. [Architecture and core ERD](software-factory-data-model.md) · [Full DBML](software-factory-model.dbml)
+The execution graph records how a run progressed. The knowledge graph records what people and systems observed and how those observations bear on claims. A decision connects the two. It identifies the run, rule, authority and exact subject of the decision. Its assessments cite the evidence used at the time. [Architecture and ERD](software-factory-data-model.md) · [Full DBML](software-factory-model.dbml)
 
 ## Runtime contract
 
@@ -26,7 +26,7 @@ Publishing a project definition changes what newly admitted runs do without rede
 
 ## Record definitions
 
-Every table has a one-word name. A foreign key can name the role it plays. For example, an observation's `source_snapshot_id` identifies the version it read, while its `about_snapshot_id` can identify the version it concerns. The 15 boxes in the core ERD illustrate one approval and publication. The tables below account for all 41 records. [Schema and constraints](software-factory-model.dbml)
+Every table has a one-word name. A foreign key can name the role it plays. For example, an observation's `source_snapshot_id` identifies the version it read, while its `about_snapshot_id` can identify the version it concerns. The ERD shows all 41 tables. Its top rows connect the workflow definition to the records for an individual run. [Schema and constraints](software-factory-model.dbml)
 
 ### Work and authority (8)
 
@@ -45,7 +45,13 @@ Every table has a one-word name. A foreign key can name the role it plays. For e
 | `Rule`, `Endpoint` | A rule defines when the workflow can advance and which decision action it requires. Each endpoint assigns one step to the input or output side of that rule. An entry can have no inputs, an exit no outputs, and a join several inputs. |
 | `Capability`, `Usage`, `Binding` | A capability is one version of a contract for inputs, outcomes, authority and external effects. A usage declares that a step may request the capability. A binding identifies the provider instance, version and scope that can fulfill it for a project. |
 
-The release resolves policy slots by work kind. Before activation, validate step behavior, graph endpoints, rule operators, input and outcome schemas, grant requirements and the full set of referenced definitions. Definition rows own their content and the manifest pins their identities. A failed preparation leaves the last valid activation in force.
+### Workflow selection
+
+The factory looks up a workflow in the context of the project that owns the item. The graph belongs to one workflow revision. Every step and rule references its workflow ID, and each endpoint identifies a rule, a step and a direction. Validate that both ends belong to the same workflow. A step can also name a skill or declare a capability through a usage.
+
+At publication, resolve each entry in `Release.manifest.work_kinds` to an exact workflow revision and its policy bindings. A project can reference a shared revision by its qualified owner, key and revision. Validate the caller's access to that definition. The published manifest pins the resolved identities and digest. Validate step behaviors, graph endpoints, rule operators, input and outcome schemas, and required authority. A failed preparation leaves the last valid activation in force.
+
+At admission, follow `Brief.item_id` to `Item.project_id`, select that project's current activation, then resolve the brief's `work_kind` in the activated release. An unmapped kind has no workflow to start. Persist the selected workflow ID, activation ID and brief ID on the run. The database enforces those foreign keys. The admission transaction checks that the selected workflow matches the manifest and that the item and activation belong to the same project. The factory also checks that every visit's step and every fired rule belong to the workflow pinned on the run. [Two projects using the same work kind](software-factory-data-model.md#where-a-workflow-lives)
 
 ### Execution and decisions (8)
 

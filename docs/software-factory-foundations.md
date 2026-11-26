@@ -61,7 +61,7 @@ These are logical responsibilities. They can begin as modules in one application
 
 Preparation, start, inspection, signaling and history are the runtime contract. A runtime in the factory process can use the factory's identifiers and transaction. An independently deployed runtime can correlate its own occurrences and receipts through an adapter. In both cases a run keeps the definitions selected at admission. [Runtime contract and deployment](software-factory-model-reference.md#runtime-contract)
 
-The overview traces an approval through the records that connect observed execution history to source evidence. [Architecture and core ERD](software-factory-data-model.md) · [Full schema](software-factory-model.dbml) · [Evidence for the entity choices](research/software-factory-model-provenance.md)
+The overview traces an approval through the records that connect observed execution history to source evidence. [Architecture and ERD](software-factory-data-model.md) · [Full schema](software-factory-model.dbml) · [Evidence for the entity choices](research/software-factory-model-provenance.md)
 
 ## The boundaries that make change local
 
