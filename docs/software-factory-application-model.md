@@ -1,8 +1,25 @@
 # Software factory application model
 
-The structural baseline is **Workflow** and **Evidence**. A workflow definition specifies the allowed steps and rules. A run pins the revision it follows and records its actual path. Evidence records what a source supplied and how someone interpreted it. A decision connects the two by citing the exact evidence used for a particular visit. A project supplies configuration for workflows in which several teams can participate.
+## Working with an agent in Orchestra
+
+Jim opens the Delivery project, chooses its review agent and asks, "What's missing before we can release B?" The app opens the work item and shows the conversation with the agent. The runner starts a session using the project's published agent definition. The agent reads the release criteria, finds a passing check for A and asks Jim for the check on B. He can close the browser, return to the pending question and supply the result. The agent can now submit a finding with citations to the criterion and the check on B. The app shows who can take the release decision under this workflow.
+
+The user can inspect the evidence behind a result, add instructions, answer a specific question or stop the agent. An instruction to investigate a different revision creates a new brief revision. The run records which revision each attempt addressed. The page can show what the agent is doing now and recover open questions, results and decisions from the work history when the user returns.
+
+From a finding, an authorized reviewer can open the cited tool result, inspect the call and the source revision it read, then see where the agent used it in the conversation. The app reads the full committed session log from PostgreSQL, including user inputs, model responses, tool calls, results and errors. Exact references connect those entries to the work item, attempt, evidence and decision. The reviewer can still inspect the record while the runner is offline. The evidence access rules also cover sensitive content quoted in a tool response or transcript.
+
+| What has an identity? | Why it matters |
+| --- | --- |
+| The named agent | Its actor identity carries project grants. A person can ask the same agent to work on several items. |
+| The agent definition | A published revision specifies instructions, model selection and available tool contracts. Each attempt pins the revision it starts with. Changing the definition affects new attempts. |
+| The agent session | The runner hosts the conversation and executes model turns and tool calls. A session waiting for Jim's answer can release compute. A resumed session still acts under current grants. |
+| The workflow run | Its pinned release determines which steps and decisions can advance the work. A run can call several agents or wait on a person. It retains the result and its citations after an agent session ends. |
+
+An organization may also allow agents that it runs elsewhere to act through an approved MCP interface. The project can expose particular commands and bind an external identity to an actor. Each call goes through the same authorization and evidence checks as actions from the app. The user can complete the work above entirely in Orchestra. [Actor model](#people-and-agents-as-actors) · [Agent runner](software-factory-stack.md#running-a-project-agent)
 
 ## Five entities in the current design
+
+**Workflow** and **Evidence** supply the record of the work. A workflow definition specifies the allowed steps and rules. A run pins the revision it follows and records its actual path. Evidence records what a source supplied and how someone interpreted it. A decision connects the two by citing the exact evidence used for a particular visit.
 
 | Entity | Responsibility |
 | --- | --- |

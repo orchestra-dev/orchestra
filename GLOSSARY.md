@@ -1,6 +1,14 @@
 # Orchestra
 
-Orchestra runs versioned workflows and records the evidence behind their decisions.
+Orchestra runs project agents and the workflows in which people and agents participate.
+
+## Agent definition
+
+A project's versioned instructions, model selection and tool contracts for a named agent.
+
+## Agent session
+
+One conversation between a running agent and its participants, including the model turns and tool results the runner needs to continue the work.
 
 ## Actor
 

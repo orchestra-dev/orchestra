@@ -1,11 +1,11 @@
 # Orchestra
 
-Orchestra is a software factory for running versioned workflows and recording the evidence behind their decisions. In the design, a connector can collect evidence on one host and a workflow worker can cite it on another. This repository holds the project design, research and trial results.
+Orchestra is an agent platform where people direct project work. In the proposed application, a user gives an agent a task, follows its work, answers its questions and decides what to do with the result. A project defines its agents' instructions, models and tools. Orchestra runs those agents and keeps their session logs and the evidence behind workflow decisions in PostgreSQL, where the application can retrieve them. This repository holds the design, research and trial results.
 
 ## Design
 
-- Start with the [application model](docs/software-factory-application-model.md) for workflow execution, evidence access and the five core entities.
-- See how a person and an agent can each start a run or decide a review. [Actor model](docs/software-factory-application-model.md#people-and-agents-as-actors) · [Application stack and first trial](docs/software-factory-stack.md#connect-people-and-agents)
+- Follow a user's task through an agent session, a question and a review in the [application model](docs/software-factory-application-model.md#working-with-an-agent-in-orchestra).
+- Read the [agent runner and first trial](docs/software-factory-stack.md#running-a-project-agent) for the proposed stack and where an approved external MCP interface could fit. [Actor model](docs/software-factory-application-model.md#people-and-agents-as-actors)
 - Follow a review decision through the [architecture and ERD](docs/software-factory-data-model.md), then inspect the [field guide](docs/software-factory-model-reference.md) and [editable DBML](docs/software-factory-model.dbml). The [diagram PDF](docs/diagrams/software-factory/software-factory-diagrams.pdf) is available for offline reading.
 - Read the [PostgreSQL capability map](docs/software-factory-postgres.md) for the current stack and the combinations tested together. The [stack comparison](docs/software-factory-stack.md) and [data locality proposal](docs/software-factory-locality.md) explain the alternatives.
 
