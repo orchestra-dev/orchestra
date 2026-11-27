@@ -10,7 +10,7 @@ The first organisation we are designing for has at least 50 employees and at lea
 
 Use PostgreSQL as the shared server for committed state and durable work. Each stream has its own ordering counter. Unique reservations identify matching retries, foreign keys preserve citations, and the workflow package keeps work claims and waits. An approval checks the open visit and the actor's grant, then records the decision, citations and wakeup in one short transaction. Once it commits, a worker on another node can continue with the decision ID. The application interprets project policy and checks live source permissions. Agent workers call models and tools outside database transactions. [PostgreSQL capability map](software-factory-postgres.md) · [Placement of stream writers](software-factory-locality.md#one-run-with-three-workers)
 
-The TypeScript trial uses Absurd for business workflow execution. Evaluate LangGraph.js with its PostgreSQL checkpointer first for the agent runner and compare its evidence guarantees with Pi's storage contract. Each trusted API node runs the same typed commands against PostgreSQL. Set a total connection budget across node pools. Runners claim independent work and bind each result to its attempt. A replacement node can recover a durable wait or a committed session log by ID. Reconnecting browsers read authorized records after their saved position. [Actor and evidence access](software-factory-application-model.md#people-and-agents-as-actors)
+The TypeScript trial uses Absurd for business workflow execution. Evaluate LangGraph.js first for the agent runner, with its PostgreSQL checkpointer behind the session storage port, and compare its evidence guarantees with Pi's storage contract. Each trusted API node handles the same typed commands. Set a total connection budget across node pools. The worker shell claims work and binds each runner result to its attempt. A replacement node can recover a durable wait or a committed session log by ID. Reconnecting browsers read authorized records after their saved position. [Actor and evidence access](software-factory-application-model.md#people-and-agents-as-actors)
 
 Define operations for admitting a run, deciding a visit, appending a session batch and reading evidence. Commands carry stable actor, run, attempt and request identities as applicable. Their contracts specify order, deduplication and what a successful response means. A Rust implementation can take over an operation behind that contract if the current one misses a requirement. Exercise it against the same records and retry cases before switching writers.
 
@@ -28,14 +28,14 @@ When Jim submits a task, the service records the work and the requested agent un
 
 ```mermaid
 flowchart LR
-    user["User in Orchestra"] -->|assign, steer, answer| api["Orchestra application"]
-    api -->|record work and decisions| db["PostgreSQL and Absurd"]
-    db -->|wake workflow| workflow["Workflow interpreter"]
-    workflow -->|dispatch attempt| runner["Managed agent runner"]
+    user["User in Orchestra"] -->|assign, steer, answer| api["Application shell · Orchestra contract"]
+    api -->|session batches, work and decisions| adapters["Storage and execution adapters"]
+    adapters <-->|typed data access and Absurd SDK| db["PostgreSQL 18"]
+    adapters -->|deliver wakeup| workflow["Workflow worker shell"]
+    workflow -->|bound capability call| runner["Managed agent runner"]
     runner -->|turn| model["Model provider"]
     model -->|answer or tool request| runner
-    runner -->|authorized tool call or result| api
-    runner -->|typed session batch commits| db
+    runner -->|tool request, session batch or outcome| api
     ext["Approved external agent"] -.->|optional MCP tools| api
 ```
 
@@ -57,9 +57,9 @@ Roll back the transaction and verify that the decision disappears and the waitin
 
 PostgreSQL is the system of record for the complete committed session log and the evidence it contains. Give each entry a stable identity and keep its order within the session. A finding can cite the exact tool result or response that supports it. The application can read the timeline and follow those references under the reader's current grants without contacting the runner. Mark live output as provisional until its entry commits. Persist any output used as evidence before accepting a citation to it. [Evidence access](software-factory-application-model.md#evidence-access)
 
-LangGraph's published PostgreSQL adapter recovered a paused fixture on a fresh worker. The next test is whether Orchestra can account for every tool outcome and expose immutable, authorized citations when a worker crashes. Keep business decisions and their signals in the existing Orchestra transaction. [Agent harness comparison and fixture results](research/agent-harnesses.md)
+LangGraph's published PostgreSQL adapter recovered a paused fixture on a fresh worker. For Orchestra, the shell must supply checkpoint reads and writes through the runner's scoped session operations. Database connections belong to the storage adapter. The next test is whether Orchestra can account for every tool outcome and expose immutable, authorized citations when a worker crashes. Keep business decisions and their signals in the existing Orchestra transaction. [Agent harness comparison and fixture results](research/agent-harnesses.md)
 
-Pi Durable 1.5.0 is the comparison candidate used in Companion. It has a public `Storage` contract and ships without a PostgreSQL backend. The proposed TypeScript adapter implements Pi's storage reads and commit batches through the application's typed PostgreSQL data layer. It covers ordered entries, conversations, submissions, tasks and document history. Each accepted batch needs its own durable sequence and atomic write. Scope the Pi store to one runner owner and retain its identity on restart. Independent stores can allocate their own sequences. Report a batch's sequence to Pi only after commit. Capture the session, attempt and any references to protected source records when binding entries to the application history. A tool result carrying a protected quotation must retain that source's access reference. [Pi storage types](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/durable/src/types.ts#L1320-L1467) · [Pi storage conformance suite](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/durable/README.md#L892-L915)
+Pi Durable 1.5.0 is the comparison candidate used in Companion. It has a public `Storage` contract and ships without a PostgreSQL backend. The proposed TypeScript adapter translates Pi's storage reads and commit batches into the same scoped Orchestra session operations. It covers ordered entries, conversations, submissions, tasks and document history. Each accepted batch needs its own durable sequence and atomic write. Scope the Pi store to one runner owner and retain its identity on restart. Independent stores can allocate their own sequences. Report a batch's sequence to Pi only after commit. Capture the session, attempt and any references to protected source records when binding entries to the application history. A tool result carrying a protected quotation must retain that source's access reference. [Pi storage types](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/durable/src/types.ts#L1320-L1467) · [Pi storage conformance suite](https://github.com/earendil-works/pi/blob/f9a26365568127461c47a07a37dcb42c140a3ac5/packages/durable/README.md#L892-L915)
 
 ### Where a model turn ends and a workflow resumes
 

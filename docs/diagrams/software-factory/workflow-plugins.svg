@@ -1,101 +1,100 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="634" viewBox="0 0 960 634"
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="610" viewBox="0 0 960 610"
      role="img" aria-labelledby="title desc">
-  <title id="title">How a workflow uses a plugin</title>
-  <desc id="desc">People in the React workspace and external agents using optional MCP
-    access submit actor commands. The workflow core uses the run's pinned project
-    release to authorize actions and invoke a bound provider. The provider returns
-    a result, citations or a receipt. The core commits workflow state and evidence
-    to PostgreSQL, where the application can read the complete committed agent log.
-    The evidence-search provider queries the database's search index.</desc>
+  <title id="title">The Orchestra contract and its adapters</title>
+  <desc id="desc">The workspace, optional MCP interface and application plugins speak the
+    Orchestra contract. The shell gives the pure core the pinned release, current grants,
+    state and input. The core returns a decision and requested effects. The shell dispatches
+    capabilities and uses internal ports for evidence, session logs and durable work.
+    Storage and execution adapters implement those ports using PostgreSQL. Extensions
+    such as pg_search run inside the database.</desc>
   <defs>
     <style>
       text { font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif; fill: #16323f; }
-      .heading { font-family: "Source Serif 4", Georgia, serif; font-size: 27px; font-weight: bold; }
-      .name { font-size: 20px; font-weight: bold; }
+      .title { font-family: "Source Serif 4", Georgia, serif; font-size: 25px; font-weight: bold; }
       .body { font-size: 17px; }
-      .edge-label { font-size: 16px; font-weight: 600; }
+      .edge { font-size: 16px; font-weight: 600; }
       .blue { fill: #235777; }
       .green { fill: #216756; }
-      .wire { fill: none; stroke-width: 2; stroke-linejoin: round; }
+      .wire { fill: none; stroke: #235777; stroke-width: 2; }
     </style>
-    <marker id="blue-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="12"
-            refX="9" refY="6" orient="auto"><path d="M0 1 9 6 0 11Z" fill="#235777"/></marker>
-    <marker id="green-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="12"
-            refX="9" refY="6" orient="auto"><path d="M0 1 9 6 0 11Z" fill="#216756"/></marker>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="10"
+            refX="8" refY="5" orient="auto-start-reverse"><path d="M0 0 8 5 0 10Z" fill="#235777"/></marker>
+    <marker id="plugin-arrow" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="10"
+            refX="8" refY="5" orient="auto-start-reverse"><path d="M0 0 8 5 0 10Z" fill="#216756"/></marker>
   </defs>
-  <rect width="960" height="634" fill="#fff"/>
+  <rect width="960" height="610" fill="#fff"/>
 
-  <g id="inputs">
-    <rect x="18" y="16" width="282" height="94" rx="5" fill="#f2f7fa" stroke="#abc3cf"/>
-    <text x="34" y="48" class="name blue">React workspace</text>
-    <text x="34" y="76" class="body">People direct agents and</text>
-    <text x="34" y="97" class="body">review their work.</text>
-
-    <rect x="316" y="16" width="306" height="94" rx="5" fill="#f2f7fa" stroke="#789aac" stroke-dasharray="5 4"/>
-    <text x="332" y="48" class="name blue">MCP adapter (optional)</text>
-    <text x="332" y="76" class="body">External agents call operations</text>
-    <text x="332" y="97" class="body">the project has approved.</text>
-
-    <rect x="638" y="16" width="304" height="94" rx="5" fill="#faf8f3" stroke="#cec5ae"/>
-    <text x="654" y="48" class="name">Pinned project release</text>
-    <text x="654" y="76" class="body">Workflow, rules and</text>
-    <text x="654" y="97" class="body">provider bindings</text>
+  <g id="clients">
+    <rect x="16" y="14" width="356" height="94" rx="5" fill="#f2f7fa" stroke="#abc3cf"/>
+    <text x="34" y="46" class="title blue">Actor interfaces</text>
+    <text x="34" y="74" class="body">React workspace for people</text>
+    <text x="34" y="96" class="body">Optional MCP for external agents</text>
+  </g>
+  <g id="plugins">
+    <rect x="392" y="14" width="552" height="94" rx="5" fill="#f0f7f3" stroke="#a7c8bb"/>
+    <text x="410" y="46" class="title green">Application plugins</text>
+    <text x="410" y="74" class="body">Managed agent runner (LangGraph.js or Pi)</text>
+    <text x="410" y="96" class="body">Teams or CI connector · evidence search</text>
+  </g>
+  <g id="contract-exchanges">
+    <path d="M40 110v58" class="wire" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="54" y="134" class="edge blue">Actor commands,</text>
+    <text x="54" y="155" class="edge blue">queries and replies</text>
+    <path d="M420 110v58" class="wire" style="stroke:#216756" marker-start="url(#plugin-arrow)" marker-end="url(#plugin-arrow)"/>
+    <text x="434" y="134" class="edge green">Capability calls</text>
+    <text x="434" y="155" class="edge green">and outcomes</text>
+    <path d="M645 110v58" class="wire" style="stroke:#216756" marker-start="url(#plugin-arrow)" marker-end="url(#plugin-arrow)"/>
+    <text x="659" y="134" class="edge green">Scoped data access</text>
+    <text x="659" y="155" class="edge green">Read evidence, append logs</text>
   </g>
 
-  <g id="core-inputs" class="wire" stroke="#235777">
-    <path d="M159 110v18h310v-18"/>
-    <path d="M314 128v44" marker-end="url(#blue-arrow)"/>
-    <path d="M790 110v62" marker-end="url(#blue-arrow)"/>
-  </g>
-  <text x="326" y="156" class="edge-label blue">Actor commands</text>
+  <g id="application">
+    <rect x="16" y="170" width="928" height="266" rx="5" fill="#f2f7fa" stroke="#abc3cf"/>
+    <rect x="16" y="170" width="928" height="53" rx="5" fill="#163f54"/>
+    <text x="36" y="205" class="title" style="fill:#fff">Orchestra application contract</text>
+    <text x="924" y="204" text-anchor="end" class="body" style="fill:#e2eff5">Versioned operations under the actor's authority</text>
 
-  <g id="workflow-core">
-    <rect x="18" y="173" width="924" height="88" rx="5" fill="#163f54"/>
-    <text x="38" y="209" class="heading" style="fill:#fff">Workflow core</text>
-    <text x="922" y="208" text-anchor="end" class="body" style="fill:#d7e9f1">TypeScript and Effect on Node.js</text>
-    <text x="38" y="242" class="body" style="fill:#fff">Checks actor grants, applies workflow rules and advances each visit.</text>
-  </g>
+    <g id="shell">
+      <text x="36" y="264" class="title blue">Thin shell</text>
+      <text x="36" y="291" class="body">TypeScript and Effect on Node.js</text>
+      <text x="36" y="323" class="body">Load facts, invoke bound plugins</text>
+      <text x="36" y="345" class="body">and commit accepted outcomes.</text>
+    </g>
+    <g id="decision-exchange">
+      <path d="M341 280h254" class="wire" marker-end="url(#arrow)"/>
+      <text x="463" y="270" text-anchor="middle" class="edge blue">State, grants, release, input</text>
+      <path d="M595 324H341" class="wire" marker-end="url(#arrow)"/>
+      <text x="463" y="347" text-anchor="middle" class="edge blue">Decision and effects to run</text>
+    </g>
+    <g id="core">
+      <rect x="596" y="241" width="328" height="119" rx="5" fill="#fff" stroke="#8daebb"/>
+      <text x="615" y="274" class="title blue">Pure workflow core</text>
+      <text x="615" y="304" class="body">Apply the pinned workflow rules.</text>
+      <text x="615" y="328" class="body">Decide who may act and how</text>
+      <text x="615" y="350" class="body">the visit changes.</text>
+    </g>
 
-  <g id="core-operations">
-    <path d="M72 261v72" class="wire" stroke="#235777" marker-end="url(#blue-arrow)"/>
-    <text x="85" y="303" class="edge-label blue">Commit state and evidence</text>
-    <path d="M531 261v72" class="wire" stroke="#216756" marker-end="url(#green-arrow)"/>
-    <text x="543" y="292" class="edge-label green">Invoke bound</text>
-    <text x="543" y="312" class="edge-label green">capability</text>
-    <path d="M920 334v-72" class="wire" stroke="#216756" marker-end="url(#green-arrow)"/>
-    <text x="908" y="292" text-anchor="end" class="edge-label green">Return result,</text>
-    <text x="908" y="312" text-anchor="end" class="edge-label green">citations or receipt</text>
-  </g>
-
-  <g id="postgres">
-    <rect x="18" y="334" width="398" height="286" rx="5" fill="#f2f7fa" stroke="#abc3cf"/>
-    <text x="38" y="369" class="heading blue">PostgreSQL 18</text>
-    <text x="38" y="397" class="body">Typed access via Drizzle (trial candidate)</text>
-    <path d="M38 414h358" stroke="#bfd1d9"/>
-    <text x="38" y="442" class="name">Workflow and evidence</text>
-    <text x="38" y="466" class="body">State, evidence, decisions and the</text>
-    <text x="38" y="487" class="body">complete committed agent log</text>
-    <text x="38" y="522" class="name">Durable work</text>
-    <text x="38" y="546" class="body">Claims, waits and wakeups via Absurd</text>
-    <text x="38" y="581" class="name">Search index</text>
-    <text x="38" y="605" class="body">Native text search or pg_search</text>
+    <path d="M36 379h888" stroke="#bfd1d9"/>
+    <text x="36" y="413" class="edge blue">Storage and execution ports</text>
+    <text x="310" y="413" class="body">Read evidence · append logs · commit a decision and its wakeup</text>
   </g>
 
-  <g id="providers">
-    <rect x="510" y="334" width="432" height="286" rx="5" fill="#f0f7f3" stroke="#a7c8bb"/>
-    <text x="530" y="369" class="heading green">Workflow plugins</text>
-    <text x="530" y="397" class="body">Bound providers on worker nodes</text>
-    <path d="M530 414h392" stroke="#bfd8cc"/>
-    <text x="530" y="442" class="name">Run a project agent</text>
-    <text x="530" y="466" class="body">Use the project's model and tools.</text>
-    <text x="530" y="487" class="body">LangGraph.js for the trial, Pi as an alternative</text>
-    <text x="530" y="522" class="name">Read a source</text>
-    <text x="530" y="546" class="body">Teams or CI connector</text>
-    <text x="530" y="581" class="name">Find evidence</text>
-    <text x="530" y="605" class="body">Search records the actor can read.</text>
+  <g id="adapter-link">
+    <path d="M42 437v40" class="wire" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="56" y="463" class="edge blue">Typed port calls</text>
   </g>
-  <g id="search-query">
-    <path d="M510 591h-93" class="wire" stroke="#216756" marker-end="url(#green-arrow)"/>
-    <text x="463" y="581" text-anchor="middle" class="edge-label green">Queries</text>
+  <g id="adapters">
+    <rect x="16" y="479" width="416" height="116" rx="5" fill="#f2f7fa" stroke="#abc3cf"/>
+    <text x="35" y="511" class="title blue">Infrastructure adapters</text>
+    <text x="35" y="544" class="body">Drizzle for typed data access in the trial.</text>
+    <text x="35" y="569" class="body">Absurd SDK for claims, waits and wakeups.</text>
+  </g>
+  <path d="M433 535h82" class="wire" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <g id="database">
+    <rect x="517" y="479" width="427" height="116" rx="5" fill="#faf8f3" stroke="#cec5ae"/>
+    <text x="536" y="511" class="title">PostgreSQL 18</text>
+    <text x="536" y="537" class="body">Workflow state, evidence, decisions and the</text>
+    <text x="536" y="558" class="body">complete committed agent log</text>
+    <text x="536" y="582" class="body">Native text search or the pg_search extension</text>
   </g>
 </svg>
