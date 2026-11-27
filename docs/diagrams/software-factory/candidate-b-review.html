@@ -1,0 +1,273 @@
+<!doctype html>
+<!-- Portable reader exported from workflow-plugins.md and candidate-b-review.svg. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Delivery releases candidate B · Orchestra</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0;background:#faf9f5;color:#19343e;font:17px/1.5 "Source Sans 3","Segoe UI",Arial,sans-serif }
+main { max-width:1600px;margin:auto;padding:clamp(16px,2.8vw,46px) }
+header { border-bottom:1px solid #b9c7c7;padding-bottom:18px;margin-bottom:20px }
+h1,h2 { font-family:"Source Serif 4",Georgia,serif;line-height:1.12 }
+h1 { margin:0 0 10px;font-size:clamp(30px,3.3vw,52px);letter-spacing:-.025em }
+header p { max-width:82ch;margin:0 }
+.layout { display:grid;grid-template-columns:minmax(285px,1fr) minmax(0,2.5fr);align-items:start;gap:clamp(16px,2.8vw,42px) }
+aside { min-width:0 }
+h2 { font-size:clamp(23px,2vw,33px);margin:21px 0 12px }
+p { margin:0 0 .9em }
+a { color:#235777;text-underline-offset:.15em }
+code { font: .89em "IBM Plex Mono",monospace }
+nav { display:none }
+.ready nav { display:block }
+select,button { color:inherit;background:#fff;border:1px solid #a7b9b9;border-radius:4px;font:inherit }
+select { width:100%;font-size:15px;padding:8px }
+button { cursor:pointer;padding:5px 12px }
+button[disabled] { cursor:default;color:#70848a;background:transparent;border-color:#d1dcdd }
+button:focus-visible,select:focus-visible { outline:3px solid #338298;outline-offset:2px }
+.controls { display:flex;gap:8px;align-items:center;margin-top:9px }
+#count { margin-left:auto;font-size:14px;color:#48616b }
+.state { margin:18px 0 0;border-top:1px solid #bdc8c4;padding-top:12px;font-weight:600;color:#245b4b }
+.state span { display:block;font-size:14px;font-weight:400;color:#41575e }
+.diagram { min-width:0;background:#fff;border:1px solid #c5d0cc;border-radius:6px;padding:8px }
+.scroller { overflow:auto }
+.diagram svg { display:block;width:100%;height:auto }
+.scroller.full-size svg { min-width:1000px }
+.diagram-tools { display:none;align-items:center;justify-content:flex-end;padding:5px 6px }
+.ready .diagram-tools { display:flex }
+.diagram-tools button { font-size:14px;padding:3px 9px }
+.dimmed { opacity:.24 }
+.lit > .record { stroke-width:2px }
+@media(min-width:1000px) and (min-height:750px){ aside { position:sticky;top:16px } }
+@media(max-width:760px){ .layout { grid-template-columns:minmax(0,1fr) } main { padding:15px } .diagram{padding:3px} }
+@media print { main{padding:0} .layout{display:flex;flex-direction:column-reverse} header{margin:0} nav,.diagram-tools,.ready nav,.ready .diagram-tools{display:none} article[hidden]{display:block} .dimmed{opacity:1}.diagram{width:100%;break-inside:avoid}.scroller.full-size svg{min-width:0} aside{position:static} article[data-story="overview"]{display:none} }
+</style></head><body><main>
+<header><h1>How Delivery releases candidate B</h1><p>Jim wants to ship candidate B. Delivery requires a reviewer to cite the owner&#x27;s approval of the exact candidate being released. When Jim opens the work item, the only approval anyone has found is for A.</p></header>
+<div class="layout"><aside>
+<nav aria-label="Walkthrough"><select id="chapter" aria-label="Choose a moment in the review"><option value="overview">Complete map</option><option value="admit">1. Jim starts a run under Delivery&#x27;s rules</option><option value="wait">2. The agent finds an approval. The visit stays open.</option><option value="read">3. The owner supplies the missing evidence</option><option value="decide">4. The reviewer can now explain why B qualifies</option><option value="publish">5. Publication has an outcome of its own</option></select>
+<div class="controls"><button id="previous" type="button">Back</button><button id="next" type="button">Next</button><span id="count" role="status"></span></div></nav>
+<section aria-label="Narration" id="narration">
+<article data-story="overview"><h2>Read the review in either direction</h2><p>Follow the solid arrows from Jim’s brief to the publisher’s receipt. To audit the decision, start at the assessment and follow its dashed citation to the agent’s interpretation and the owner’s words.</p></article>
+<article data-story="admit"><h2>Jim starts a run under Delivery&#x27;s rules</h2><p>Jim submits B in the browser as a release request. Delivery's active configuration routes that kind of brief to workflow revision 3. The author published one typed PostgreSQL record whose value contains the local steps, <code>review</code> and <code>release</code>, and the rule connecting them. Its named references pin the approval predicate, the supporting stance and the <code>publish@2</code> capability. The project release binds that capability to a publisher.</p>
+<p>Admission writes run 42's first record and start command together. A worker opens a visit to <code>review</code> with B as its expected subject. If Delivery activates a release containing revision 4 tomorrow, this visit still uses revision 3. The trial starts with Jim's browser request. Under the proposed event trigger, a matching Teams delivery could supply the brief to this same command under an actor's start grant. Redelivery would recover the same run. <a href="https://github.com/JimLundin/orchestra/blob/design/application-stack/docs/software-factory-model-reference.md#definition-format">Authored definition</a> · <a href="https://github.com/JimLundin/orchestra/blob/design/application-stack/docs/software-factory-model-reference.md#plugin-intake-and-triggers">Admission and triggers</a></p>
+<p class="state"><span>Work item for B</span>Review visit open</p></article>
+<article data-story="wait"><h2>The agent finds an approval. The visit stays open.</h2><p>Jim asks the project review agent to find the owner's approval. Its search tool calls Orchestra, which checks the run's grant and the effective reader's current source access. The earlier approval is readable, but its claim identifies A. The visit expects B. The agent asks for B's approval. Its runner appends the question to the session log through Orchestra, so Jim can reopen it even if the worker stops.</p>
+<p class="state"><span>Work item for B</span>Waiting for approval of B</p></article>
+<article data-story="read"><h2>The owner supplies the missing evidence</h2><p>The owner replies in Teams, “I approve candidate B.” The connector submits the exact message revision and observed passage through Orchestra under its own write grant. The storage adapter writes the observation to PostgreSQL with the connector's identity and the source access reference. The reply can resume the investigation when it identifies the pending question. <a href="https://github.com/JimLundin/orchestra/blob/design/application-stack/docs/software-factory-application-model.md#evidence-access">Evidence access</a></p>
+<p>Through Orchestra, the agent reads the new observation and submits an interpretation. It identifies the claim <em>the owner approved B</em>, the observed passage, the agent as interpreter and <code>supports@1</code> as its stance. The two dashed arrows into <strong>Candidate B</strong> meet at the same immutable record. That is the comparison the earlier approval failed.</p>
+<p class="state"><span>Work item for B</span>Approval evidence available</p></article>
+<article data-story="decide"><h2>The reviewer can now explain why B qualifies</h2><p>The reviewer, a person or a named agent with the required grant, submits the decision. The pure core evaluates the pinned rule against the open visit, the current grant and the cited claim. The shell commits the accepted decision, its assessment and citations, and the wakeup together. From the decision, an authorized reader can follow <code>assessment → cites → observation → source</code> all the way to Teams reply v2. The workspace can now say <strong>approved, awaiting transition</strong>. <a href="https://github.com/JimLundin/orchestra/blob/design/application-stack/docs/software-factory-model-reference.md#from-message-to-decision">Evidence records and reference roles</a></p>
+<p class="state"><span>Work item for B</span>Approved, awaiting transition</p></article>
+<article data-story="publish"><h2>Publication has an outcome of its own</h2><p>The worker consumes the wakeup, records the transition that closes the review visit and opens a visit to <code>release</code>. Only then does the shell dispatch B to the pinned publisher. If the response is lost, the attempt stays unresolved while the shell uses the same operation key to reconcile with the provider. A confirmed receipt lets the workspace show the external publication result.</p>
+<p>When Jim reopens B, Orchestra starts at run 42. Its pinned definition supplies the possible steps. Its visits and transitions mark the path taken. Selecting the decision follows a citation into the evidence stream. Selecting the publication attempt opens the provider's receipt. Those links work after the workers stop because definitions, occurrences and interpretations share one representation in PostgreSQL. Each is a typed record in a stream, with named references to exact records that the reader can inspect under current permissions. <a href="https://github.com/JimLundin/orchestra/blob/design/application-stack/docs/software-factory-model-reference.md#runtime-contract">Runtime and recovery</a> · <a href="https://github.com/JimLundin/orchestra/blob/design/application-stack/docs/diagrams/software-factory/workflow-plugins.svg">Core and plugin interfaces</a></p>
+<p class="state"><span>Work item for B</span>Publication confirmed by receipt</p></article>
+</section></aside>
+<div class="diagram"><div class="diagram-tools"><button type="button" id="zoom" aria-pressed="false">Full-size map</button></div><div class="scroller"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
+  <title id="title">One release review, from Jim's brief to the publisher's receipt</title>
+  <desc id="desc">Solid arrows trace work through run 42. Dashed arrows follow exact record references.
+    The run pins Delivery's activation and workflow revision 3. Its review visit expects candidate B.
+    A Teams connector captures the owner's reply. Through Orchestra a review agent reads the observation
+    and records that it supports the claim that the owner approved B. The visit and the claim identify
+    the same candidate. A reviewer with a current grant submits a decision whose assessment cites that
+    interpretation. The runtime confirms the transition, opens the release visit and dispatches the
+    pinned publisher. The workspace can distinguish an open visit from a confirmed publication.</desc>
+  <defs>
+    <style>
+      text { font-family:"Source Sans 3","Segoe UI",Arial,sans-serif; fill:#16323f; }
+      .title { font:bold 21px "Source Serif 4",Georgia,serif; }
+      .body { font-size:16px; }
+      .caption { font-size:15px; }
+      .edge { font-size:15px; fill:#315c72; }
+      .ref-label { font:15px "Source Sans 3","Segoe UI",Arial,sans-serif; fill:#5a685d; }
+      .run { fill:#f1f6f9; stroke:#a7c0ce; }
+      .config { fill:#faf7ef; stroke:#d0c4a8; }
+      .evidence { fill:#f0f7f3; stroke:#a1c4b4; }
+      .record { rx:5; stroke-width:1.2; }
+      .flow { fill:none; stroke:#235777; stroke-width:2; marker-end:url(#flow-head); }
+      .ref { fill:none; stroke:#687a6c; stroke-width:1.7; stroke-dasharray:5 4; marker-end:url(#ref-head); }
+    </style>
+    <marker id="flow-head" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 8 5 0 10Z" fill="#235777"/></marker>
+    <marker id="ref-head" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="10" refX="8" refY="5" orient="auto"><path d="m1 1 7 4-7 4" fill="none" stroke="#687a6c" stroke-width="1.5"/></marker>
+  </defs>
+  <rect width="1000" height="1000" fill="white"/>
+  <g id="legend">
+    <path d="M24 19h43" class="flow"/><text x="79" y="24" class="caption">Follow the work</text>
+    <path d="M243 19h43" class="ref"/><text x="298" y="24" class="caption">Follow a stored reference</text>
+  </g>
+  <g id="brief" data-chapter="admit">
+    <rect x="24" y="46" width="294" height="88" class="record run"/>
+    <text x="40" y="75" class="title">Jim submits a brief</text>
+    <text x="40" y="102" class="body">Can we release candidate B?</text>
+    <text x="40" y="123" class="caption">Delivery · work kind request</text>
+    <path d="M59 135v47" class="flow"/>
+    <text x="72" y="164" class="edge">admit</text>
+  </g>
+  <g id="activation" data-chapter="admit publish">
+    <rect x="354" y="44" width="230" height="37" class="record config"/>
+    <text x="368" y="69" class="title" style="font-size:19px">Delivery activation</text>
+    <path d="M391 82v27" class="ref"/>
+    <text x="402" y="102" class="ref-label">selects</text>
+    <rect x="354" y="110" width="230" height="50" class="record config"/>
+    <text x="368" y="132" class="body" font-weight="bold">Project release</text>
+    <text x="368" y="151" class="caption">Binds publish@2 to a provider</text>
+    <path d="M585 125h107" class="ref"/>
+    <text x="639" y="115" text-anchor="middle" class="ref-label">route.request</text>
+  </g>
+  <g id="definition" data-chapter="admit decide publish">
+    <rect x="693" y="46" width="267" height="88" class="record config"/>
+    <text x="708" y="75" class="title">Workflow revision 3</text>
+    <text x="708" y="102" class="body">review · owner-approved@1</text>
+    <text x="708" y="123" class="body">release invokes publish@2</text>
+  </g>
+  <g id="admission" data-chapter="admit">
+    <rect x="24" y="183" width="294" height="83" class="record run"/>
+    <text x="40" y="212" class="title">Run 42 starts</text>
+    <text x="40" y="239" class="body">Retains the brief revision</text>
+    <text x="40" y="258" class="caption">and queues the start command.</text>
+    <path d="M319 205h17V61h17" class="ref"/>
+    <text x="347" y="195" class="ref-label">pins activation</text>
+    <path d="M319 249h493V135" class="ref"/>
+    <text x="668" y="238" text-anchor="middle" class="ref-label">pins workflow revision</text>
+    <path d="M59 267v54" class="flow"/>
+    <text x="72" y="301" class="edge">worker opens a visit</text>
+  </g>
+  <g id="trigger" data-chapter="admit">
+    <rect x="508" y="168" width="258" height="52" class="record config" stroke-dasharray="3 3"/>
+    <text x="522" y="190" class="body" font-weight="bold">Proposed event trigger</text>
+    <text x="522" y="211" class="caption">Admit under a start grant</text>
+    <path d="M508 196h-24v32H319" class="flow"/>
+  </g>
+  <g id="visit" data-chapter="admit wait read decide">
+    <rect x="24" y="322" width="294" height="82" class="record run"/>
+    <text x="40" y="353" class="title">Review visit</text>
+    <text x="40" y="381" class="body">Wait for owner approval of B.</text>
+    <path d="M319 364h91" class="ref"/>
+    <text x="365" y="352" text-anchor="middle" class="ref-label">expected</text>
+  </g>
+  <g id="candidate" data-chapter="admit wait read decide">
+    <rect x="411" y="337" width="188" height="54" class="record config"/>
+    <text x="505" y="372" text-anchor="middle" class="title">Candidate B</text>
+  </g>
+  <g id="claim" data-chapter="read decide">
+    <rect x="693" y="322" width="267" height="82" class="record evidence"/>
+    <text x="708" y="353" class="title">Claim</text>
+    <text x="708" y="381" class="body">The owner approved B.</text>
+    <path d="M692 364h-92" class="ref"/>
+    <text x="646" y="352" text-anchor="middle" class="ref-label">subject</text>
+  </g>
+  <g id="pending-review" data-chapter="wait read decide">
+    <path d="M59 405v200" class="flow"/>
+    <text x="76" y="464" class="edge">Approval for A is on file.</text>
+    <text x="76" y="488" class="edge">The visit stays open.</text>
+    <text x="76" y="580" class="edge" data-chapter="decide">Reviewer submits approval for B.</text>
+  </g>
+  <g id="source" data-chapter="read decide">
+    <rect x="376" y="456" width="234" height="86" class="record evidence"/>
+    <text x="391" y="485" class="title">Teams reply v2</text>
+    <text x="391" y="511" class="body">“I approve candidate B.”</text>
+    <text x="391" y="532" class="caption">Captured by the connector</text>
+    <path d="M482 543v36h228v26" class="flow"/>
+    <text x="590" y="568" text-anchor="middle" class="edge">Agent reads via Orchestra</text>
+  </g>
+  <g id="observation" data-chapter="read decide">
+    <rect x="693" y="456" width="267" height="86" class="record evidence"/>
+    <text x="708" y="485" class="title">Observation</text>
+    <text x="708" y="511" class="body">Owner, quoted passage</text>
+    <text x="708" y="532" class="caption">and source access reference</text>
+    <path d="M692 499h-81" class="ref"/>
+    <text x="651" y="487" text-anchor="middle" class="ref-label">source</text>
+  </g>
+  <g id="evidence" data-chapter="read decide">
+    <rect x="693" y="606" width="267" height="89" class="record evidence"/>
+    <text x="708" y="635" class="title">Evidence record</text>
+    <text x="708" y="661" class="body">Interpreter · review agent</text>
+    <text x="708" y="684" class="body">Stance · supports@1</text>
+    <path d="M752 605v-62" class="ref"/>
+    <text x="765" y="577" class="ref-label">observation</text>
+    <path d="M961 651h20V364h-20" class="ref"/>
+    <text x="976" y="447" text-anchor="middle" transform="rotate(-90 976 447)" class="ref-label">claim</text>
+  </g>
+  <g id="assessment" data-chapter="decide">
+    <rect x="411" y="606" width="188" height="89" class="record run"/>
+    <text x="426" y="635" class="title">Assessment</text>
+    <text x="426" y="661" class="body">Owner approval</text>
+    <text x="426" y="684" class="body">criterion met</text>
+    <path d="M600 651h92" class="ref"/>
+    <text x="646" y="639" text-anchor="middle" class="ref-label">cites</text>
+  </g>
+  <g id="decision" data-chapter="decide publish">
+    <rect x="24" y="606" width="294" height="89" class="record run"/>
+    <text x="40" y="635" class="title">Decision committed</text>
+    <text x="40" y="661" class="body">Review visit · reviewer · grant</text>
+    <text x="40" y="684" class="caption">Citations and wakeup commit here.</text>
+    <path d="M319 651h91" class="ref"/>
+    <text x="365" y="639" text-anchor="middle" class="ref-label">assessment</text>
+  </g>
+  <g id="transition" data-chapter="publish">
+    <path d="M59 696v71" class="flow"/>
+    <text x="72" y="737" class="edge">worker resumes the same run</text>
+    <rect x="24" y="768" width="294" height="82" class="record run"/>
+    <text x="40" y="800" class="title">Confirmed transition</text>
+    <text x="40" y="828" class="body">Consumes the review visit</text>
+    <path d="M319 810h91" class="flow"/>
+    <text x="365" y="798" text-anchor="middle" class="edge">opens</text>
+  </g>
+  <g id="release" data-chapter="publish">
+    <rect x="411" y="768" width="188" height="82" class="record run"/>
+    <text x="426" y="800" class="title">Release visit</text>
+    <text x="426" y="828" class="body">Invoke publish@2</text>
+    <path d="M600 810h92" class="flow"/>
+    <text x="646" y="798" text-anchor="middle" class="edge">dispatch</text>
+  </g>
+  <g id="publisher" data-chapter="publish">
+    <rect x="693" y="768" width="267" height="82" class="record config"/>
+    <text x="708" y="800" class="title">Bound publisher</text>
+    <text x="708" y="828" class="body">Attempt for B · operation key</text>
+    <path d="M739 851v52" class="flow"/>
+    <text x="752" y="881" class="edge">returns a receipt</text>
+  </g>
+  <g id="receipt" data-chapter="publish">
+    <rect x="693" y="904" width="267" height="78" class="record evidence"/>
+    <text x="708" y="935" class="title">Publication receipt</text>
+    <text x="708" y="963" class="body">B and its external result</text>
+    <path d="M692 945h-92" class="flow"/>
+    <text x="646" y="934" text-anchor="middle" class="edge">show result</text>
+  </g>
+  <g id="workspace" data-chapter="publish">
+    <path d="M470 851v52" class="flow"/>
+    <text x="482" y="881" class="edge">show open visit</text>
+    <rect x="24" y="904" width="575" height="78" class="record run"/>
+    <text x="40" y="935" class="title">Work item for B</text>
+    <text x="40" y="963" class="body">Pinned workflow, actual visits, cited evidence and publication result</text>
+  </g>
+</svg></div></div></div>
+</main>
+<script>
+const names = ['overview','admit','wait','read','decide','publish'];
+const chooser = document.getElementById('chapter');
+const back = document.getElementById('previous');
+const next = document.getElementById('next');
+function showCurrent() {
+  const key = names.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
+  const i = names.indexOf(key);
+  chooser.value = key;
+  document.querySelectorAll('[data-story]').forEach(el => { el.hidden = el.dataset.story !== key; });
+  document.querySelectorAll('[data-chapter]').forEach(el => {
+    const lit = el.dataset.chapter.split(' ').includes(key);
+    el.classList.toggle('dimmed',key !== 'overview' && !lit);
+    el.classList.toggle('lit',key !== 'overview' && lit);
+  });
+  back.disabled = i === 0;
+  next.textContent = i === names.length-1 ? 'Complete map' : i === 0 ? 'Start review' : 'Next';
+  document.getElementById('count').textContent = i === 0 ? '' : i + ' of ' + (names.length-1);
+}
+back.onclick = () => { location.hash = names[Math.max(0,names.indexOf(chooser.value)-1)]; };
+next.onclick = () => { location.hash = names[(names.indexOf(chooser.value)+1)%names.length]; };
+chooser.onchange = () => { location.hash = chooser.value; };
+const zoom = document.getElementById('zoom');
+zoom.onclick = () => {
+  const full = document.querySelector('.scroller').classList.toggle('full-size');
+  zoom.setAttribute('aria-pressed',String(full)); zoom.textContent = full ? 'Fit map' : 'Full-size map';
+};
+window.addEventListener('hashchange',showCurrent);
+showCurrent();
+document.body.classList.add('ready');
+</script></body></html>

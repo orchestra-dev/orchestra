@@ -1,29 +1,33 @@
-# Workflows, plugins and evidence
+# How Delivery releases candidate B
 
-Orchestra stores a workflow revision, a visit to a step and an interpretation of evidence as typed records in PostgreSQL. Each record has an immutable ID, a value and a position in a stream. Named references connect exact records across streams.
+Jim wants to ship candidate B. Delivery requires a reviewer to cite the owner's approval of the exact candidate being released. When Jim opens the work item, the only approval anyone has found is for A.
 
-## What the author publishes
+![Run 42 pins Delivery's workflow revision. Its open review visit and the agent's claim both point to candidate B. The reviewer's decision cites the agent's reading of the owner's Teams reply. A worker resumes the run and the bound publisher returns a receipt.](diagrams/software-factory/candidate-b-review.svg)
 
-The YAML example shows the authoring form. Step keys, operations and routing rules live inside one workflow record's value. Publication validates the graph and resolves its named roles to exact record IDs. The project release binds each capability to a provider. [Example YAML and validation rules](software-factory-model-reference.md#definition-format)
+[Download the narrated map and open it in a browser](diagrams/software-factory/candidate-b-review.html) · [Full-size diagram](diagrams/software-factory/candidate-b-review.svg)
 
-![Delivery's active release routes a request to workflow revision 3. Inside its value, review waits and release invokes publish. The approved rule connects the two steps. Named references pin owner-approved@1, supports@1 and publish@2.](diagrams/software-factory/workflow-definition-record.svg)
+## Jim starts a run under Delivery's rules
 
-## How a plugin starts or resumes work
+Jim submits B in the browser as a release request. Delivery's active configuration routes that kind of brief to workflow revision 3. The author published one typed PostgreSQL record whose value contains the local steps, `review` and `release`, and the rule connecting them. Its named references pin the approval predicate, the supporting stance and the `publish@2` capability. The project release binds that capability to a publisher.
 
-![An actor with a start grant can submit a brief. A proposed project trigger can turn a connector delivery into the same admission request. An expected reply can instead signal a particular open visit in an existing run.](diagrams/software-factory/plugin-workflow-intake.svg)
+Admission writes run 42's first record and start command together. A worker opens a visit to `review` with B as its expected subject. If Delivery activates a release containing revision 4 tomorrow, this visit still uses revision 3. The trial starts with Jim's browser request. Under the proposed event trigger, a matching Teams delivery could supply the brief to this same command under an actor's start grant. Redelivery would recover the same run. [Authored definition](software-factory-model-reference.md#definition-format) · [Admission and triggers](software-factory-model-reference.md#plugin-intake-and-triggers)
 
-The first trial starts in the browser. The connector can submit evidence independently. Under the proposed trigger binding, redelivery recovers the original admission. [Admission and trigger proposal](software-factory-model-reference.md#plugin-intake-and-triggers)
+## The agent finds an approval. The visit stays open.
 
-A worker claims the start command, loads the pinned revision and opens a visit to `review`. A wait survives a worker restart. An invoke step dispatches the bound provider and records its outcome against the attempt.
+Jim asks the project review agent to find the owner's approval. Its search tool calls Orchestra, which checks the run's grant and the effective reader's current source access. The earlier approval is readable, but its claim identifies A. The visit expects B. The agent asks for B's approval. Its runner appends the question to the session log through Orchestra, so Jim can reopen it even if the worker stops.
 
-## How plugins produce and use evidence
+## The owner supplies the missing evidence
 
-A Teams connector uses its write grant to submit a message revision and passage. Orchestra records the connector's identity and source access reference. A review agent searches or reads by record ID through Orchestra, subject to its grant and the effective reader's current source access. It can submit an interpretation. The evidence type requires one observation, claim, stance and interpreter.
+The owner replies in Teams, “I approve candidate B.” The connector submits the exact message revision and observed passage through Orchestra under its own write grant. The storage adapter writes the observation to PostgreSQL with the connector's identity and the source access reference. The reply can resume the investigation when it identifies the pending question. [Evidence access](software-factory-application-model.md#evidence-access)
 
-![A decision refers to a visit and an assessment. The assessment cites an evidence record linking an observation, claim, stance and interpreter. The observation points to the Teams reply and the claim identifies candidate B. A confirmed transition points back to its authorizing decision.](diagrams/software-factory/plugin-evidence-records.svg)
+Through Orchestra, the agent reads the new observation and submits an interpretation. It identifies the claim *the owner approved B*, the observed passage, the agent as interpreter and `supports@1` as its stance. The two dashed arrows into **Candidate B** meet at the same immutable record. That is the comparison the earlier approval failed.
 
-## What the application shows
+## The reviewer can now explain why B qualifies
 
-The workspace overlays actual visits on the run's pinned step graph. A citation about A leaves B's review open. When the evidence matches B and the reviewer has the grant, the shell commits the core's accepted decision, citations and wakeup together. The view can show **approved, awaiting transition** until the runtime records the release visit opening. A reader can follow the citation to the exact Teams reply while their access permits.
+The reviewer, a person or a named agent with the required grant, submits the decision. The pure core evaluates the pinned rule against the open visit, the current grant and the cited claim. The shell commits the accepted decision, its assessment and citations, and the wakeup together. From the decision, an authorized reader can follow `assessment → cites → observation → source` all the way to Teams reply v2. The workspace can now say **approved, awaiting transition**. [Evidence records and reference roles](software-factory-model-reference.md#from-message-to-decision)
 
-[Core and plugin interfaces](diagrams/software-factory/workflow-plugins.svg) · [Agent review sequence](diagrams/software-factory/plugin-release-review.svg) · [Record and reference schema](software-factory-model-reference.md#field-guide) · [Runtime contract](software-factory-model-reference.md#runtime-contract)
+## Publication has an outcome of its own
+
+The worker consumes the wakeup, records the transition that closes the review visit and opens a visit to `release`. Only then does the shell dispatch B to the pinned publisher. If the response is lost, the attempt stays unresolved while the shell uses the same operation key to reconcile with the provider. A confirmed receipt lets the workspace show the external publication result.
+
+When Jim reopens B, Orchestra starts at run 42. Its pinned definition supplies the possible steps. Its visits and transitions mark the path taken. Selecting the decision follows a citation into the evidence stream. Selecting the publication attempt opens the provider's receipt. Those links work after the workers stop because definitions, occurrences and interpretations share one representation in PostgreSQL. Each is a typed record in a stream, with named references to exact records that the reader can inspect under current permissions. [Runtime and recovery](software-factory-model-reference.md#runtime-contract) · [Core and plugin interfaces](diagrams/software-factory/workflow-plugins.svg)
