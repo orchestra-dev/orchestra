@@ -8,6 +8,8 @@ A project is a named scope for workflow configuration. Delivery can activate a r
 
 ## Processes and policy as data
 
+The workflow core resolves capabilities and governs each visit. Plugins supply providers for actions and integrations. Teams can add a provider for an existing contract or publish a new contract and compose it into a workflow. A change to shared execution semantics belongs in the core. [Core, plugins and project bindings](workflow-plugins.md)
+
 Prefer a versioned definition whenever a project changes what work means, which evidence it needs, or how existing operations compose. Use the same definition catalog for workflow graphs, agent definitions, reusable procedures, capability contracts and knowledge vocabulary. The runtime supplies execution and validation. Streams identify histories. Where the factory repeats an operation as history grows, prefer work bounded independently of that history. For example, each append increments one stream counter and writes the assigned position on the record. Typed records preserve exact definitions, occurrences and assertions. Named references connect decisions to their authority and evidence. Reservations let a retry find the record already committed for a request. [Definition format and validation](software-factory-model-reference.md#definition-format)
 
 The two components use records with different lifetimes. **Definitions** describe work the project permits. **Execution records** describe what a particular run did. **Knowledge records** describe what people and systems observed and what claims those observations support. Changing a definition can affect a future decision without rewriting either graph.

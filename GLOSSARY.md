@@ -2,6 +2,14 @@
 
 Orchestra runs project agents and the workflows in which people and agents participate.
 
+## Capability
+
+A versioned contract for an operation that a workflow or agent may request. It defines the inputs, possible outcomes, authority and external effects.
+
+## Plugin
+
+A versioned software component that supplies one or more providers. A provider implements a capability contract. A project binding selects the provider and configuration a workflow release uses for that contract.
+
 ## Agent definition
 
 A project's versioned instructions, model selection and tool contracts for a named agent.

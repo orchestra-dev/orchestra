@@ -4,6 +4,7 @@ Orchestra is an agent platform where people direct project work. In the proposed
 
 ## Design
 
+- Start with the [workflow core and plugin stack](docs/workflow-plugins.md) to see how a project gives a workflow new capabilities and where each provider runs.
 - Follow a user's task through an agent session, a question and a review in the [application model](docs/software-factory-application-model.md#working-with-an-agent-in-orchestra).
 - Read the [agent runner and first trial](docs/software-factory-stack.md#running-a-project-agent) for the proposed stack and where an approved external MCP interface could fit. [Actor model](docs/software-factory-application-model.md#people-and-agents-as-actors)
 - See how [PostgreSQL coordinates TypeScript nodes](docs/software-factory-stack.md#choosing-the-backend-for-an-organisation) and how the trial measures capacity for an organisation of 50 or more people.

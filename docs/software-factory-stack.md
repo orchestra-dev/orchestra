@@ -1,5 +1,7 @@
 # Technology stack for the software factory
 
+The [workflow core and plugin stack](workflow-plugins.md) shows which interfaces these technologies implement. A workflow names capabilities. Its project selects providers through release bindings. PostgreSQL and the durable-work package support the core across all workflows.
+
 The first application runs **Orchestra-defined agents**. Users give them work in the browser, follow their progress and act on their results. The first trial uses TypeScript and Effect on Node.js for API and worker nodes. PostgreSQL holds the complete committed agent log, evidence, workflow history and pending work. This is the first implementation of the application model. [Application model](software-factory-application-model.md#working-with-an-agent-in-orchestra) · [PostgreSQL checks](software-factory-postgres.md)
 
 ## Choosing the backend for an organisation
