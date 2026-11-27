@@ -5,6 +5,7 @@ Orchestra is a software factory for running versioned workflows and recording th
 ## Design
 
 - Start with the [application model](docs/software-factory-application-model.md) for workflow execution, evidence access and the five core entities.
+- See how a person and an agent can each start a run or decide a review. [Actor model](docs/software-factory-application-model.md#people-and-agents-as-actors) · [Application stack and first trial](docs/software-factory-stack.md#connect-people-and-agents)
 - Follow a review decision through the [architecture and ERD](docs/software-factory-data-model.md), then inspect the [field guide](docs/software-factory-model-reference.md) and [editable DBML](docs/software-factory-model.dbml). The [diagram PDF](docs/diagrams/software-factory/software-factory-diagrams.pdf) is available for offline reading.
 - Read the [PostgreSQL capability map](docs/software-factory-postgres.md) for the current stack and the combinations tested together. The [stack comparison](docs/software-factory-stack.md) and [data locality proposal](docs/software-factory-locality.md) explain the alternatives.
 

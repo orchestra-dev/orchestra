@@ -16,6 +16,20 @@ A team can publish another workflow, evidence type or scoring policy as versione
 
 The stack proposal compares a PostgreSQL workflow package with a SpacetimeDB module. Both can run connectors and workflow workers on separate hosts. [Technology stack proposal](software-factory-stack.md)
 
+## People and agents as actors
+
+A person and an agent can each be an actor in Orchestra. For example, Jim can start an investigation and ask a review agent for a finding. The review agent can also start an investigation under its own project grant and ask Jim for evidence. Both use the same commands to open a run, ask or answer a question, submit a finding, and decide a visit when the workflow permits it. The workflow names the role eligible to act. The project grants that role to particular actors. If the workflow accepts that role for release review, a named agent with the grant can approve B in its own right. The decision records the agent as the approver.
+
+Give a named agent a stable actor identity that survives a new session, a change of model or a restarted host. Use the existing actor stream for that identity. At each consequential action, record the exact actor revision and grant the service used. A provider session or worker attempt can explain how an agent did assigned work. An agent starting work on its own has an actor identity before there is a run or attempt. [Actor and grant records](software-factory-model-reference.md#what-happened-to-the-28-entities)
+
+| Situation | What the service checks and records |
+| --- | --- |
+| Jim submits a finding in the browser. | Authenticate Jim, check his project grant and record Jim as the actor. |
+| The review agent submits the same kind of finding through a tool. | Authenticate the agent, check its grant and record the agent as the actor. The finding has the same shape and citation requirements. |
+| The agent investigates on Jim's behalf. | Retain the agent as the actor and reference Jim and the specific delegation separately. Check the requested action against the delegation and current grants. Opening protected source material also requires access for the effective reader. |
+
+Suppose a visit asks for a review of B and the only passing check concerns A. Either actor can identify the gap and cite A. The same check on the expected revision prevents an approval for A from closing the visit for B. For a policy that requires independent review, record enough about the actor and delegation to check independence. For example, Jim submitting and his delegated agent reviewing can represent the same authority. [Decision write rules](software-factory-model-reference.md#from-message-to-decision)
+
 ## Independent compute and a shared log
 
 An Office 365 connector and a workflow worker can run on different nodes. The connector appends a source observation to an evidence stream. The workflow worker can then find and cite that observation by its record ID. Each stream orders its own appends. Together the streams form the collective log. A workflow definition names the capabilities it needs, and deployment configuration binds those capabilities to workers. Moving a connector to another node preserves the workflow definition and existing citations.

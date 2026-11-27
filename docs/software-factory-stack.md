@@ -2,6 +2,33 @@
 
 Use **PostgreSQL with a durable workflow package** as the baseline. The extension plan identifies which capabilities can share one database and which stay in the workers. SpacetimeDB remains a reference for the integrated Rust approach. Both designs can keep the workflow graph and evidence types as versioned data. A new review process should take a published definition. A new integration protocol can take code. [PostgreSQL capability and compatibility checks](software-factory-postgres.md) · [Application model](software-factory-application-model.md)
 
+## Connect people and agents
+
+Let Jim open a run in his browser and a named review agent open one through a tool. Both call the same Orchestra service. The service resolves the authenticated caller to an actor, checks the workflow rule and the current grant, and records who acted. An agent can initiate work, request input from a person and approve a revision when its role qualifies. A project can also publish a workflow that requires a person for a particular decision. [People and agents as actors](software-factory-application-model.md#people-and-agents-as-actors)
+
+### Application stack
+
+Use TypeScript and Effect on Node.js for the API and workflow interpreter. The first human review takes place in Orchestra's browser view. The second host runs an evidence connector. A person or agent can participate without hosting the interpreter.
+
+| Part | Technology for the first trial | Responsibility |
+| --- | --- | --- |
+| Actor commands and queries | Effect on Node.js, with Effect HTTP API for the browser | Keep one implementation of each operation. For example, listing open reviews returns visits the caller may act on. Submitting a decision checks the grant again and records the exact actor, visit, candidate and citations. [Companion's typed API](https://github.com/JimLundin/companion/blob/189ed2528e9f83759c772ddfed46449baea2fff4/src/process/api.ts) |
+| Agent client | An MCP server using the TypeScript SDK | Offer a running agent tools such as `start_run`, `list_reviews`, `read_evidence` and `decide_visit`. Each tool calls the same application operation as the browser. This integration works with an agent the user already runs. [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) |
+| Authentication | OpenID Connect for browser sign-in and OAuth access tokens for named agents | Map the verified login to Jim's actor and a distinct workload identity to each named agent. The service derives the actor from the credential. When an agent acts for someone else, resolve the explicit delegation and record both parties. A shared client credential would identify only the shared client. [Actor and delegation model](software-factory-application-model.md#people-and-agents-as-actors) |
+| Browser review | React, TypeScript and Vite | Show the exact revision, who requested the review, the accessible citations, and the actions the service offers. A person can pick up a question opened by an agent. Conductor already uses this browser stack. [Conductor web dependencies](https://github.com/JimLundin/conductor/blob/220fef8fe0396e844293b6afa531cdb6c4e65bad/web/package.json) |
+| Workflow and storage | PostgreSQL 18, Absurd's TypeScript SDK and explicit SQL through `pg` | The interpreter loads the run's pinned workflow release. Absurd owns its waits and retries. Orchestra owns the decision and its citations. Run PostgreSQL, the API and the interpreter on one host with Compose for the trial. [PostgreSQL capability map](software-factory-postgres.md) |
+| Evidence connector | Authenticated outbound HTTPS | A connector on the second host submits a source object and revision under its own grant. A matching retry returns the committed record ID. The connector advances its source cursor after acknowledgement. A reader still needs current access to the captured evidence. [Evidence access contract](software-factory-application-model.md#evidence-access) |
+
+### The first integration trial
+
+Give a person and a named agent grants to start the trial workflow and to review candidate B. Have the agent start one run and the person decide its review in the browser. Reverse the roles on a second run. Both actors must be able to discover their open visit, read its permitted evidence and submit a decision. Inspect the committed records to see who started each run, who decided each visit and which grant and evidence they used.
+
+On a fresh visit, revoke the agent's review grant after it lists the visit. The service should reject the agent's decision and leave the visit open for an eligible person. Try a stale approval for revision A while B is open. The same revision check must reject it through either client. A delegated agent should retain its identity in the record and receive only the evidence its effective reader may see. [Evidence access](software-factory-application-model.md#evidence-access)
+
+A valid decision reserves completion of the visit, records its citations and calls `absurd.emit_event` on the same PostgreSQL connection in one transaction. The queue's event name includes the run and visit IDs. Restart the interpreter or drop the client's reply after commit. A matching retry should return the original decision, and the run should advance once. A reconnecting client reads the retained run records after its last stream position. [Completion reservations](software-factory-model-reference.md#reservation) · [Absurd events](https://github.com/earendil-works/absurd/blob/0.5.1/docs/concepts.md#events)
+
+The database checks below exercised the decision and wakeup in SQL. The two-client trial would establish that the same authority and replay rules hold through a real browser and agent connection. Launching an agent for an assigned job is a separate capability. If that becomes necessary, Conductor's existing session API is a candidate for starting, messaging and interrupting a session. [Conductor session interface](https://github.com/JimLundin/conductor/blob/220fef8fe0396e844293b6afa531cdb6c4e65bad/crates/agents/src/runtime.rs)
+
 ## What we would reuse
 
 | Factory need | PostgreSQL with packages | SpacetimeDB 2.16.3 |
