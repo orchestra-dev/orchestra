@@ -50,6 +50,7 @@ A stream gives one history a stable address. The release workflow's revisions fo
 | **Stream.id** | `run-42` | The stable UUID for this history. Every event recorded in this run refers to this ID. |
 | **Stream.project_id** | `project-delivery` | The project in which this stream is named. Run 42 uses Delivery's active configuration at admission. |
 | **Stream.name** | `runs/42` | The full lookup name within the project. The database enforces uniqueness on `(project_id, name)`. |
+| **Stream.last_position** | `7` | The position of the last committed append. It starts at 0 for an empty stream. The writer increments it in the same transaction that inserts the next record. |
 
 A name can be a single word or contain several segments, such as `workflows/security/release`. The factory looks up the whole string. Slashes are a naming convention. Access rules apply independently of prefixes.
 
@@ -61,7 +62,7 @@ Engineering preparing a change, Security approving it and Operations deploying i
 | --- | --- | --- |
 | **Record.id** | `assessment-2` | The identity of this exact assessment. Another decision can cite it later. |
 | **Record.stream_id** | `run-42` | The history to which the assessment belongs. |
-| **Record.position** | `7` | Where the factory appended it in that history. Positions start at 1 and are unique within the stream. Causal references explain which earlier events it depends on. |
+| **Record.position** | `7` | The number assigned to this record when the writer incremented the stream counter. Its position stays fixed as the counter advances. Causal references explain which earlier events it depends on. |
 | **Record.type_id** | `assessment-type-v1` | The ID of the record defining this version of an assessment. Its schema tells the factory which fields and outgoing roles to accept, including `outcome` and `cites`. |
 | **Record.recorded_at** | `2026-11-26 14:06 UTC` | When the factory recorded the assessment. An observation can separately preserve the time the source sent a message. |
 | **Record.access_ref** | A reference to Engineering's access rules | What the factory consults to check the reader's current access. The schema declares a text field. The format, resolver and handling of source permission changes are open design decisions. The factory must verify permission when it uses the record. |
@@ -199,7 +200,20 @@ One history mechanism covers both revisions and occurrences. One typed record fo
 
 ## Consistency at the write boundary
 
-The DBML enforces existing streams and targets, one position per stream, one target per numbered role slot, and one owner per scoped key. Writers serialize appends or use an expected stream position and retry conflicts. Commit a batch of records, their references and key reservations together. A duplicate key returns the original record only after checking the intended request matches. A conflict aborts the batch. References are sealed with their source record. A new interpretation, correction or revocation appends a new record.
+Each append updates one stream row by ID. The writer takes the returned number as the new record's position. It inserts the record and any references or reservations in the same transaction. An update that finds no stream fails the append. The following SQL is the counter update within that transaction.
+
+```sql
+UPDATE "Stream"
+SET last_position = last_position + 1
+WHERE id = $1
+RETURNING last_position;
+```
+
+The stream row stays locked until the transaction ends. Starting at 6, a successful append commits both the counter at 7 and the record at position 7. A failed append rolls both back, so the next writer can use 7. The bootstrap record uses the same allocation rule. Only the append writer may advance the counter.
+
+Allocating the number touches one counter regardless of the number of records already in the stream. It adds one fixed-size integer per stream. Locating the stream row, maintaining record indexes and waiting for another writer can still affect total append time. Writers to one busy stream take turns. Writers to different streams update different counters. In a PostgreSQL 16.11 check, a second writer to the same stream waited until the first committed, then received the following position. When the first writer rolled back instead, the waiting writer received the rolled-back position. An append to a different stream committed while the second writer waited.
+
+The DBML enforces existing streams and targets, a unique position for each record within its stream, one target per numbered role slot, and one owner per scoped key. A duplicate key returns the original record only after checking the intended request matches. A conflict aborts the batch. References are sealed with their source record. A new interpretation, correction or revocation appends a new record.
 
 The trusted writer enforces append-only history, required roles and value shape, expected target types, cross-project access, grant validity, same-run occurrence matching and key derivation. Project authors can compose the factory's execution operations. Each operation still enforces its protocol, such as one completion per visit. Do not let a workflow author bypass that check by choosing an alternative key. The write boundary must also handle competing activation and admission, and the race between dispatch and revocation. Runtime reconciliation and those concurrency guarantees require implementation tests.
 

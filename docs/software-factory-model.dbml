@@ -8,7 +8,9 @@ Table Stream {
   id uuid [pk]
   project_id uuid [not null, ref: > Project.id]
   name text [not null]
+  last_position bigint [not null, default: 0]
   indexes { (project_id, name) [unique] }
+  checks { `last_position >= 0` }
 }
 
 Table Record {

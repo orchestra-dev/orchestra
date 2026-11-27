@@ -141,7 +141,7 @@ footer { margin-top: 19px; border-top: 1px solid #b6cace; padding-top: 13px; fon
 </div>
 </section>
 </div>
-<footer><strong>What makes position safe here?</strong> Each writer takes its turn to append to this stream and holds that turn until commit. Once the worker sees 7, no earlier position can appear later.</footer>
+<footer><strong>What makes position safe here?</strong> Each writer increments the stream counter and commits it with the record. A second writer waits for its turn on that stream. Once the worker sees 7, no earlier position can appear later.</footer>
 </main>
 <script>
 const steps = document.querySelectorAll(".event");

@@ -36,7 +36,7 @@ The factory uses a **directed, typed graph** for evidence and execution history.
 
 [![A native CITES relationship connects assessment-2 to evidence-4. The ERD below stores this edge as a Reference row, requires one project per stream, and maps run-42, complete-visit and visit-5 to command-9.](diagrams/software-factory/core-erd.png)](diagrams/software-factory/core-erd.png)
 
-In the schema, `Record` is the graph node and `Reference` is its directed edge. The field guide follows the same example through every ERD column. It also compares the current table names with graph and event-store terminology. [20 fields with examples](software-factory-model-reference.md#field-guide) · [Entity names and proposed changes](software-factory-model-reference.md#names-in-the-erd)
+In the schema, `Record` is the graph node and `Reference` is its directed edge. The field guide follows the same example through every ERD column. It also compares the current table names with graph and event-store terminology. [21 fields with examples](software-factory-model-reference.md#field-guide) · [Entity names and proposed changes](software-factory-model-reference.md#names-in-the-erd)
 
 ### What a native property graph would store
 
@@ -72,7 +72,7 @@ The interpretation gets a node of its own because the assessment needs to cite a
 | Table | Question it answers | Example |
 | --- | --- | --- |
 | **Project** | Which configuration scope contains this history? | Run 42 starts in Delivery. Its steps can involve people from several teams. |
-| **Stream** | Which records share a continuing identity, and in what order did the factory append them? | In Delivery, `workflows/release` holds definition revisions and `runs/42` holds run events. Each full name is unique within Delivery. Causal links identify which visit a transition consumed. |
+| **Stream** | Which records share a continuing identity, and in what order did the factory append them? | In Delivery, `workflows/release` holds definition revisions and `runs/42` holds run events. The writer increments the run stream’s counter to assign the next event position. Causal links identify which visit a transition consumed. |
 | **Reservation** | Which record has reserved this value under this rule? | In run 42, the completion command reserves visit 5 in the `complete-visit` namespace. A retry can find that command. Provider evidence establishes whether an external action took effect. |
 
 The workflow definition has a different lifetime from a run. A project publishes its step graph as one **Record**. Step names and routes are local to that revision and live in its value. The run pins the definition and records each actual visit separately. If an author changes a route while run 42 is waiting, the factory can still interpret the visit using the revision the run selected.
