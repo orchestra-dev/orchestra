@@ -14,7 +14,7 @@ The structural baseline is **Workflow** and **Evidence**. A workflow definition 
 
 A team can publish another workflow, evidence type or scoring policy as versioned data. The five entities also represent the actors, grants and source observations used below. [Field guide](https://github.com/JimLundin/home/blob/5ed6b50908d9a46f96bd59a5396a723b30cb78c8/docs/software-factory-model-reference.md#field-guide) · [ERD](https://github.com/JimLundin/home/blob/5ed6b50908d9a46f96bd59a5396a723b30cb78c8/docs/diagrams/software-factory/core-erd.png)
 
-The proposed first implementation maps these entities to PostgreSQL and runs connectors and workflow workers as separate processes. [Technology stack proposal](software-factory-stack.md)
+The stack proposal compares a PostgreSQL workflow package with a SpacetimeDB module. Both can run connectors and workflow workers on separate hosts. [Technology stack proposal](software-factory-stack.md)
 
 ## Independent compute and a shared log
 
