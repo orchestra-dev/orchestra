@@ -6,6 +6,7 @@ Orchestra is an agent platform where people direct project work. In the proposed
 
 - Follow a user's task through an agent session, a question and a review in the [application model](docs/software-factory-application-model.md#working-with-an-agent-in-orchestra).
 - Read the [agent runner and first trial](docs/software-factory-stack.md#running-a-project-agent) for the proposed stack and where an approved external MCP interface could fit. [Actor model](docs/software-factory-application-model.md#people-and-agents-as-actors)
+- See the [Rust backend evaluation](docs/software-factory-stack.md#choosing-the-backend-for-an-organisation) for the proposed split between the core and SDK workers and the capacity trial for an organisation of 50 or more people.
 - Follow a review decision through the [architecture and ERD](docs/software-factory-data-model.md), then inspect the [field guide](docs/software-factory-model-reference.md) and [editable DBML](docs/software-factory-model.dbml). The [diagram PDF](docs/diagrams/software-factory/software-factory-diagrams.pdf) is available for offline reading.
 - Read the [PostgreSQL capability map](docs/software-factory-postgres.md) for the current stack and the combinations tested together. The [stack comparison](docs/software-factory-stack.md) and [data locality proposal](docs/software-factory-locality.md) explain the alternatives.
 

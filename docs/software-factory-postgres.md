@@ -1,8 +1,8 @@
 # PostgreSQL capabilities for the software factory
 
-Use **PostgreSQL 18 and Absurd** for the first factory. One database holds agent session logs, workflow definitions, run histories, evidence and durable work. The application interprets published definitions and enforces access. Workers on other hosts pull work and call source systems. The initial deployment can operate without a dedicated queue, workflow server, graph database or search service. [Application model](software-factory-application-model.md) · [Workflow package comparison](software-factory-stack.md)
+Use **PostgreSQL 18** for the first factory and qualify Absurd as its workflow package. One database holds agent session logs, workflow definitions, run histories, evidence and durable work. The application interprets published definitions and enforces access. Workers on other hosts pull work and call source systems. The initial deployment can operate without a dedicated queue, workflow server, graph database or search service. [Application model](software-factory-application-model.md) · [Workflow package comparison](software-factory-stack.md)
 
-Orchestra expresses database operations through a typed ORM or query builder and calls Absurd through its SDK. This applies to the agent log backend as well. The capability checks below exercised PostgreSQL and its packages directly. The application stack proposes how to use those capabilities through typed APIs. [Typed database access](software-factory-stack.md#typed-database-access)
+Orchestra expresses database operations through a typed ORM or query builder, including the agent log backend. The workflow worker uses Absurd's SDK. The Rust core evaluation includes a typed binding for a wakeup that must share a transaction with the domain decision. The capability checks below exercised PostgreSQL and its packages directly. The application stack proposes how to use those capabilities through typed APIs. [Typed database access](software-factory-stack.md#typed-database-access)
 
 ## What to enable first
 
