@@ -126,6 +126,14 @@ Each project has an activation stream. Its newest committed activation selects a
 
 If work has a selected current brief, record the selection explicitly. The newest draft need not be the selected brief. Restoring a previous configuration for future runs appends an activation. Changing a live run's procedure creates a successor run that refers to the predecessor and the authorizing decision. Previous references remain exact.
 
+### Plugin intake and triggers
+
+A person, named agent or plugin acting under a start grant can submit a brief through the admission command. Evidence intake has its own grant. In the first trial the browser starts the run and the second host submits evidence.
+
+**Proposed event trigger.** A project can include a trigger binding in a release. For example, it could map a Teams review request on an approved connection to a brief of kind `request`, with the candidate revision as its subject and the source observation as its origin. The connector submits the delivery once through Orchestra's intake contract. The shell evaluates the binding under a named actor's current authority. A match requests ordinary admission through the project's work-kind route. With no matching binding, the observation remains available to authorized readers.
+
+Persist the delivery and pending trigger evaluation together. For a start, evaluate the binding and admit the run against the same activation in one transaction. Reserve the connection, delivery identity and logical trigger in project scope. Record which activation was evaluated even if no binding matched. Redelivery then recovers the recorded outcome across release changes. An expected reply uses the correlation recorded by the waiting run to signal its exact question or visit under its pinned workflow. Recheck the actor's grant, expected revision and open visit before accepting the signal. A duplicate or late reply can retain its source history without advancing the visit again.
+
 ## From message to decision
 
 The following are record kinds and reference roles. A project can present them to its users as its own review process.

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="344" viewBox="0 0 960 344" role="img" aria-labelledby="title desc">
+  <title id="title">A project selects one published workflow record</title>
+  <desc id="desc">Delivery's active release routes briefs of kind request to workflow revision 3.
+    Its value holds the local review and release steps and the approved rule between them.
+    Review waits. Approval for the expected subject permits the release step to invoke the
+    publish capability. Three outgoing references pin the predicate, stance and capability.
+    The project release separately binds the capability to an installed provider.</desc>
+  <defs>
+    <style>
+      text { font-family:"Source Sans 3","Segoe UI",Arial,sans-serif; fill:#16323f; }
+      .heading { font: bold 23px "Source Serif 4",Georgia,serif; }
+      .name { font-weight:bold; font-size:17px; }
+      .body { font-size:16px; }
+      .label { font-size:15px; fill:#235777; }
+      .wire { fill:none; stroke:#235777; stroke-width:1.8; marker-end:url(#arrow); }
+    </style>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 8 5 0 10Z" fill="#235777"/></marker>
+  </defs>
+  <rect width="960" height="344" fill="white"/>
+  <g id="project">
+    <rect x="16" y="16" width="225" height="66" rx="4" fill="#faf8f3" stroke="#cec5ae"/>
+    <text x="32" y="44" class="name">Project activation</text>
+    <text x="32" y="68" class="body">Delivery</text>
+    <path d="M47 83v42" class="wire"/>
+    <text x="60" y="109" class="label">selects</text>
+    <rect x="16" y="126" width="225" height="94" rx="4" fill="#faf8f3" stroke="#cec5ae"/>
+    <text x="32" y="155" class="name">Project release</text>
+    <text x="32" y="182" class="body">Work-kind routes and</text>
+    <text x="32" y="204" class="body">provider bindings</text>
+    <path d="M242 154h113" class="wire"/>
+    <text x="298" y="143" class="label" text-anchor="middle">route.request</text>
+  </g>
+  <g id="definition">
+    <rect x="356" y="16" width="588" height="204" rx="5" fill="#f2f7fa" stroke="#9cb9c8"/>
+    <text x="376" y="49" class="heading">Workflow revision 3</text>
+    <text x="376" y="77" class="body">One typed record · local steps and rules in its value</text>
+    <rect x="377" y="97" width="144" height="70" rx="4" fill="white" stroke="#abc3cf"/>
+    <text x="392" y="125" class="name">review</text>
+    <text x="392" y="150" class="body">wait</text>
+    <path d="M522 135h186" class="wire"/>
+    <text x="615" y="124" class="label" text-anchor="middle">approved rule</text>
+    <rect x="709" y="97" width="214" height="70" rx="4" fill="white" stroke="#abc3cf"/>
+    <text x="724" y="125" class="name">release</text>
+    <text x="724" y="150" class="body">invoke · role publish</text>
+    <text x="376" y="198" class="body">Approval must concern the visit's expected revision.</text>
+  </g>
+  <g id="references">
+    <text x="16" y="278" class="name">Named references</text>
+    <text x="16" y="305" class="body">Exact record revisions</text>
+    <path d="M496 221v62" class="wire"/><path d="M682 221v62" class="wire"/><path d="M860 221v62" class="wire"/>
+    <text x="508" y="256" class="label">approval</text>
+    <text x="694" y="256" class="label">support</text>
+    <text x="872" y="256" class="label">publish</text>
+    <rect x="377" y="284" width="237" height="47" rx="4" fill="#f0f7f3" stroke="#a7c8bb"/>
+    <rect x="626" y="284" width="137" height="47" rx="4" fill="#f0f7f3" stroke="#a7c8bb"/>
+    <rect x="775" y="284" width="169" height="47" rx="4" fill="#f0f7f3" stroke="#a7c8bb"/>
+    <text x="495" y="313" text-anchor="middle" class="name">owner-approved@1</text>
+    <text x="694" y="313" text-anchor="middle" class="name">supports@1</text>
+    <text x="860" y="313" text-anchor="middle" class="name">publish@2</text>
+  </g>
+</svg>

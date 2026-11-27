@@ -1,13 +1,29 @@
-# Orchestra's workflow core and plugins
+# Workflows, plugins and evidence
 
-A workflow names a capability. Activating a project release pins a compatible provider revision. Local and remote plugins use the same Orchestra contract.
+Orchestra stores a workflow revision, a visit to a step and an interpretation of evidence as typed records in PostgreSQL. Each record has an immutable ID, a value and a position in a stream. Named references connect exact records across streams.
 
-![A release binds agent.run@1 to a runner. The shell invokes it through the Orchestra contract and sends its outcome to the pure core. Plugins read evidence and append session entries through that contract. Infrastructure adapters own PostgreSQL access.](diagrams/software-factory/workflow-plugins.svg)
+## What the author publishes
 
-## A release review
+The YAML example shows the authoring form. Step keys, operations and routing rules live inside one workflow record's value. Publication validates the graph and resolves its named roles to exact record IDs. The project release binds each capability to a provider. [Example YAML and validation rules](software-factory-model-reference.md#definition-format)
 
-![The search plugin queries Orchestra under the actor's grant and returns a citation for A. Orchestra gives it to the project agent. The reviewer supplies B's check, the session resumes, and the agent returns a cited finding. Orchestra validates the reviewer's decision and commits it with its citations and wakeup.](diagrams/software-factory/plugin-release-review.svg)
+![Delivery's active release routes a request to workflow revision 3. Inside its value, review waits and release invokes publish. The approved rule connects the two steps. Named references pin owner-approved@1, supports@1 and publish@2.](diagrams/software-factory/workflow-definition-record.svg)
 
-Providers register their revision, supported contracts, configuration schema and dependencies at startup. If a required binding is missing, the previous release stays active. A paused run keeps its pinned providers. A retry reuses the original operation key.
+## How a plugin starts or resumes work
 
-[Release bindings](software-factory-model-reference.md#definition-format) · [Actor grants](software-factory-application-model.md#people-and-agents-as-actors) · [Recovery](software-factory-model-reference.md#runtime-contract) · [Technology choices and trials](software-factory-stack.md)
+![An actor with a start grant can submit a brief. A proposed project trigger can turn a connector delivery into the same admission request. An expected reply can instead signal a particular open visit in an existing run.](diagrams/software-factory/plugin-workflow-intake.svg)
+
+The first trial starts in the browser. The connector can submit evidence independently. Under the proposed trigger binding, redelivery recovers the original admission. [Admission and trigger proposal](software-factory-model-reference.md#plugin-intake-and-triggers)
+
+A worker claims the start command, loads the pinned revision and opens a visit to `review`. A wait survives a worker restart. An invoke step dispatches the bound provider and records its outcome against the attempt.
+
+## How plugins produce and use evidence
+
+A Teams connector uses its write grant to submit a message revision and passage. Orchestra records the connector's identity and source access reference. A review agent searches or reads by record ID through Orchestra, subject to its grant and the effective reader's current source access. It can submit an interpretation. The evidence type requires one observation, claim, stance and interpreter.
+
+![A decision refers to a visit and an assessment. The assessment cites an evidence record linking an observation, claim, stance and interpreter. The observation points to the Teams reply and the claim identifies candidate B. A confirmed transition points back to its authorizing decision.](diagrams/software-factory/plugin-evidence-records.svg)
+
+## What the application shows
+
+The workspace overlays actual visits on the run's pinned step graph. A citation about A leaves B's review open. When the evidence matches B and the reviewer has the grant, the shell commits the core's accepted decision, citations and wakeup together. The view can show **approved, awaiting transition** until the runtime records the release visit opening. A reader can follow the citation to the exact Teams reply while their access permits.
+
+[Core and plugin interfaces](diagrams/software-factory/workflow-plugins.svg) · [Agent review sequence](diagrams/software-factory/plugin-release-review.svg) · [Record and reference schema](software-factory-model-reference.md#field-guide) · [Runtime contract](software-factory-model-reference.md#runtime-contract)
