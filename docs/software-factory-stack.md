@@ -1,6 +1,6 @@
 # Technology stack for the software factory
 
-I would try **PostgreSQL with a durable workflow package** first and keep **SpacetimeDB as the integrated Rust alternative**. The deciding question is how much code we would own to run, recover and inspect a workflow. Both designs can keep the workflow graph and evidence types as versioned data. A new review process should take a published definition. A new integration protocol can take code. [Application model](software-factory-application-model.md)
+Use **PostgreSQL with a durable workflow package** as the baseline. The extension plan identifies which capabilities can share one database and which stay in the workers. SpacetimeDB remains a reference for the integrated Rust approach. Both designs can keep the workflow graph and evidence types as versioned data. A new review process should take a published definition. A new integration protocol can take code. [PostgreSQL capability and compatibility checks](software-factory-postgres.md) · [Application model](software-factory-application-model.md)
 
 ## What we would reuse
 
@@ -33,4 +33,4 @@ These checks exercise one wait and one queue. They establish transaction and red
 
 A single-host trial can run with Docker Compose. For either path, a second host can run the connector against the same logical service. Kubernetes becomes a deployment choice when operating multiple hosts. Project and stream identities remain independent of placement. [Deployment](https://docs.docker.com/compose/how-tos/production/) · [Locality](software-factory-locality.md)
 
-**Decision trial.** Run the same review on both paths. Publish a second workflow as data, revise the first while a run waits, reconnect a reader and interrupt publication after the provider acts. Check that the old run keeps its release, the reader can recover its position, and the worker recovers the receipt. Compare the code we own for waits, recovery, permissions and client updates. Measure whether a busy evidence stream delays an unrelated review. We examined the SpacetimeDB source and ran the PostgreSQL package checks above. The two complete implementations have yet to be compared.
+**Next PostgreSQL trial.** Publish a second workflow as data, revise the first while a run waits, reconnect a reader and interrupt publication after the provider acts. Check that the old run keeps its release, the reader can recover its position, and the worker recovers the receipt. Measure whether a busy evidence stream delays an unrelated review. We examined the SpacetimeDB source and ran the PostgreSQL package checks above. The complete workflow remains to be exercised.
