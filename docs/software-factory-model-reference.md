@@ -67,6 +67,8 @@ Engineering preparing a change, Security approving it and Operations deploying i
 | **Record.access_ref** | A reference to Engineering's access rules | What the factory consults to check the reader's current access. The schema declares a text field. The format, resolver and handling of source permission changes are open design decisions. The factory must verify permission when it uses the record. |
 | **Record.value** | `{"outcome":"met"}` | The local properties of this assessment, validated against its type. A project can define an assessment with a different outcome vocabulary. The citation points to another record and lives in a Reference row. |
 
+**What does position add?** If a reader always reloads the full history, it can sort by recording time. A reader that resumes from a bookmark needs an order in which earlier entries cannot become visible after later ones. In the example, a writer timestamps an approval before it commits. A test commits first. A reader that saves the test's timestamp skips the approval on its next read. Serializing appends within the stream makes the test position 7 and the approval position 8. A store that already provides a durable cursor in commit order could supply this guarantee directly. [Timeline of both reads](diagrams/software-factory/position.png) · [Download the step-through example and open it in a browser](diagrams/software-factory/position.html)
+
 ### Reference
 
 | Field | Example | What it tells you |
