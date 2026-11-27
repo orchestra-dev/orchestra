@@ -42,4 +42,24 @@ Give consumers one evidence access contract. A consumer can search for evidence 
 
 The source connection's configuration selects how to check access. A live check consults the source authority. A synchronized permission view can lag a revocation, so its policy must specify how old the view may be. The factory withholds content when the check denies access or the available permission data is too old for that policy. The same check covers subscriptions, search snippets, citations and summaries that would reveal that content. The decision can retain its citation even when a reader can no longer open the message. [Evidence retrieval and source permissions](https://github.com/JimLundin/home/blob/5ed6b50908d9a46f96bd59a5396a723b30cb78c8/docs/research/knowledge-gathering.md#what-survives-in-the-knowledge-graph)
 
-This proposal uses existing record roles and `access_ref`. It adds an authorization check at the evidence boundary. A first design test is to collect a message, stop its connector, read the committed revision as an authorized user, then revoke that user's source access. With an independent, current permission check, the first read succeeds and the next search and direct read withhold the message. If the stopped connector was the only way to verify access, the first read must also wait or withhold the content.
+### Choosing live or synchronized access
+
+For the first source, use a live check and reuse no earlier permission to disclose content. Keep the choice in the source connection's versioned configuration. Consumers use the same search and read contract in either mode. This decision uses the existing `access_ref` and adds no entity.
+
+For example, Microsoft Graph v1.0 can read an exact Teams channel message on behalf of a work account. Delegated access is limited by both the app's scope and the user's rights. Use that read when a workflow wants to show an employee a captured message. Verify the captured revision against the returned message's `etag` and check its deletion state. If the message has changed, the new response establishes access to the returned revision. Withhold the older text unless its own access can be established. An app-only collector can still ingest in the background. [Get a channel message](https://learn.microsoft.com/en-us/graph/api/chatmessage-get?view=graph-rest-1.0) · [Message version and deletion state](https://learn.microsoft.com/en-us/graph/api/resources/chatmessage?view=graph-rest-1.0) · [Delegated and app-only access](https://learn.microsoft.com/en-us/graph/permissions-overview)
+
+| Decision for a source | Evidence needed |
+| --- | --- |
+| Use live checks | The source can check the effective reader's access to the requested content. If it is unreachable or throttles the call, report temporary unavailability and withhold the content. |
+| Allow a synchronized permission view | Live checks have a measured cost or availability problem. The source owner accepts a specific maximum age for a cached permission. The adapter can establish complete effective permissions for the supported scope, including inherited access and revocations, and can detect gaps or expiry. When that evidence expires, use a live check or withhold the content. |
+| Withhold protected content | Neither method establishes permission. Keep the protected observation available for a later authorized read. |
+
+Measure freshness from the last source-confirmed permission state that covers the item and reader. A running poller or a recent message notification alone cannot establish that state. Microsoft documents gaps in notification delivery and resource-specific recovery options. [Microsoft Graph subscription lifecycle](https://learn.microsoft.com/en-us/graph/change-notifications-lifecycle-events)
+
+**First connector trial.** Use a synthetic Teams message, one channel member and one nonmember. Keep the collection worker and the access check independently stoppable.
+
+1. Read and search as both users. Only the member should see the text or a snippet. Stop collection and repeat. A working live check should still permit the member to read the committed revision.
+2. Remove the member. Record when the administrator makes the change, when the delegated Graph read first refuses the former member, and what the factory returns on the corresponding attempt. The first interval measures source propagation. Once Graph refuses, the factory must withhold direct reads, search snippets and saved summaries that contain the message. Try an edit or deletion separately to check the older revision.
+3. Make the access check unavailable while the collector and log remain available. Verify that the factory reports unavailability and returns no protected text. Measure Graph calls and user-visible latency for a representative search and direct read before considering a synchronized view.
+
+Microsoft's cited documentation establishes the delegated read and message version fields. It gives no end-to-end revocation deadline for this read. The trial has not been run against a tenant. It can qualify the connector and measure observed delay. The source owner's acceptable delay remains a policy decision.
