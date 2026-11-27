@@ -2,7 +2,7 @@
 
 The sources establish behaviors such as pinning the procedure for a run, reconsidering a review after an edit, and recovering a publication receipt. The audit below traced the original 42 entities into the 28-table design. Those names now describe logical roles, such as a workflow definition or evidence interpretation. The five-table store assigns those roles to typed records, streams, references and reservations. The current technical reference maps all 28 roles to their representation. [Current mapping](../software-factory-model-reference.md#what-happened-to-the-28-entities)
 
-The original names identify all 42 tables in the original schema. Each row gives the behavior the source establishes and the choices we made to represent it. [Previous schema](https://github.com/JimLundin/home/blob/8e80519b1062eb6fb6b63c09f2886832536c4810/docs/software-factory-model.dbml) · [Audited 28-table schema](https://github.com/JimLundin/home/blob/5a8ab1bc83527200cd9623468ecf6e2dab727452/docs/software-factory-model.dbml)
+The original names identify all 42 tables in the original schema. Each row gives the behavior the source establishes and the choices we made to represent it. [Previous schema](https://github.com/JimLundin/orchestra/blob/2155e8170611887af4c7fe2d3af971a5f347ab58/docs/software-factory-model.dbml) · [Audited 28-table schema](https://github.com/JimLundin/orchestra/blob/d1ac66a20741328d40ecc8cad53f8ae904e193e0/docs/software-factory-model.dbml)
 
 ## Definitions and configuration
 

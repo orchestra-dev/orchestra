@@ -10,7 +10,7 @@ Give each project and each stream a stable address and one logical writer for th
 | Stream **runs/42** | Its last committed position, records, outgoing references and reservations scoped to this stream. | Appending results, deciding a visit or reading this run's history. |
 | Stream **evidence/build-8** | Its source observations and interpretations. | Ingesting evidence or resolving an authorized citation to an exact record. |
 
-A project is a configuration scope. Engineering, Security and Operations can all act in Delivery's run 42 under their respective grants. Storing an evidence stream alongside a run does not give the run's readers permission to open its sources. [Factory model and field guide](https://github.com/JimLundin/home/blob/5ed6b50908d9a46f96bd59a5396a723b30cb78c8/docs/software-factory-model-reference.md#field-guide)
+A project is a configuration scope. Engineering, Security and Operations can all act in Delivery's run 42 under their respective grants. Storing an evidence stream alongside a run does not give the run's readers permission to open its sources. [Factory model and field guide](software-factory-model-reference.md#field-guide)
 
 ## One run with three workers
 
@@ -24,7 +24,7 @@ Operations worker   ── rollout result ───┘                counter + 
                                                          └── cites ──► evidence/build-8
 ```
 
-After admission, each worker can address run 42 directly. The project node stays off the append path. A worker runs its check or calls its provider outside the write transaction. The stream writer validates the request, advances its counter and commits the result with any local references or reservations. Other streams can write independently. A single hot stream still orders its commits. Its writer can batch ready results to reduce the number of commits. [Same-stream contention comparison](https://github.com/JimLundin/home/blob/5ed6b50908d9a46f96bd59a5396a723b30cb78c8/docs/research/spacetimedb.md#many-processes-appending-to-one-stream)
+After admission, each worker can address run 42 directly. The project node stays off the append path. A worker runs its check or calls its provider outside the write transaction. The stream writer validates the request, advances its counter and commits the result with any local references or reservations. Other streams can write independently. A single hot stream still orders its commits. Its writer can batch ready results to reduce the number of commits. [Same-stream contention comparison](research/spacetimedb.md#many-processes-appending-to-one-stream)
 
 ## Where a write must agree with another owner
 
@@ -36,4 +36,4 @@ When the affected streams share a database, an operation that requires an atomic
 
 A SpacetimeDB database per project is one possible placement. In v2.16.3, its database-wide write lock would make run 43 wait for a write to run 42 in that project. A database per stream would put admission, shared reservations and many citations across database boundaries. [SpacetimeDB locking implementation](https://github.com/clockworklabs/SpacetimeDB/blob/v2.16.3/crates/datastore/src/locking_tx_datastore/datastore.rs#L1054-L1082)
 
-This placement is a design proposal. The existing PostgreSQL experiment verified per-stream serialization and independent appends in one database. Distributed admission, owner failover and cross-store recovery remain untested. [Verified append behavior](https://github.com/JimLundin/home/blob/2292539ffe8093809b5625a284011c7e58e49af9/docs/software-factory-model-reference.md#consistency-at-the-write-boundary)
+This placement is a design proposal. The existing PostgreSQL experiment verified per-stream serialization and independent appends in one database. Distributed admission, owner failover and cross-store recovery remain untested. [Verified append behavior](software-factory-model-reference.md#consistency-at-the-write-boundary)

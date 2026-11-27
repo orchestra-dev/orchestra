@@ -12,7 +12,7 @@ The structural baseline is **Workflow** and **Evidence**. A workflow definition 
 | Reference | Connects one exact record to another in a named role. An assessment can cite an interpretation held in a different stream. |
 | Reservation | Gives one record exclusive use of a value under a named rule and scope, such as one completion command per visit. |
 
-A team can publish another workflow, evidence type or scoring policy as versioned data. The five entities also represent the actors, grants and source observations used below. [Field guide](https://github.com/JimLundin/home/blob/5ed6b50908d9a46f96bd59a5396a723b30cb78c8/docs/software-factory-model-reference.md#field-guide) · [ERD](https://github.com/JimLundin/home/blob/5ed6b50908d9a46f96bd59a5396a723b30cb78c8/docs/diagrams/software-factory/core-erd.png)
+A team can publish another workflow, evidence type or scoring policy as versioned data. The five entities also represent the actors, grants and source observations used below. [Field guide](software-factory-model-reference.md#field-guide) · [ERD](diagrams/software-factory/core-erd.png)
 
 The stack proposal compares a PostgreSQL workflow package with a SpacetimeDB module. Both can run connectors and workflow workers on separate hosts. [Technology stack proposal](software-factory-stack.md)
 
@@ -28,7 +28,7 @@ Office 365 connector on node A ── appends ──► Evidence stream
                                   Review worker on node B ── appends decision ──► Run stream
 ```
 
-If node A stops, the review worker can use revision 7 while the log is available and it can verify access. A step waiting for a new reply waits for the connector to resume, or follows the workflow's timeout rule. A worker using a different source can continue if its own dependencies are available. On restart, the connector resumes from its last durable checkpoint. A repeated delivery of the same source revision resolves to the existing record. [Connector checkpoints and replay](https://github.com/JimLundin/home/blob/5ed6b50908d9a46f96bd59a5396a723b30cb78c8/docs/research/knowledge-gathering.md#what-survives-in-the-knowledge-graph)
+If node A stops, the review worker can use revision 7 while the log is available and it can verify access. A step waiting for a new reply waits for the connector to resume, or follows the workflow's timeout rule. A worker using a different source can continue if its own dependencies are available. On restart, the connector resumes from its last durable checkpoint. A repeated delivery of the same source revision resolves to the existing record. [Connector checkpoints and replay](research/knowledge-gathering.md#what-survives-in-the-knowledge-graph)
 
 ## Evidence access
 
@@ -42,7 +42,7 @@ A Finance employee posts a Teams message. The Office 365 connector records it. L
 
 Give consumers one evidence access contract. A consumer can search for evidence or read an exact record under an effective identity. The factory checks both the run's grant and the effective identity's current access to the resource. For delegated work, that identity is the employee on whose behalf the run acts. A scheduled workflow can use its own explicitly granted service identity. The connector's collection grant alone authorizes neither reader.
 
-The source connection's configuration selects how to check access. A live check consults the source authority. A synchronized permission view can lag a revocation, so its policy must specify how old the view may be. The factory withholds content when the check denies access or the available permission data is too old for that policy. The same check covers subscriptions, search snippets, citations and summaries that would reveal that content. The decision can retain its citation even when a reader can no longer open the message. [Evidence retrieval and source permissions](https://github.com/JimLundin/home/blob/5ed6b50908d9a46f96bd59a5396a723b30cb78c8/docs/research/knowledge-gathering.md#what-survives-in-the-knowledge-graph)
+The source connection's configuration selects how to check access. A live check consults the source authority. A synchronized permission view can lag a revocation, so its policy must specify how old the view may be. The factory withholds content when the check denies access or the available permission data is too old for that policy. The same check covers subscriptions, search snippets, citations and summaries that would reveal that content. The decision can retain its citation even when a reader can no longer open the message. [Evidence retrieval and source permissions](research/knowledge-gathering.md#what-survives-in-the-knowledge-graph)
 
 ### Choosing live or synchronized access
 

@@ -191,7 +191,7 @@
   <text x="46" y="898" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#475D68">PK   Primary key</text>
   <text x="216" y="898" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#475D68">FK   Foreign key</text>
   <text x="385" y="898" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">Fields marked PK together form the key.</text>
-  <a href="https://github.com/JimLundin/home/blob/research/software-factory-architecture/docs/software-factory-model.dbml">
+  <a href="https://github.com/JimLundin/orchestra/blob/main/docs/software-factory-model.dbml">
     <text x="1394" y="898" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="17" text-anchor="end" fill="#146154">Open full schema</text>
   </a>
 </svg>

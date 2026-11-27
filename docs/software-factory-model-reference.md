@@ -192,7 +192,7 @@ A scoring workflow pins a rubric and requests a grading capability. Its input br
 | Claim, Observation, Evidence | Independently addressable typed records for an assertion, an observation and an interpretation linking the two. |
 | Link, Finding | To link continuing items, use their immutable identity records as endpoints. An independently asserted work link or finding is a typed relationship record. Its roles point to the two items, or to a brief and a proposed claim. |
 
-The previous schema made many domain relationships foreign keys. Moving them into record roles retains foreign keys to targets and gives up SQL enforcement of each target's semantic kind. A read model can expose familiar tables such as current grants, open visits, unresolved operations and decision evidence. Each view needs to be reproducible from exact records, references and reservations. [Previous 28-table schema](https://github.com/JimLundin/home/blob/5a8ab1bc83527200cd9623468ecf6e2dab727452/docs/software-factory-model.dbml) · [Research behind the distinctions](research/software-factory-model-provenance.md)
+The previous schema made many domain relationships foreign keys. Moving them into record roles retains foreign keys to targets and gives up SQL enforcement of each target's semantic kind. A read model can expose familiar tables such as current grants, open visits, unresolved operations and decision evidence. Each view needs to be reproducible from exact records, references and reservations. [Previous 28-table schema](https://github.com/JimLundin/orchestra/blob/d1ac66a20741328d40ecc8cad53f8ae904e193e0/docs/software-factory-model.dbml) · [Research behind the distinctions](research/software-factory-model-provenance.md)
 
 ## Where the model got smaller
 
