@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="223" viewBox="0 0 960 223"
+     role="img" aria-labelledby="title desc">
+  <title id="title">A release review for candidate B</title>
+  <desc id="desc">The release pins providers for evidence.search@1 and agent.run@1.
+    The search returns citations to the review agent. If a check covers A, the agent
+    asks for evidence on B and resumes when it arrives. A cited finding on B goes to
+    a person or agent who holds the review grant under the workflow rule.</desc>
+  <defs>
+    <style>
+      text { font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif; fill: #16323f; }
+      .group { font-weight: bold; font-size: 17px; }
+      .name { font-family: "Source Serif 4", Georgia, serif; font-size: 23px; font-weight: bold; }
+      .detail { font-size: 16px; }
+      .wire { fill: none; stroke: #235777; stroke-width: 2; }
+      .label { font-size: 15px; fill: #235777; }
+    </style>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="10"
+            refX="8" refY="5" orient="auto"><path d="M0 0 8 5 0 10Z" fill="#235777"/></marker>
+  </defs>
+  <rect width="960" height="223" fill="#fff"/>
+
+  <g id="pinned-providers">
+    <rect x="16" y="12" width="557" height="198" rx="5" fill="#f0f7f3" stroke="#a7c8bb"/>
+    <text x="33" y="40" class="group" style="fill:#216756">Providers pinned in the project release</text>
+    <rect x="32" y="57" width="206" height="78" rx="4" fill="#fff" stroke="#a7c8bb"/>
+    <text x="47" y="90" class="name">Find evidence</text>
+    <text x="47" y="117" class="detail">evidence.search@1</text>
+    <rect x="327" y="57" width="227" height="78" rx="4" fill="#fff" stroke="#a7c8bb"/>
+    <text x="344" y="90" class="name">Review agent</text>
+    <text x="344" y="117" class="detail">agent.run@1</text>
+    <path d="M239 99h87" class="wire" marker-end="url(#arrow)"/>
+    <text x="282" y="89" text-anchor="middle" class="label">citations</text>
+    <path d="M350 136v42h174v-42" class="wire" marker-end="url(#arrow)"/>
+    <text x="436" y="166" text-anchor="middle" class="label">Only a check for A?</text>
+    <text x="436" y="199" text-anchor="middle" class="label">Ask for B and resume on reply</text>
+  </g>
+
+  <g id="review-decision">
+    <rect x="710" y="12" width="234" height="149" rx="5" fill="#f2f7fa" stroke="#abc3cf"/>
+    <text x="727" y="40" class="group" style="fill:#235777">Workflow rule</text>
+    <text x="727" y="90" class="name">Decide on B</text>
+    <text x="727" y="116" class="detail">Person or agent with</text>
+    <text x="727" y="137" class="detail">the review grant</text>
+    <path d="M555 99h154" class="wire" marker-end="url(#arrow)"/>
+    <text x="639" y="89" text-anchor="middle" class="label">cited finding</text>
+  </g>
+</svg>
