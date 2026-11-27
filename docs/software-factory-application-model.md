@@ -14,6 +14,8 @@ The structural baseline is **Workflow** and **Evidence**. A workflow definition 
 
 A team can publish another workflow, evidence type or scoring policy as versioned data. The five entities also represent the actors, grants and source observations used below. [Field guide](https://github.com/JimLundin/home/blob/5ed6b50908d9a46f96bd59a5396a723b30cb78c8/docs/software-factory-model-reference.md#field-guide) · [ERD](https://github.com/JimLundin/home/blob/5ed6b50908d9a46f96bd59a5396a723b30cb78c8/docs/diagrams/software-factory/core-erd.png)
 
+The proposed first implementation maps these entities to PostgreSQL and runs connectors and workflow workers as separate processes. [Technology stack proposal](software-factory-stack.md)
+
 ## Independent compute and a shared log
 
 An Office 365 connector and a workflow worker can run on different nodes. The connector appends a source observation to an evidence stream. The workflow worker can then find and cite that observation by its record ID. Each stream orders its own appends. Together the streams form the collective log. A workflow definition names the capabilities it needs, and deployment configuration binds those capabilities to workers. Moving a connector to another node preserves the workflow definition and existing citations.
