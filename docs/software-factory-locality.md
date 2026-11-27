@@ -1,8 +1,8 @@
 # Data locality in the software factory
 
-Give each project and each stream a stable address and one logical writer for the data it owns. One candidate placement groups a project's streams in one transactional store. Workflows in that project still need independent admission and execution budgets. One process can host many owners, and an idle stream needs only its durable data. Keep placement separate from identity so a stream can later move to a different host without changing its citations or the address its workers use. [Application model and isolation requirement](software-factory-application-model.md#isolation-between-workflows)
+Give each project and each stream a stable address and one logical writer for the data it owns. One candidate placement groups a project's streams in one transactional store. Connectors and workflow workers can use those streams from different nodes. One process can host many stream writers, and an idle stream needs only its durable data. A stream can move to another host while its address and citations stay valid. [Independent compute and a shared log](software-factory-application-model.md#independent-compute-and-a-shared-log)
 
-## What each node owns
+## What projects and streams own
 
 | Address | Authoritative data | When it participates |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ A reservation belongs where its uniqueness rule applies. For example, two succes
 
 When the affected streams share a database, an operation that requires an atomic write across them can use one transaction. Before placing them in separate stores, define how that operation recovers. For publication, a run can persist an intent, send it to the publication stream with a stable request key and record the returned operation ID. If the response is lost, the run asks again with the same key. For admission, the project must persist the release selected for that run so a retry after a new activation still returns the original selection.
 
-**Placement option.** Route by logical ID. Co-location by project is one layout to evaluate against the workflow isolation requirement. In the PostgreSQL candidate, the stream counter row already serializes appends, so this first layout can run in one application with one database. Physical partitioning is a later decision. With separate stores, a bare record ID needs a directory that resolves its home stream, or the reference can carry the stream ID alongside the record ID. Cross-owner writes also need the recovery protocol above. Moving a live writer also requires the store to reject writes from the former owner once the new one takes over. A global search index can be rebuilt from owner histories, while the owners retain the authoritative records.
+**Placement option.** Route by logical ID. Co-location by project lets workers on several nodes use one transactional store. In the PostgreSQL candidate, the stream counter row already serializes appends. Physical partitioning is a later decision. With separate stores, a bare record ID needs a directory that resolves its home stream, or the reference can carry the stream ID alongside the record ID. Cross-owner writes also need the recovery protocol above. Moving a live writer also requires the store to reject writes from the former owner once the new one takes over. A global search index can be rebuilt from owner histories, while the owners retain the authoritative records.
 
 A SpacetimeDB database per project is one possible placement. In v2.16.3, its database-wide write lock would make run 43 wait for a write to run 42 in that project. A database per stream would put admission, shared reservations and many citations across database boundaries. [SpacetimeDB locking implementation](https://github.com/clockworklabs/SpacetimeDB/blob/v2.16.3/crates/datastore/src/locking_tx_datastore/datastore.rs#L1054-L1082)
 
