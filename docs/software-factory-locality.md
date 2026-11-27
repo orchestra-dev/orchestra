@@ -26,6 +26,8 @@ Operations worker   ── rollout result ───┘                counter + 
 
 After admission, each worker can address run 42 directly. The project node stays off the append path. A worker runs its check or calls its provider outside the write transaction. The stream writer validates the request, advances its counter and commits the result with any local references or reservations. Other streams can write independently. A single hot stream still orders its commits. Its writer can batch ready results to reduce the number of commits. [Same-stream contention comparison](research/spacetimedb.md#many-processes-appending-to-one-stream)
 
+In the first PostgreSQL deployment, adding a worker node gives other ready runs somewhere to execute. Rows that track waits and work claims stay in the shared database. If a runner loses its claim and another takes over, the write boundary must reject a result from the expired attempt. Each node gets a bounded share of the database connection budget. An agent can wait for a model or an employee without occupying a database connection. [Backend capacity trial](software-factory-stack.md#what-would-establish-sufficient-capacity)
+
 ## Where a write must agree with another owner
 
 A reservation belongs where its uniqueness rule applies. For example, two successor runs might both request publication of build 8 to production. If each run reserves that publication locally, both could succeed. Use one shared publication stream in Delivery. It commits the reservation and the operation record together and returns the operation ID to both runs for matching requests. The provider receipt establishes the external outcome.
