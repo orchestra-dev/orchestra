@@ -2,19 +2,7 @@
 
 A workflow author chooses the steps a project needs. A step can ask for a capability such as finding evidence, running a review agent or publishing a change. A project binding selects the plugin provider that implements that capability. The core knows how to run the step, check who may act, and record the outcome. The provider knows how to do the work. To add a CI system, implement the check-reading contract in a plugin, register the provider and bind it for the project. The core can already invoke that contract.
 
-```mermaid
-flowchart TD
-    UI["React workspace"] -->|start, steer, decide| Core["Workflow core · TypeScript and Effect"]
-    MCP["Optional MCP adapter"] -->|approved actor commands| Core
-    Release["Project release · workflow, rules, bindings"] --> Core
-    Core -->|state, evidence and durable work| PG["PostgreSQL 18 · typed storage and Absurd adapter"]
-    Core -->|dispatch a bound capability| Workers["Plugin providers on worker nodes"]
-    Workers -->|result, citations or receipt| Core
-    Workers --> Agent["Run a project agent · LangGraph.js or Pi"]
-    Workers --> Source["Read a source · Teams, CI or another system"]
-    Workers --> Search["Find evidence · native text search or pg_search"]
-    Search --> PG
-```
+![The workspace and optional MCP adapter submit actor commands. The core uses the pinned release to invoke a plugin, receives its result and commits state and evidence to PostgreSQL. The evidence-search plugin queries the database index.](diagrams/software-factory/workflow-plugins.svg)
 
 ## Where the code belongs
 
