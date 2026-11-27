@@ -1,12 +1,12 @@
 # Orchestra's workflow core and plugins
 
-A workflow names a capability. Its project release pins the provider. Local and remote plugins use the same Orchestra contract.
+A workflow names a capability. Activating a project release pins a compatible provider revision. Local and remote plugins use the same Orchestra contract.
 
-![Clients and plugins use the Orchestra contract. The shell passes facts to the pure core, carries out its decisions and accesses PostgreSQL through typed adapters.](diagrams/software-factory/workflow-plugins.svg)
+![A release binds agent.run@1 to a runner. The shell invokes it through the Orchestra contract and sends its outcome to the pure core. Plugins read evidence and append session entries through that contract. Infrastructure adapters own PostgreSQL access.](diagrams/software-factory/workflow-plugins.svg)
 
 ## A release review
 
-![The evidence-search plugin returns citations to the review agent. If the check covers A, the agent asks for B and waits. A person or agent with the review grant decides on B using the cited finding.](diagrams/software-factory/plugin-release-review.svg)
+![The search plugin queries Orchestra under the actor's grant and returns a citation for A. Orchestra gives it to the project agent. The reviewer supplies B's check, the session resumes, and the agent returns a cited finding. Orchestra validates the reviewer's decision and commits it with its citations and wakeup.](diagrams/software-factory/plugin-release-review.svg)
 
 Providers register their revision, supported contracts, configuration schema and dependencies at startup. If a required binding is missing, the previous release stays active. A paused run keeps its pinned providers. A retry reuses the original operation key.
 
