@@ -12,6 +12,7 @@ Orchestra is an agent platform where people direct project work. In the proposed
 
 ## Research
 
+- [Agent harnesses and the PostgreSQL restart trial](docs/research/agent-harnesses.md) · [PostgreSQL diagnostics, recovery and search options](docs/software-factory-postgres.md#diagnostics-recovery-and-evidence-search)
 - [Software factory foundations](docs/software-factory-foundations.md) and [architecture research](docs/research/software-factory-architecture.md)
 - [Open-source factories](docs/research/open-source-software-factories.md) and [data-defined workflows, including Warp](docs/research/configurable-software-factories.md)
 - [Evidence gathering across internal systems](docs/research/knowledge-gathering.md) and [sources for the data model](docs/research/software-factory-model-provenance.md)
