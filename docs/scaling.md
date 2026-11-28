@@ -37,7 +37,7 @@ The rules the pilot database enforces must still hold when a target or a shared 
 
 ## 5. Move binary evidence with its stream
 
-For bytes that must move with a Citus stream, the verified layout uses ordered PostgreSQL `bytea` chunks keyed by stream, artifact and ordinal. Stage the chunks privately, verify length and digest, then publish the manifest. Packaging `pgs3` on StackGres and moving its own objects with a shard remain open. [Binary trials](verification/README.md#scaling-past-one-primary)
+For bytes that must move with a Citus stream, the verified layout uses ordered PostgreSQL `bytea` chunks keyed by stream, artifact and ordinal. The chunks commit like any document store object. [Document store commit](records.md#document-store-commit) Packaging `pgs3` on StackGres and moving its own objects with a shard remain open. [Binary trials](verification/README.md#scaling-past-one-primary)
 
 ## 6. Deploy and recover the cluster
 

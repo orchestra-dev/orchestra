@@ -1,6 +1,6 @@
 # PostgreSQL storage
 
-The pilot runs one PostgreSQL 18 primary with no replicas. It holds every stream, record, reference and reservation, the outbox the workflow runtime reads, and the Absurd queue. One transaction can therefore cover any append and the outbox record for the wakeup it schedules. [Scaling past one primary](scaling.md)
+The pilot runs one PostgreSQL 18 primary with no replicas. It holds every stream, record, reference and reservation, and the outbox the shell relays to the workflow runtime. Absurd keeps its queue in a separate database on the same primary. One transaction can therefore cover any append and the outbox record for the wakeup it schedules. [Scaling past one primary](scaling.md)
 
 ## Transactions
 
@@ -12,7 +12,7 @@ A reservation belongs to the stream that owns the uniqueness rule. Two runs requ
 
 A document stream holds a record per immutable revision. Its manifest names the exact byte version, media type, length and SHA-256 digest. An authorized reader can cite that record or a page or byte range within it. Every download, range request and search snippet uses the current source-access policy. A newer upload gets a new revision.
 
-The pilot stores document bytes with the `pgs3` extension on the primary. The document store provider can commit an object version and its revision together. Retain every cited object version. Bounded memory during downloads remains open. [Extension limits](https://github.com/pgsty/pgs3/blob/v0.1.2/docs/known-limitations.md) · [Pilot results](verification/README.md#pilot-on-one-primary)
+The pilot stores document bytes with the `pgs3` extension on the primary. The object and its revision record commit without a shared transaction. [Document store commit](records.md#document-store-commit) Retain every cited object version. Bounded memory during downloads remains open. [Extension limits](https://github.com/pgsty/pgs3/blob/v0.1.2/docs/known-limitations.md) · [Pilot results](verification/README.md#pilot-on-one-primary)
 
 ## Recovery
 

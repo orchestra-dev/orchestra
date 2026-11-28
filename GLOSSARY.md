@@ -31,9 +31,17 @@ A port that the deployment configuration binds for every project: storage, the d
 
 A versioned package that supplies one or more providers.
 
+## Workflow runtime
+
+The deployment port that wakes a run at or after a time. The shell calls it, and it delivers each wakeup and timer to the shell at least once. It never reads storage and keeps no copy of run state.
+
 ## Outbox
 
-The records an append writes for work that happens after commit, such as a wakeup. The workflow runtime reads them, so the commit needs no transaction of the runtime's own.
+The records an append writes for work that happens after commit, such as a wakeup. The shell reads them through the storage port and calls the workflow runtime, so the commit needs no transaction shared with the runtime.
+
+## Session port
+
+The core's commands that an agent runner uses to append its session log. The session port is the authoritative session log, and a runner's checkpoints are the provider's own state.
 
 ## Agent definition
 
