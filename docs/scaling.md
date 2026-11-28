@@ -1,6 +1,6 @@
 # Scaling past one primary
 
-The pilot runs one PostgreSQL primary with no replicas. [PostgreSQL storage](storage.md) describes it. Application and agent workers scale independently of the database. This document collects the design and trials for more than one database writer. Citus distributes stream history across writers, StackGres manages the PostgreSQL groups and K3s schedules the pods. The steps below are in the order a deployment takes them. When to take each step is not decided yet. [Scaling results](verification/README.md#scaling-past-one-primary)
+The pilot runs one PostgreSQL primary with no replicas. [The stack](stack.md) describes it. Application and agent workers scale independently of the database. This document collects the design and trials for more than one database writer. Citus distributes stream history across writers, StackGres manages the PostgreSQL groups and K3s schedules the pods. The steps below are in the order a deployment takes them. When to take each step is not decided yet. [Scaling results](verification/README.md#scaling-past-one-primary)
 
 ## 1. Key history by stream ID
 
@@ -33,7 +33,7 @@ When an approval on A cites a report on B, the core checks current access and re
 
 ## 4. Check constraints across writers
 
-The rules the pilot database enforces must still hold when a target or a shared reservation belongs to another writer. A Citus foreign key between distributed tables requires colocation and the distribution key. Cross-writer citation integrity and authorization therefore need explicit checks. Outgoing references move with their source stream, so an incoming lookup by target alone may query several writers. The tested approval writes its decision on the run writer and its Absurd wakeup on the coordinator within the same transaction. Queue delay and reverse-citation reads across shards are part of capacity qualification. [Consistency at the write boundary](records.md#consistency-at-the-write-boundary) · [Citus constraints](https://docs.citusdata.com/en/stable/develop/reference_ddl.html#adding-removing-constraints) · [Approval fixture](verification/approval-shard-move-trial.zip)
+The rules the pilot database enforces must still hold when a target or a shared reservation belongs to another writer. A Citus foreign key between distributed tables requires colocation and the distribution key. Cross-writer citation integrity and authorization therefore need explicit checks. Outgoing references move with their source stream, so an incoming lookup by target alone may query several writers. The tested approval writes its decision on the run writer and its Absurd wakeup on the coordinator within the same transaction. That trial predates the outbox. [Decision and wakeup](verification/README.md#pilot-on-one-primary) Queue delay and reverse-citation reads across shards are part of capacity qualification. [Consistency at the write boundary](records.md#consistency-at-the-write-boundary) · [Citus constraints](https://docs.citusdata.com/en/stable/develop/reference_ddl.html#adding-removing-constraints) · [Approval fixture](verification/approval-shard-move-trial.zip)
 
 ## 5. Move binary evidence with its stream
 
