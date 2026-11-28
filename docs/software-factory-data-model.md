@@ -90,6 +90,21 @@ Five tables describe five kinds of identity. Their growth rates differ.
 
 If a period adds **N records** averaging **L named references**, it adds **N × L reference rows**. The `type_id` on each record is a column and is excluded from L. For example, one million retained results at one record, two references and 10 KiB per result add one million record rows, two million reference rows and about 9.54 GiB of raw bodies. These illustrative counts exclude other events, compression, indexes, WAL and backups. Retaining every result at a sustained rate requires a growing storage budget. [Evidence roles](software-factory-model-reference.md#from-message-to-decision) · [Workload assumptions](software-factory-stack.md#what-would-establish-sufficient-capacity)
 
+#### How large is the record history?
+
+We loaded 512 streams in one project with 64 records per stream, two citations per record and one reservation per eight records. We repeated the load with a 96-byte and a 2 KiB text body. PostgreSQL 18.4 with Citus 14.2 measured the following on-disk sizes, including indexes and TOAST. The UUID directory maps a public record ID to its owning stream. [Physical layout](software-factory-locality.md#partitioned-record-storage-in-postgresql) · [Trial observations](research/record-growth-observations.json)
+
+| Physical table | Rows | 96-byte body | 2 KiB body |
+| --- | ---: | ---: | ---: |
+| `StoredRecord` (history and payload) | 32,768 | 11.33 MiB | 95.27 MiB |
+| `RecordAddress` (UUID directory) | 32,768 | 3.34 MiB | 3.34 MiB |
+| **Logical `Record` subtotal** | **32,768 logical records** | **14.66 MiB** | **98.60 MiB** |
+| `Reference` | 65,536 | 13.71 MiB | 13.71 MiB |
+| `Reservation` | 4,096 | 0.91 MiB | 0.91 MiB |
+| `Stream` | 512 | 0.25 MiB | 0.25 MiB |
+
+Every retained agent log entry grows the record history and directory, even when it cites nothing. Links grow faster in rows when records average more than one named edge. At the worksheet's peak of 40,000 session records/s, two edges per entry would add 40,000 history rows, 40,000 addresses and 80,000 references each second. This is a peak scenario. Retained bytes depend on the sustained rate, payload sizes and retention period. Binary objects, WAL, standbys and backups add separate storage costs. [Workload assumptions](research/storage-architecture-trials.md#how-many-streams-would-the-organisation-create)
+
 ### Which parts can we partition?
 
 `Record` guarantees both a globally unique `id` for citations and a unique `(stream_id, position)` for ordered history. Those keys share no column. PostgreSQL requires a partitioned table's primary key and every unique constraint to include its partition key. Partitioning this table by date, stream or record ID therefore requires a change in how at least one guarantee is enforced. Adding a date to the existing keys would weaken the guarantees across dates. [PostgreSQL partitioning limits](https://www.postgresql.org/docs/18/ddl-partitioning.html#DDL-PARTITIONING-DECLARATIVE-LIMITATIONS)

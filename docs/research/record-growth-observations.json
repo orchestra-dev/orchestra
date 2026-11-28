@@ -1,0 +1,225 @@
+{
+  "date": "2026-11-28",
+  "postgres": "18.4 (Debian 18.4-1.pgdg13+1)",
+  "citus": "14.2-1",
+  "image": "citusdata/citus:14.2.0",
+  "placement_and_growth": {
+    "setup": "One coordinator and two local writers on one VM. Four hash shards per group. History, counters, outgoing references and stream-scoped reservations colocate by source stream. Addresses distribute independently by record UUID. Sizes are citus_total_relation_size before moving shards.",
+    "fixture": "One project, 512 streams, 64 records per stream, two citations per record, one request reservation per eight records. Each text body is 96 or 2048 bytes from a deterministic base64 string. Excludes standby copies, WAL, backups and binary objects.",
+    "tables": {
+      "Stream": {
+        "rows": 512,
+        "bytes_with_96_byte_body": 262144,
+        "bytes_with_2048_byte_body": 262144
+      },
+      "StoredRecord": {
+        "rows": 32768,
+        "bytes_with_96_byte_body": 11878400,
+        "bytes_with_2048_byte_body": 99893248
+      },
+      "RecordAddress": {
+        "rows": 32768,
+        "bytes_with_96_byte_body": 3497984,
+        "bytes_with_2048_byte_body": 3497984
+      },
+      "Reference": {
+        "rows": 65536,
+        "bytes_with_96_byte_body": 14376960,
+        "bytes_with_2048_byte_body": 14376960
+      },
+      "Reservation": {
+        "rows": 4096,
+        "bytes_with_96_byte_body": 950272,
+        "bytes_with_2048_byte_body": 950272
+      }
+    },
+    "rows_by_writer": {
+      "before": {
+        "StoredRecord": {
+          "A": 32768,
+          "B": 0
+        },
+        "RecordAddress": {
+          "A": 32768,
+          "B": 0
+        }
+      },
+      "registered": {
+        "StoredRecord": {
+          "A": 32768,
+          "B": 0
+        },
+        "RecordAddress": {
+          "A": 32768,
+          "B": 0
+        }
+      },
+      "moved": {
+        "StoredRecord": {
+          "A": 16896,
+          "B": 15872
+        },
+        "RecordAddress": {
+          "A": 16687,
+          "B": 16081
+        }
+      }
+    },
+    "all_rows_by_writer_after_move": {
+      "Stream": {
+        "A": 264,
+        "B": 248
+      },
+      "StoredRecord": {
+        "A": 16896,
+        "B": 15872
+      },
+      "RecordAddress": {
+        "A": 16687,
+        "B": 16081
+      },
+      "Reference": {
+        "A": 33792,
+        "B": 31744
+      },
+      "Reservation": {
+        "A": 2496,
+        "B": 1600
+      }
+    },
+    "verified_after_move": {
+      "streams": 512,
+      "records": 32768,
+      "body_bytes": 67108864
+    }
+  },
+  "append_benchmark": {
+    "setup": "Separate short pgbench trial on one VM and disk. Coordinator, writer A and writer B each pinned to a distinct logical CPU. Each PostgreSQL process used 24 MiB shared buffers. Client used three other logical CPUs. No standbys. Identical coordinator and client settings in both topologies.",
+    "sample": "16 concurrent clients each commit 64 single-record appends, choosing uniformly among 512 streams. Fresh history for every sample. Advance counter, insert a 96-byte text body in JSON, one directory row, two outgoing references and one stream-scoped request reservation per commit. Count all four insert tables after every sample. Includes UUID generation. Excludes API, Absurd queue, remote evidence checks, binary objects and end-to-end foreign-key enforcement.",
+    "method": "Run one warmup then three measured samples per topology. Repeat with topology order reversed on a fresh cluster. Move half the stream group and half the independent directory shards to activate the second writer. Compare medians over all six measured samples per topology. Each p95 is the nearest-rank latency within one sample.",
+    "runs": [
+      {
+        "order": "one_then_two",
+        "samples": [
+          {
+            "writers": 1,
+            "warmup": true,
+            "sample": 0,
+            "committed_appends_per_second": 788.533612,
+            "p95_ms": 24.83
+          },
+          {
+            "writers": 1,
+            "warmup": false,
+            "sample": 1,
+            "committed_appends_per_second": 725.887458,
+            "p95_ms": 25.616
+          },
+          {
+            "writers": 1,
+            "warmup": false,
+            "sample": 2,
+            "committed_appends_per_second": 727.074434,
+            "p95_ms": 26.381
+          },
+          {
+            "writers": 1,
+            "warmup": false,
+            "sample": 3,
+            "committed_appends_per_second": 480.437423,
+            "p95_ms": 173.819
+          },
+          {
+            "writers": 2,
+            "warmup": true,
+            "sample": 0,
+            "committed_appends_per_second": 690.466173,
+            "p95_ms": 31.292
+          },
+          {
+            "writers": 2,
+            "warmup": false,
+            "sample": 1,
+            "committed_appends_per_second": 537.658403,
+            "p95_ms": 36.471
+          },
+          {
+            "writers": 2,
+            "warmup": false,
+            "sample": 2,
+            "committed_appends_per_second": 624.488106,
+            "p95_ms": 35.106
+          },
+          {
+            "writers": 2,
+            "warmup": false,
+            "sample": 3,
+            "committed_appends_per_second": 423.777212,
+            "p95_ms": 85.678
+          }
+        ]
+      },
+      {
+        "order": "two_then_one",
+        "samples": [
+          {
+            "writers": 2,
+            "warmup": true,
+            "sample": 0,
+            "committed_appends_per_second": 687.395951,
+            "p95_ms": 30.393
+          },
+          {
+            "writers": 2,
+            "warmup": false,
+            "sample": 1,
+            "committed_appends_per_second": 685.524389,
+            "p95_ms": 29.259
+          },
+          {
+            "writers": 2,
+            "warmup": false,
+            "sample": 2,
+            "committed_appends_per_second": 601.286542,
+            "p95_ms": 37.288
+          },
+          {
+            "writers": 2,
+            "warmup": false,
+            "sample": 3,
+            "committed_appends_per_second": 630.857689,
+            "p95_ms": 32.421
+          },
+          {
+            "writers": 1,
+            "warmup": true,
+            "sample": 0,
+            "committed_appends_per_second": 822.352571,
+            "p95_ms": 24.693
+          },
+          {
+            "writers": 1,
+            "warmup": false,
+            "sample": 1,
+            "committed_appends_per_second": 805.577998,
+            "p95_ms": 23.958
+          },
+          {
+            "writers": 1,
+            "warmup": false,
+            "sample": 2,
+            "committed_appends_per_second": 780.223171,
+            "p95_ms": 24.189
+          },
+          {
+            "writers": 1,
+            "warmup": false,
+            "sample": 3,
+            "committed_appends_per_second": 757.144442,
+            "p95_ms": 25.048
+          }
+        ]
+      }
+    ]
+  }
+}
