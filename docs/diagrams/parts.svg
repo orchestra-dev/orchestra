@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="704" viewBox="0 0 1040 704"
+     role="img" aria-labelledby="title desc">
+  <title id="title">The core, the shell, and each port with its pilot provider</title>
+  <desc id="desc">The core decides. It checks authority, citations and published workflows,
+    then says what to commit or dispatch. The shell loads the core's inputs through ports,
+    commits its decisions and dispatches attempts. The deployment configuration binds four
+    deployment ports for every project: the agent runner on LangGraph.js, storage on PostgreSQL 18,
+    the workflow runtime on Absurd and the document store on pgs3. The shell dispatches attempts
+    to the agent runner. It appends to storage, loads from it and reads the outbox from it. Storage is
+    the only provider with a connection to Orchestra's database. The shell asks the workflow runtime
+    to wake a run at or after a time, and the runtime delivers the wakeup to the shell. The shell
+    stages and reads objects in the document store. The agent runner calls the core through the
+    session port. A project release binds each capability a workflow declares, such as publish@2,
+    to a provider from a plugin.</desc>
+  <defs>
+    <style>
+      text { font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif; fill: #16323f; }
+      .title { font-family: "Source Serif 4", Georgia, serif; font-size: 25px; font-weight: bold; }
+      .name { font-family: "Source Serif 4", Georgia, serif; font-size: 21px; font-weight: bold; }
+      .body { font-size: 16px; }
+      .edge { font-size: 15px; font-weight: 600; }
+      .port { font-size: 14px; font-weight: 600; }
+      .blue { fill: #235777; }
+      .green { fill: #216756; }
+      .wire { fill: none; stroke: #235777; stroke-width: 2; }
+      .plugin-wire { fill: none; stroke: #216756; stroke-width: 2; }
+      .provider { fill: #fff; stroke: #8daebb; }
+    </style>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="10"
+            refX="8" refY="5" orient="auto-start-reverse"><path d="M0 0 8 5 0 10Z" fill="#235777"/></marker>
+    <marker id="plugin-arrow" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="10"
+            refX="8" refY="5" orient="auto-start-reverse"><path d="M0 0 8 5 0 10Z" fill="#216756"/></marker>
+  </defs>
+  <rect width="1040" height="704" fill="#fff"/>
+
+  <g id="core">
+    <rect x="16" y="12" width="1008" height="100" rx="5" fill="#fcf8ed" stroke="#cfbf98"/>
+    <text x="34" y="44" class="title">Core</text>
+    <text x="34" y="74" class="body">Decides from the workflow revision, open visits, grants and cited records.</text>
+    <text x="34" y="96" class="body">Checks authority, citations and published workflows, then says what to commit or dispatch.</text>
+  </g>
+
+  <g id="core-exchange">
+    <path d="M240 172v-58" class="wire" marker-end="url(#arrow)"/>
+    <text x="254" y="148" class="edge blue">Inputs loaded through ports</text>
+    <path d="M600 114v56" class="wire" marker-end="url(#arrow)"/>
+    <text x="614" y="148" class="edge blue">Decision to commit or dispatch</text>
+  </g>
+
+  <g id="shell">
+    <rect x="136" y="174" width="888" height="88" rx="5" fill="#f2f7fa" stroke="#abc3cf"/>
+    <text x="154" y="206" class="title blue">Shell</text>
+    <text x="154" y="240" class="body">Loads the core's inputs, commits its decisions and dispatches attempts to providers.</text>
+    <text x="1004" y="206" text-anchor="end" class="body blue">Node.js · TypeScript · Effect</text>
+  </g>
+
+  <g id="deployment-ports">
+    <rect x="128" y="330" width="904" height="218" rx="5" fill="#f2f7fa" stroke="#abc3cf"/>
+    <text x="144" y="536" class="edge blue">Deployment ports, bound for every project</text>
+
+    <g id="agent-runner">
+      <rect x="136" y="370" width="206" height="144" rx="4" class="provider"/>
+      <text x="150" y="396" class="port blue">Agent runner port</text>
+      <text x="150" y="426" class="name">LangGraph.js</text>
+      <text x="150" y="454" class="body">Runs agent sessions</text>
+    </g>
+    <g id="storage">
+      <rect x="354" y="370" width="206" height="144" rx="4" class="provider"/>
+      <text x="368" y="396" class="port blue">Storage port</text>
+      <text x="368" y="426" class="name">PostgreSQL 18</text>
+      <text x="368" y="454" class="body">Records and outbox.</text>
+      <text x="368" y="476" class="body">The only provider with</text>
+      <text x="368" y="498" class="body">a database connection</text>
+    </g>
+    <g id="workflow-runtime">
+      <rect x="600" y="370" width="206" height="144" rx="4" class="provider"/>
+      <text x="614" y="396" class="port blue">Workflow runtime port</text>
+      <text x="614" y="426" class="name">Absurd</text>
+      <text x="614" y="454" class="body">Wakeups and timers</text>
+      <text x="614" y="476" class="body">only. Never reads</text>
+      <text x="614" y="498" class="body">storage</text>
+    </g>
+    <g id="document-store">
+      <rect x="818" y="370" width="206" height="144" rx="4" class="provider"/>
+      <text x="832" y="396" class="port blue">Document store port</text>
+      <text x="832" y="426" class="name">pgs3</text>
+      <text x="832" y="454" class="body">Primary sources</text>
+      <text x="832" y="476" class="body">Orchestra cites</text>
+    </g>
+  </g>
+
+  <g id="shell-to-ports">
+    <path d="M160 264v104" class="wire" marker-end="url(#arrow)"/>
+    <text x="170" y="300" class="edge blue">Dispatch attempt</text>
+    <path d="M376 266v102" class="wire" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="386" y="292" class="edge blue">Append, load,</text>
+    <text x="386" y="310" class="edge blue">read outbox</text>
+    <path d="M620 264v104" class="wire" marker-end="url(#arrow)"/>
+    <text x="630" y="292" class="edge blue">Wake run at</text>
+    <text x="630" y="310" class="edge blue">or after a time</text>
+    <path d="M780 368v-104" class="wire" marker-end="url(#arrow)"/>
+    <text x="790" y="300" class="edge blue">Wakeup</text>
+    <path d="M900 266v102" class="wire" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="910" y="292" class="edge blue">Stage and</text>
+    <text x="910" y="310" class="edge blue">read objects</text>
+  </g>
+
+  <g id="session-port">
+    <path d="M134 442H70V114" class="wire" marker-end="url(#arrow)"/>
+    <text x="24" y="210" class="edge blue">Session</text>
+    <text x="24" y="228" class="edge blue">port</text>
+  </g>
+
+  <g id="capabilities">
+    <path d="M580 264v314" class="plugin-wire" marker-end="url(#plugin-arrow)"/>
+    <text x="592" y="568" class="edge green">Dispatch attempt</text>
+    <rect x="136" y="580" width="888" height="108" rx="5" fill="#f0f7f3" stroke="#a7c8bb"/>
+    <text x="154" y="608" class="edge green">Capabilities, bound per project release</text>
+    <rect x="152" y="620" width="190" height="54" rx="4" fill="#fff" stroke="#a7c8bb"/>
+    <text x="166" y="654" class="name">publish@2</text>
+    <text x="362" y="642" class="body">A project release binds each capability its workflows declare to a provider</text>
+    <text x="362" y="664" class="body">from a plugin. A run keeps the bindings of its release.</text>
+  </g>
+</svg>

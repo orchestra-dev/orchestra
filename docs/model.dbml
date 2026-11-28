@@ -14,20 +14,20 @@ Table Stream {
 }
 
 Table Record {
-  Note: 'Both global ID uniqueness and stream-position uniqueness are required. The keys share no column for native PostgreSQL partitioning.'
+  Note: 'Both global ID uniqueness and stream-position uniqueness are required. The two keys share no column, so PostgreSQL declarative partitioning cannot enforce both on one table.'
   id uuid [pk]
   stream_id uuid [not null, ref: > Stream.id]
   position bigint [not null]
   type_id uuid [not null, ref: > Record.id]
   recorded_at timestamptz [not null]
   access_ref text [not null]
-  value json [not null]
+  value jsonb [not null]
   indexes { (stream_id, position) [unique] }
   checks { `position >= 1` }
 }
 
 Table Reference {
-  Note: 'One row per outgoing role slot. In the Citus layout outgoing references move with their source stream. An incoming lookup by target alone may query several workers.'
+  Note: 'One row per outgoing role slot.'
   record_id uuid [not null, ref: > Record.id]
   role text [not null]
   ordinal int [not null]
