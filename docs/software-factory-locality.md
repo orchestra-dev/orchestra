@@ -58,21 +58,21 @@ On PostgreSQL 18.7 a disposable two-partition check rejected duplicate public ID
 
 ### Placing streams on separate database hosts
 
-PostgreSQL supports one writable primary with multiple readable hot standbys. An Orchestra node can run agent work and serve eligible reads on a local standby while sending writes to the primary. Each physical standby copies the whole PostgreSQL cluster served by its upstream and spends CPU and I/O replaying changes. To spread **database write CPU**, assign independent groups of streams to different writable primaries. Project ownership is a candidate grouping because admission, activation and project-scoped reservations often need one transaction. [PostgreSQL 18 streaming replication](https://www.postgresql.org/docs/18/warm-standby.html#STREAMING-REPLICATION) · [Hot standbys](https://www.postgresql.org/docs/18/hot-standby.html)
+A logical partition has one writable owner. One worker can own many partitions. For the multi-host trial, the typed storage adapter addresses the Citus coordinator. Citus uses the stream key to route writes. To give another host write work, add a worker and move or split a shard. An individual run keeps its ordered stream, while other runs in the same project can land on other hosts. The production distribution key remains open. [Observed shard move and split](software-factory-postgres.md#adding-a-writer)
 
-One candidate placement has two nodes. Each holds the primary for one group and a read replica of the other. The Orchestra storage adapter resolves the owner and chooses the connection.
+Read replicas are optional. This example uses two independently routed PostgreSQL groups to show how local reads and failover can work. Each standby copies all the shards of its upstream worker. [PostgreSQL streaming replication](https://www.postgresql.org/docs/18/warm-standby.html#STREAMING-REPLICATION) · [Hot standbys](https://www.postgresql.org/docs/18/hot-standby.html)
 
 ```mermaid
 flowchart LR
     subgraph na["Node A"]
-        wa["Orchestra worker A"]
+        wa["Storage adapter on node A"]
         pa["Primary · group A"]
         rb["Read replica · group B"]
         wa -->|write A| pa
         wa -->|local read B| rb
     end
     subgraph nb["Node B"]
-        wb["Orchestra worker B"]
+        wb["Storage adapter on node B"]
         pb["Primary · group B"]
         ra["Read replica · group A"]
         wb -->|write B| pb
