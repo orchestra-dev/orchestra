@@ -77,6 +77,30 @@ The interpretation gets a node of its own because the assessment needs to cite a
 
 The workflow definition has a different lifetime from a run. A project publishes its step graph as one **Record**. Step names and routes are local to that revision and live in its value. The run pins the definition and records each actual visit separately. If an author changes a route while run 42 is waiting, the factory can still interpret the visit using the revision the run selected.
 
+### Which tables grow with the work?
+
+Five tables describe five kinds of identity. Their growth rates differ.
+
+| Table | What adds a row | What can become expensive |
+| --- | --- | --- |
+| `Project`, `Stream` | A project or an independent history, such as a run | Every append updates the owning stream's counter. One busy stream can cause lock waits even when the counter table is small. |
+| `Record` | Each retained revision or occurrence | Payload bytes, including complete draft snapshots and committed tool results. Reading one exact record uses its primary key. |
+| `Reference` | Each outgoing role slot | One evidence interpretation already links to its claim, observation, interpreter and stance. Both outgoing and incoming references have indexes. |
+| `Reservation` | Each scoped key that must stay exclusive | Retries reuse a key. Distinct commands or provider IDs can keep adding keys. Expiring one too soon can let an old request run again. |
+
+If a period adds **N records** averaging **L named references**, it adds **N × L reference rows**. The `type_id` on each record is a column and is excluded from L. At the example rate of 50 active agents each committing one result every five seconds, eight active hours produce 288,000 results. If each result takes one record, two references and a 10 KiB body, that is 288,000 record rows, 576,000 reference rows and about 2.75 GiB of raw bodies. These illustrative counts exclude other events, compression, indexes, WAL and backups. Retaining every result at a sustained rate requires a growing storage budget. [Evidence roles](software-factory-model-reference.md#from-message-to-decision) · [Workload assumptions](software-factory-stack.md#what-would-establish-sufficient-capacity)
+
+### Which parts can we partition?
+
+`Record` guarantees both a globally unique `id` for citations and a unique `(stream_id, position)` for ordered history. Those keys share no column. PostgreSQL requires a partitioned table's primary key and every unique constraint to include its partition key. Partitioning this table by date, stream or record ID therefore requires a change in how at least one guarantee is enforced. Adding a date to the existing keys would weaken the guarantees across dates. [PostgreSQL partitioning limits](https://www.postgresql.org/docs/18/ddl-partitioning.html#DDL-PARTITIONING-DECLARATIVE-LIMITATIONS)
+
+| If measurements identify this cost | Physical adjustment that preserves the core contract | Trade-off |
+| --- | --- | --- |
+| Link rows and indexes dominate maintenance | Hash-partition `Reference` by its source `record_id`. Its existing primary key includes that column. | Outgoing reads can select one partition. An incoming query with only `target_id` and `role` probes the reverse index in each partition. Compare both directions before adopting it. |
+| Bulky payloads need separate storage management | Keep the record ID, stream position, type and access metadata in `Record`. For selected payload kinds, store the body once in a PostgreSQL `RecordPayload` table whose primary key also references `Record.id`, written atomically with the record. The adapter returns the same logical `Record.value` after the access check. | Bodies can be hash-partitioned by ID. Reads of those bodies gain a lookup. The identity table still grows by one row per record. PostgreSQL already compresses or moves oversized values out of line with TOAST, so compare the split against the current layout. [PostgreSQL TOAST](https://www.postgresql.org/docs/18/storage-toast.html) |
+
+On PostgreSQL 18.7 a disposable schema check rejected all three proposed `Record` partition keys with both uniqueness guarantees present. A two-partition `Reference` table accepted the existing keys and foreign keys, rejected a duplicate role slot and a dangling target, and resolved a citation to a payload partitioned by record ID. The query plans selected one partition for an outgoing lookup and both reverse indexes for an incoming lookup. This checks the structure. For the first capacity trial, keep the five physical tables, measure rows and total bytes including indexes and TOAST per table, and record same-stream lock waits alongside evidence-read latency. [PostgreSQL size functions](https://www.postgresql.org/docs/18/functions-admin.html#FUNCTIONS-ADMIN-DBSIZE) · [Existing stream concurrency check](software-factory-model-reference.md#consistency-at-the-write-boundary)
+
 ### Choosing a database
 
 HASH, AiiDA and LinkedIn DataHub have published scaling results for related record models. Their cases cover paginating typed records, tracing evidence through many links and assigning revisions under concurrent writes. [Scaling a typed record graph](research/record-graph-at-scale.md)

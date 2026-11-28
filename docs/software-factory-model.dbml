@@ -14,6 +14,7 @@ Table Stream {
 }
 
 Table Record {
+  Note: 'Both global ID uniqueness and stream-position uniqueness are required. The keys share no column for native PostgreSQL partitioning.'
   id uuid [pk]
   stream_id uuid [not null, ref: > Stream.id]
   position bigint [not null]
@@ -26,6 +27,7 @@ Table Record {
 }
 
 Table Reference {
+  Note: 'One row per outgoing role slot. Source-ID partitioning preserves slot uniqueness. Incoming target-ID queries then consult indexes in multiple partitions.'
   record_id uuid [not null, ref: > Record.id]
   role text [not null]
   ordinal int [not null]
