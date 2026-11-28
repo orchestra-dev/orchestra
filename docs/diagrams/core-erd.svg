@@ -6,7 +6,7 @@
   <text x="44" y="62" font-family="Source Serif 4, Georgia, serif" font-weight="600" font-size="44" text-anchor="start" fill="#153140">A citation in the Orchestra data model</text>
   <text x="46" y="98" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="21" text-anchor="start" fill="#475D68">A review cites an exact Teams reply through the references below.</text>
   <rect x="44" y="120" width="1352" height="132" fill="#F4F7F7" stroke="none" stroke-width="1" />
-  <text x="61" y="149" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="21" text-anchor="start" fill="#146154">Decision and evidence records</text>
+  <text x="61" y="149" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="21" text-anchor="start" fill="#146154">The citation path</text>
   <text x="307" y="149" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#475D68">Each box shows a node label and an application ID. Each arrow has a relationship type.</text>
   <rect x="62" y="168" width="166" height="61" fill="#FFFFFF" stroke="#ACBFC6" stroke-width="1" />
   <text x="74" y="193" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="20" text-anchor="start" fill="#153140">Decision</text>

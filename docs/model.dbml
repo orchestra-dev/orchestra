@@ -21,13 +21,13 @@ Table Record {
   type_id uuid [not null, ref: > Record.id]
   recorded_at timestamptz [not null]
   access_ref text [not null]
-  value json [not null]
+  value jsonb [not null]
   indexes { (stream_id, position) [unique] }
   checks { `position >= 1` }
 }
 
 Table Reference {
-  Note: 'One row per outgoing role slot. In the Citus layout outgoing references move with their source stream. An incoming lookup by target alone may query several workers.'
+  Note: 'One row per outgoing role slot.'
   record_id uuid [not null, ref: > Record.id]
   role text [not null]
   ordinal int [not null]
