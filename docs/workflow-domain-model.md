@@ -6,7 +6,7 @@ A **Workflow** is a procedure with a continuing identity. A **WorkflowRevision**
 
 ## Placement in the five core entities
 
-Delivery is a `Project`. Its workflow and each run have distinct `Stream` identities. A `Record` is an immutable revision or occurrence in one stream. Its `type_id` pins the record that defines its schema. A `Reference` connects that record to an exact target record in a named role. A `Reservation` gives one record exclusive use of a key scoped to a stream. These are the five entities in the [core schema](model.dbml).
+Delivery is a `Project`. Its workflow and each run have distinct `Stream` identities. A `Record` is an immutable revision or occurrence in one stream. Its `type_stream_id` and `type_id` pin the record that defines its schema. A `Reference` connects that record to an exact target record in a named role. A `Reservation` gives one record exclusive use of a key scoped to a stream. These are the five entities in the [core schema](model.dbml).
 
 ### What publication writes
 
@@ -31,7 +31,7 @@ wf-3                  support       0      supports-v1
 
 | What the author or project defines | Placement in the core model |
 | --- | --- |
-| **Workflow and revisions** | The definition `Stream.id` identifies the continuing workflow. Each saved draft is a snapshot record in that stream and can be incomplete. Publication appends an immutable `WorkflowRevision` record after the whole graph passes validation. Admission pins the exact published record ID. |
+| **Workflow and revisions** | The definition `Stream.id` identifies the continuing workflow. Each saved draft is a snapshot record in that stream and can be incomplete. Publication appends an immutable `WorkflowRevision` record after the whole graph passes validation. Admission pins the exact published record address. |
 | **Steps, routing and branching** | Each `StepDefinition` occupies a keyed member of `Record.value.steps`. Each `TransitionRule` occupies a keyed member of `value.rules`. Sequences, branches, loops, forks and joins use local input/output step keys and conditions. The correlation conditions that joins need are open. [#6](https://github.com/JimLundin/orchestra/issues/6) Their identity is the owning revision plus the local key. |
 | **Entry, completion, waits and retries** | Workflow-local entry and completion criteria belong in the revision value. Conditions for resuming a wait, timeouts and retry limits belong on the step or rule that uses them. A reusable policy has its own typed revision record reached by a named reference. Entry, completion, timeouts and retries are open. [#6](https://github.com/JimLundin/orchestra/issues/6) |
 | **Predicates, capabilities and parameters** | A literal threshold or expression lives in `Record.value`. A reusable predicate, stance, capability or input schema has a typed revision `Record`. The workflow refers to it by role. The brief supplies the values or subject references for a particular run. |

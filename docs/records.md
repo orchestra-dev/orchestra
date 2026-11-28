@@ -10,13 +10,13 @@ Orchestra stores workflow definitions, execution history and evidence in one typ
 | --- | --- |
 | `Project` | A named scope for workflow configuration. Its ID stays stable when its name changes. Each run uses the release selected in one project at admission. |
 | `Stream` | One named history. Its ID is stable and its full name is unique within the project. An authored definition, source object, work item or run can each have a stream. A project can use a shared journal for facts that need no history of their own. |
-| `Record` | One assertion, revision or occurrence with a globally addressable ID and unique position within its stream. It has a pinned type, access reference, recording time and a typed value for local data. A source timestamp can differ from its recording time. |
-| `Reference` | One target in a named role on an exact source record. Source, role and zero-based ordinal are its primary key. The target is a foreign key to a record. Two records can point to the same target. A type can give an ordered role several slots, or declare an unordered set whose targets must be distinct. |
+| `Record` | One assertion, revision or occurrence, addressed by its stream ID and record ID together, with a unique position within its stream. It has a pinned type, access reference, recording time and a typed value for local data. A source timestamp can differ from its recording time. |
+| `Reference` | One target in a named role on an exact source record. Source, role and zero-based ordinal are its primary key. Source and target each name a record by its stream ID and record ID. Two records can point to the same target. A type can give an ordered role several slots, or declare an unordered set whose targets must be distinct. |
 | `Reservation` | One record has exclusive use of a value in a stream and namespace. The primary key is the combination of scope, namespace and value. A record can hold several reservations. |
 
 ## Field guide
 
-The example reference in the diagram says that assessment 2 cites interpretation 4 as its first citation. The role `cites` gives the edge its meaning. The source and target identify records. The ordinal distinguishes this citation from the next one. The examples below abbreviate UUIDs with names such as `assessment-2`. PK marks the column or combination of columns that uniquely identifies a row. FK marks a column that must point to an existing row.
+The example reference in the diagram says that assessment 2 cites interpretation 4 as its first citation. The role `cites` gives the edge its meaning. The source and target identify records. The ordinal distinguishes this citation from the next one. The examples below abbreviate UUIDs with names such as `assessment-2`. PK marks the column or combination of columns that uniquely identifies a row. FK marks a column or pair of columns that must point to an existing row.
 
 ### Project
 
@@ -44,13 +44,15 @@ Engineering preparing a change, Security approving it and Operations deploying i
 
 | Field | Example | What it tells you |
 | --- | --- | --- |
-| **Record.id** | `assessment-2` | The identity of this exact assessment. Another decision can cite it later. |
-| **Record.stream_id** | `run-42` | The history to which the assessment belongs. |
+| **Record.stream_id** | `run-42` | The history to which the assessment belongs. It is the first half of the record's address. |
+| **Record.id** | `assessment-2` | The identity of this exact assessment within its stream. Another decision cites it by `run-42` and `assessment-2` together. The storage provider mints it as a UUIDv7. |
 | **Record.position** | `7` | The number the storage provider assigned to this record when it incremented the stream counter. Its position stays fixed as the counter advances. Causal references explain which earlier events it depends on. |
-| **Record.type_id** | `assessment-type-v1` | The ID of the record defining this version of an assessment. Its schema tells the core which fields and outgoing roles to accept, including `outcome` and `cites`. |
+| **Record.type_stream_id**, **Record.type_id** | `types/assessment`, `assessment-type-v1` | The address of the record defining this version of an assessment. Its schema tells the core which fields and outgoing roles to accept, including `outcome` and `cites`. |
 | **Record.recorded_at** | `2026-11-26 14:06 UTC` | When the shell committed the assessment. An observation can separately preserve the time the source sent a message. |
 | **Record.access_ref** | A reference to Engineering's access rules | What the core consults to check the reader's current access. The schema declares a text field. The format, resolver and handling of source permission changes are open. [#11](https://github.com/JimLundin/orchestra/issues/11) The core checks permission when it uses the record. |
 | **Record.value** | `{"outcome":"met"}` | The local properties of this assessment, stored as `jsonb` and validated against its type. A project can define an assessment with a different outcome vocabulary. The citation points to another record and lives in a Reference row. |
+
+A record's address is its stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>` in the API, in browser links and in exports. Every reference, type pin and reservation names a record by that pair. No API or link accepts a record ID alone. Every unique key of history includes the stream ID, so history can be partitioned or distributed by stream without rewriting a cited address. [Scaling past one primary](scaling.md#1-key-history-by-stream-id)
 
 A reader bookmarks a committed position. Timestamps alone can miss an event stamped before another transaction but committed after it.
 
@@ -58,10 +60,10 @@ A reader bookmarks a committed position. Timestamps alone can miss an event stam
 
 | Field | Example | What it tells you |
 | --- | --- | --- |
-| **Reference.record_id** | `assessment-2` | The source record where the arrow starts. |
+| **Reference.stream_id**, **Reference.record_id** | `run-42`, `assessment-2` | The source record where the arrow starts. The reference lives with its source's history. |
 | **Reference.role** | `cites` | What the source says about the target. The assessment type declares this role. |
 | **Reference.ordinal** | `0` | Which slot this target occupies among this assessment's `cites` links. A second citation uses slot 1. The type determines whether their order has meaning. |
-| **Reference.target_id** | `interpretation-4` | The exact record the arrow reaches, here the interpretation the assessment used. |
+| **Reference.target_stream_id**, **Reference.target_id** | `evidence-7`, `interpretation-4` | The exact record the arrow reaches, here the interpretation the assessment used. The pair finds the record without a lookup. |
 
 A stream position orders records in a history. An ordinal distinguishes links on one record. Assessment 2 can occupy position 7 in run 42 and have two citations at ordinals 0 and 1.
 
@@ -72,7 +74,7 @@ A stream position orders records in a history. An ordinal distinguishes links on
 | **Reservation.scope_id** | `run-42` | The stream within which the reservation applies. A run can supply the scope for completing one of its visits. A shared project stream can supply the scope for a publication that spans runs. |
 | **Reservation.namespace** | `complete-visit` | The name of the uniqueness rule. A first reminder for the same visit uses its own namespace, `first-reminder`. |
 | **Reservation.value** | `visit-5` | The value reserved under this rule. A completion command reserves the ID of the visit it completes. |
-| **Reservation.record_id** | `command-9` | The record that holds the reservation. A matching retry retrieves the same command. |
+| **Reservation.record_stream_id**, **Reservation.record_id** | `run-42`, `command-9` | The record that holds the reservation. A matching retry retrieves the same command. |
 
 A retry can supply `run-42`, `complete-visit` and `visit-5` even if it never received the command ID. That tuple retrieves `command-9`. The command can have additional identifiers. The provider's receipt establishes what happened when a command requested an external action.
 
@@ -89,7 +91,7 @@ The following are record kinds and reference roles. A project can present them t
 | Decision and assessment | Answer, criterion outcome and rationale | Decision refers to the expected visit, grant, target and assessments. Each assessment cites the exact evidence it used. |
 | Transition | Observed occurrence key, rule key and time | Authorizing decision when present, consumed visits and opened visits through their causal links |
 
-For a concrete citation, the reference rows can look like this. Short IDs stand for immutable record IDs and each role shown occupies ordinal zero.
+For a concrete citation, the reference rows can look like this. Short IDs stand for record addresses, each a stream ID with a record ID, and each role shown occupies ordinal zero.
 
 ```text
 source record      role          target record
@@ -121,7 +123,7 @@ Before calling an external provider, reserve the operation key in a stream in th
 
 The storage provider increments the stream's counter and inserts its records, outgoing references and applicable reservations in one transaction. A failed append rolls back the counter. A concurrent append to the same stream waits for the committed position. Independent streams can append concurrently.
 
-The pilot database enforces existing targets, unique stream positions, one target per numbered role slot, and one owner per scoped key. The core enforces required role counts, target types, candidate and visit identity, actor authority and source access. A matching retry recovers the committed outcome. A conflicting request fails. [Scaling past one primary](scaling.md#4-check-constraints-across-writers) says how these rules hold as the store grows.
+The pilot database enforces existing targets, unique stream positions, one target per numbered role slot, and one owner per scoped key. The core enforces required role counts, target types, candidate and visit identity, actor authority and source access. A matching retry recovers the committed outcome. A conflicting request fails. [Scaling past one primary](scaling.md#3-check-constraints-across-writers) says how these rules hold as the store grows.
 
 A trusted bootstrap record may pin its own type. Other types pin an installed type revision. A type revision defines the shape of the value and allowed reference roles. Corrections, revisions and revocations append new records. Views such as the review inbox can be rebuilt from the history. Reading current state, such as the current grant or the newest activation, is open. [#7](https://github.com/JimLundin/orchestra/issues/7) A reader's permission to view a decision is checked separately from permission to view its source. [Evidence access](agents-and-evidence.md#evidence-access)
 
@@ -129,4 +131,4 @@ A trusted bootstrap record may pin its own type. Other types pin an installed ty
 
 The document store holds the primary sources Orchestra cites. A document stream holds a record per immutable revision. Its manifest names the exact byte version, media type, length and SHA-256 digest. An authorized reader can cite that record or a page or byte range within it. Every download, range request and search snippet uses the current source-access policy. A newer upload gets a new revision.
 
-A document commits without a transaction shared with storage. The shell stages the object in the document store and checks its length and SHA-256 digest. Then the shell appends the revision record that cites the object. If the append fails, the object stays uncited, and the document store collects uncited objects later. It retains every cited object version. A reader reaches an object only through a revision record. The pilot's `pgs3` provider and the `bytea` chunks in [scaling](scaling.md#5-move-document-bytes-with-their-stream) both follow this protocol. Where the bytes live at scale is open. [#14](https://github.com/JimLundin/orchestra/issues/14)
+A document commits without a transaction shared with storage. The shell stages the object in the document store and checks its length and SHA-256 digest. Then the shell appends the revision record that cites the object. If the append fails, the object stays uncited, and the document store collects uncited objects later. It retains every cited object version. A reader reaches an object only through a revision record. The pilot's `pgs3` provider and the `bytea` chunks in [scaling](scaling.md#4-move-document-bytes-with-their-stream) both follow this protocol. Where the bytes live at scale is open. [#14](https://github.com/JimLundin/orchestra/issues/14)

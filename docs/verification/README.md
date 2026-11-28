@@ -24,7 +24,7 @@ Three runs on one VM sent HTTP traffic to an API in front of one PostgreSQL 18 p
 
 ### Record and reference growth
 
-One project held 512 streams with 64 records each, two outgoing references per record and a reservation per eight records. Each column counts disk space including indexes and TOAST. The two physical record tables implement one logical entity. Document bytes, the write-ahead log, backups and standbys are additional costs. [Raw table and placement measurements](record-growth-observations.json)
+One project held 512 streams with 64 records each, two outgoing references per record and a reservation per eight records. Each column counts disk space including indexes and TOAST. The two physical record tables implement one logical entity. The trial's record directory, `RecordAddress`, resolved a bare record UUID to its stream. The design dropped it once a record's address became its stream UUID and record UUID. [#13](https://github.com/JimLundin/orchestra/issues/13) Document bytes, the write-ahead log, backups and standbys are additional costs. [Raw table and placement measurements](record-growth-observations.json)
 
 | Physical table | Rows | 96-byte body | 2 KiB body |
 | --- | ---: | ---: | ---: |
