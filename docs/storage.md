@@ -12,8 +12,8 @@ A reservation belongs to the stream that owns the uniqueness rule. Two runs requ
 
 A document stream holds a record per immutable revision. Its manifest names the exact byte version, media type, length and SHA-256 digest. An authorized reader can cite that record or a page or byte range within it. Every download, range request and search snippet uses the current source-access policy. A newer upload gets a new revision.
 
-The pilot stores document bytes with the `pgs3` extension on the primary. The adapter can commit an object version and its revision together. Retain every cited object version. Bounded memory during downloads remains open. [Extension limits](https://github.com/pgsty/pgs3/blob/v0.1.2/docs/known-limitations.md) · [Binary trials](verification/README.md)
+The pilot stores document bytes with the `pgs3` extension on the primary. The adapter can commit an object version and its revision together. Retain every cited object version. Bounded memory during downloads remains open. [Extension limits](https://github.com/pgsty/pgs3/blob/v0.1.2/docs/known-limitations.md) · [Pilot results](verification/README.md#pilot-on-one-primary)
 
 ## Recovery
 
-Archive base backups and WAL for the primary in S3-compatible storage. A decision, its citations and its wakeup commit in one transaction, so any recovery point restores all three or none. Before returning protected material from a restore, reconcile revocations against current authority. A restored grant may predate a revocation. In the single-primary trial, a physical backup restored a `pgs3` object and its digest. [Binary trials](verification/README.md)
+Archive base backups and WAL for the primary in S3-compatible storage. A decision, its citations and its wakeup commit in one transaction, so any recovery point restores all three or none. Before returning protected material from a restore, reconcile revocations against current authority. A restored grant may predate a revocation. In the single-primary trial, a physical backup restored a `pgs3` object and its digest. [Pilot results](verification/README.md#pilot-on-one-primary)

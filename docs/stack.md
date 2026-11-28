@@ -22,4 +22,4 @@ A question suspends a turn. The browser commits the user's answer against that q
 
 The first trial starts in the browser. A second host can submit evidence under its connector grant. Application and agent workers scale independently of the database. [Storage](storage.md) · [Scaling past one primary](scaling.md)
 
-The full browser-to-agent recovery test remains open. Interrupt a tool call after the provider acts, resume on a fresh worker, and reopen the exact result from the browser. Exercise a revoked grant and a retry with a lost reply. The existing tests cover checkpoint recovery and transactional wakeups. [Verified behavior and remaining capacity test](verification/README.md)
+The full browser-to-agent recovery test remains open. Interrupt a tool call after the provider acts, resume on a fresh worker, and reopen the exact result from the browser. Exercise a revoked grant and a retry with a lost reply. The existing tests cover checkpoint recovery and transactional wakeups. [Pilot results](verification/README.md#pilot-on-one-primary)
