@@ -12,7 +12,7 @@ Orchestra stores workflow definitions, execution history and evidence in one typ
 | `Stream` | One named history. Its ID is stable and its full name is unique within the project. An authored definition, source object, work item or run can each have a stream. A project can use a shared journal for facts that need no history of their own. |
 | `Record` | One assertion, revision or occurrence, addressed by its stream ID and record ID together, with a unique position within its stream. It has a pinned type, access reference, recording time and a typed value for local data. A source timestamp can differ from its recording time. |
 | `Reference` | One target in a named role on an exact source record. Source, role and zero-based ordinal are its primary key. Source and target each name a record by its stream ID and record ID. Two records can point to the same target. A type can give an ordered role several slots, or declare an unordered set whose targets must be distinct. |
-| `Reservation` | One record has exclusive use of a value in a stream and namespace. The primary key is the combination of scope, namespace and value. A record can hold several reservations. |
+| `Reservation` | One record has exclusive use of a value in a namespace of its own stream. The primary key is the combination of stream, namespace and value. A record can hold several reservations. |
 
 ## Field guide
 
@@ -71,10 +71,10 @@ A stream position orders records in a history. An ordinal distinguishes links on
 
 | Field | Example | What it tells you |
 | --- | --- | --- |
-| **Reservation.scope_id** | `run-42` | The stream within which the reservation applies. A run can supply the scope for completing one of its visits. A shared project stream can supply the scope for a publication that spans runs. |
+| **Reservation.stream_id** | `run-42` | The stream within which the reservation applies, which is always the stream of the record that holds it. A run's stream is the scope for completing one of its visits. A target stream is the scope for a publication that spans runs. |
 | **Reservation.namespace** | `complete-visit` | The name of the uniqueness rule. A first reminder for the same visit uses its own namespace, `first-reminder`. |
 | **Reservation.value** | `visit-5` | The value reserved under this rule. A completion command reserves the ID of the visit it completes. |
-| **Reservation.record_stream_id**, **Reservation.record_id** | `run-42`, `command-9` | The record that holds the reservation. A matching retry retrieves the same command. |
+| **Reservation.record_id** | `command-9` | The record in that stream that holds the reservation. A matching retry retrieves the same command. |
 
 A retry can supply `run-42`, `complete-visit` and `visit-5` even if it never received the command ID. That tuple retrieves `command-9`. The command can have additional identifiers. The provider's receipt establishes what happened when a command requested an external action.
 
@@ -117,7 +117,7 @@ The shell appends the accepted decision, its assessments, their citations, the c
 
 A visit can be authorized while still waiting. The completion command reserves a key in the run scope for completion of that visit. A competing command for the same visit cannot commit under that key. A reader derives pending, confirmed, obsolete or unresolved status from the command and correlated outcome records. How a reader gets that status from the append-only history is open. [#7](https://github.com/JimLundin/orchestra/issues/7)
 
-Before calling an external provider, reserve the operation key in a stream in the project shared by successor runs. Two runs that request the same external publication reach the same reservation. Retries write attempts referring to that operation. If the provider applied the effect but lost the reply, reconcile using its idempotency facility or receipt lookup. A reservation in Orchestra cannot guarantee that a remote provider performed an effect once. If the outcome is ambiguous, preserve that state.
+Before calling an external provider, the shell appends an operation record to the target's stream, and the operation record reserves its operation key there. A target stream is named `targets/<capability>/<target-key>` in the project. The capability contract declares which invoke inputs form the target key, and the core derives the stream from them. The operation key combines the capability revision, the target key and the addresses of the exact input records, so two runs that publish the same revision to the same target reach the same operation. The first append to a target stream creates it. Then the run appends its attempt to its own stream in a second commit, citing the operation. If the shell stops between the two commits, a retry reaches the same reservation and recovers the operation record. Retries write attempts referring to that operation. If the provider applied the effect but lost the reply, reconcile using its idempotency facility or receipt lookup. A reservation in Orchestra cannot guarantee that a remote provider performed an effect once. If the outcome is ambiguous, preserve that state.
 
 ## Consistency at the write boundary
 

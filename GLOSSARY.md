@@ -64,6 +64,10 @@ Authority for an actor to perform a defined action on behalf of another actor. O
 A record's stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>`. Every citation, type pin and reservation names a record by its address. A record ID alone addresses nothing.
 _Avoid_: record UUID, as the name of a record's address
 
+## Target stream
+
+The stream in a project that holds the external operations on one target of a capability, named `targets/<capability>/<target-key>`. Each operation reserves its operation key there, so runs that request the same effect reach the same operation.
+
 ## Evidence
 
 The observations and interpretations a decision can cite. Evidence access is the check a reader passes before Orchestra discloses any of them.
