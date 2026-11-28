@@ -79,6 +79,8 @@ The workflow definition has a different lifetime from a run. A project publishes
 
 ### Choosing a database
 
+HASH, AiiDA and LinkedIn DataHub have published scaling results for related record models. Their cases cover paginating typed records, tracing evidence through many links and assigning revisions under concurrent writes. [Scaling a typed record graph](research/record-graph-at-scale.md)
+
 When many processes work on one run, keep their computation parallel and serialize the short append that publishes each result. SpacetimeDB reducers can order those writes. Its current datastore also serializes writes to independent runs in the same database. Batching ready results can amortize contention on a busy stream with either store. [Many processes appending to one stream](research/spacetimedb.md#many-processes-appending-to-one-stream)
 
 A relational store can reserve a scoped key and append a decision, its citations and its command in one transaction. The five tables let a team publish a new evidence type or workflow without migrating the shared schema. The cost shows up when following long chains through the same reference table and when validating what each role permits. A foreign key establishes that the cited record exists. The factory must check that the cited approval concerns the revision this visit expects.
