@@ -34,6 +34,24 @@ Trial a stream key for run history. Fifty agents working in one project can prod
 
 An earlier two-worker check routed 40 project-keyed writes to both workers, 18 on one and 22 on the other. A distributed decision and an Absurd 0.5.1 event on the coordinator rolled back together. Committing both woke the waiting task. The coordinator still handled every queue write. On separate hosts, move a shard during an approval, retry the operation, reopen a cross-stream citation with current permissions and verify a coordinated restore. Measure queue delay alongside append latency to see whether adding a writer relieved the busy component. [Absurd event implementation](https://github.com/earendil-works/absurd/blob/0.5.1/sql/absurd.sql#L1887) · [Citus restore points](https://docs.citusdata.com/en/stable/develop/api_udf.html#citus-create-restore-point)
 
+### How stream count affects shard count
+
+Each project has an activation stream. Each workflow run creates another stream. Later events in that run add records to its existing stream. Definitions, work items and sources can have their own histories too. Over a fixed period, doubling the number of projects at the same average runs per project doubles the number of run streams. Growth can be quadratic over time if one new project opens each day and every open project keeps starting one run per day. By day `d`, that workload has accumulated `d × (d + 1) / 2` runs across `d` projects. [Stream identity](software-factory-model-reference.md#stream) · [Run admission](workflow-domain-model.md)
+
+On 28 November 2026, two Citus 14.2 writers on one VM held eight hash ranges keyed by stream UUID. Each range held one stream-table shard and its colocated history-table shard. We inserted one activation stream per project, one stream per run and one short record per stream.
+
+| Projects | Runs per project | Stream rows | Streams on A / B | Stream and history tables with indexes |
+| ---: | ---: | ---: | ---: | ---: |
+| 16 | 16 | 272 | 140 / 132 | 576 KiB |
+| 32 | 16 | 544 | 281 / 263 | 576 KiB |
+| 32 | 32 | 1,056 | 522 / 534 | 800 KiB |
+| 1 | 16 | 17 | 8 / 9 | 536 KiB |
+| 1 | 1,024 | 1,025 | 522 / 503 | 768 KiB |
+
+All five cases used the same eight ranges. In the last case, another 1,024 records appended to a single run all landed on B. A stream-ID lookup planned one shard task. Listing the project by project ID planned eight. Storage grows in pages, and these fixtures used short, equal-sized records. Production sizing needs actual evidence sizes and write rates.
+
+Size by **bytes and active writes per shard**. Move existing ranges to another writer when a host saturates. Split a range when several busy streams within it need different writers. An ordered stream still serializes its own appends after a split. [Shard movement trial](#adding-a-writer)
+
 ### Extensions and the CloudNativePG alternative
 
 StackGres lists PostgreSQL 18 builds of Citus, `vector`, `pg_jsonschema`, `pg_cron`, `pg_trgm` and `pg_stat_statements`. Install the required extensions where their queries execute. Give each recurring job one scheduler so that adding a worker cannot schedule it twice. Absurd installs a versioned database schema and provides a worker SDK. The standalone package checks below cover a different PostgreSQL image. The complete bundle still needs an installation and restore on the chosen operator. [StackGres extension catalog](https://stackgres.io/extensions/) · [Absurd 0.5.1](https://github.com/earendil-works/absurd/tree/0.5.1) · [Package checks](#compatibility-check)
