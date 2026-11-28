@@ -4,6 +4,10 @@ The [workflow core and plugin stack](workflow-plugins.md) shows which interfaces
 
 The first application runs **Orchestra-defined agents**. Users give them work in the browser, follow their progress and act on their results. The first trial uses TypeScript and Effect on Node.js for API and worker nodes. PostgreSQL holds the complete committed agent log, evidence, workflow history and pending work. This is the first implementation of the application model. [Application model](software-factory-application-model.md#working-with-an-agent-in-orchestra) · [PostgreSQL checks](software-factory-postgres.md)
 
+![Orchestra technology stack, from the browser and agent runners through the workflow contract to PostgreSQL writers and a recovery archive.](diagrams/software-factory/technology-stack.svg)
+
+A reviewer can open a decision on writer A and follow its citation to the exact evidence revision on writer B. The application checks the reader's current access when it opens the evidence. [Cross-writer recovery trial](software-factory-postgres.md#restoring-an-approval-across-writers)
+
 ## Choosing the backend for an organisation
 
 The first organisation we are designing for has at least 50 employees and at least as many agents. The application model defines the behavior a backend must preserve. An actor uses a current grant, a run follows its pinned definition, an accepted decision names its evidence, and a retry can recover the same outcome. The app must be able to inspect the full committed agent log while the runner is offline. Keep those cases as acceptance tests for any implementation.
@@ -29,19 +33,6 @@ For the multi-host comparison, drive independent runs in one project on one data
 ## Running a project agent
 
 When Jim submits a task, the service records the work and the requested agent under the project's active release. The workflow interpreter dispatches an attempt to the runner. The runner opens the agent session, supplies the brief to the model and handles each tool call. The browser can show a question as soon as the agent asks it. The work item survives both a browser disconnect and a runner restart.
-
-```mermaid
-flowchart LR
-    user["User in Orchestra"] -->|assign, steer, answer| api["Application shell · Orchestra contract"]
-    api -->|session batches, work and decisions| adapters["Storage and execution adapters"]
-    adapters <-->|typed data access and Absurd SDK| db["PostgreSQL 18"]
-    adapters -->|deliver wakeup| workflow["Workflow worker shell"]
-    workflow -->|bound capability call| runner["Managed agent runner"]
-    runner -->|turn| model["Model provider"]
-    model -->|answer or tool request| runner
-    runner -->|tool request, session batch or outcome| api
-    ext["Approved external agent"] -.->|optional MCP tools| api
-```
 
 | Part | Proposed stack | What it owns |
 | --- | --- | --- |
