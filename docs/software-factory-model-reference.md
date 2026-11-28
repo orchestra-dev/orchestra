@@ -94,25 +94,18 @@ A retry can supply `run-42`, `complete-visit` and `visit-5` even if it never rec
 
 ## Definition format
 
-The value holds local data, such as a step key, a measurement or an expression. Independently addressable objects occupy reference roles. Store each reference once. Use its role to resolve it when interpreting the value. For example, these are the logical contents of a workflow revision. The names under `references` stand for exact record IDs resolved at publication.
+**Trial CUE for authoring workflow definitions.** The author declares the steps, rules and named dependencies. Orchestra supplies a versioned schema. In Delivery's definition, the approved rule takes `review` as its input and opens `release`. The release step must name a capability role. The trial schema covers the wait, invoke and approval constructs in this example. [Complete release definition](examples/workflow-authoring/release.cue) · [Trial schema](examples/workflow-authoring/schema.cue) · [CUE definitions](https://cuelang.org/docs/tour/types/definitions/)
 
-```yaml
-type: workflow
-value:
-  steps:
-    review: {operation: wait}
-    release: {operation: invoke, contract_role: publish}
-  rules:
-    approved:
-      inputs: [review]
-      outputs: [release]
-      when: {predicate_role: approval, stance_role: support, subject: expected}
-      required_action: approve
-references:
-  publish: engineering/capabilities/publish@2
-  approval: engineering/predicates/owner-approved@1
-  support: shared/stances/supports@1
+Run the example from the repository root with CUE v0.18.0.
+
+```sh
+cd docs/examples/workflow-authoring
+cue export schema.cue release.cue -e workflow
 ```
+
+The schema derives the allowed rule endpoints from the declared step keys. Changing the destination to `relase` fails export. Removing `contract_role` from the invoke step also fails. A successful export produces the candidate JSON with `type`, `value` and `references`. A browser editor can submit the same candidate.
+
+The proposed publisher validates every candidate against the trusted schema and resolves each named target against the catalog. For example, `approval` is a declared role, so the local shape check accepts it as a string in `contract_role`. Its catalog target is a predicate and the invoke operation requires a capability. Publication must reject that reference. On success the publisher stores steps and rules in `Record.value`, pins the workflow type in `Record.type_id`, and writes one `Reference` row for each resolved role slot. The run interprets the stored revision. CUE evaluation happens during authoring or publication.
 
 A type record pins a schema for the local value and declares allowed reference roles, their cardinalities, target types and permitted scopes. Type declarations use the same history mechanism as workflows. Installation creates one trusted meta-schema record with its own ID in `type_id`. Its value identifies the supported schema language by immutable digest. Other type records refer to the installed meta-schema revision. Only the trusted bootstrap path can introduce a self-typed record.
 
