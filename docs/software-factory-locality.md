@@ -56,6 +56,30 @@ A composite foreign key from the history row to the directory verifies the ID an
 
 On PostgreSQL 18.7 a disposable two-partition check rejected duplicate public IDs, duplicate stream positions, a record in the wrong stream, an address without a record and a dangling citation. A cross-stream citation returned its original report despite a newer revision. Separate lookups by record ID and by stream ID each selected one partition. The check covered key enforcement and routing. [Capacity comparison](software-factory-stack.md#what-would-establish-sufficient-capacity)
 
+### What could replace a bare record UUID?
+
+The stream UUID tells Citus which writer owns a history. An independently generated record UUID identifies an exact entry, but carries no stream information. This is why the distributed design writes a directory row on every append. UUIDv7 adds a timestamp. It still leaves the stream unknown. [Current record keys](software-factory-model.dbml) · [UUIDv7 layout](https://www.rfc-editor.org/rfc/rfc9562.html#section-5.7)
+
+```mermaid
+flowchart LR
+    bare["Record UUID"] -->|look up stream| directory["RecordAddress"]
+    directory -->|stream and record UUIDs| owner["Current stream writer"]
+    pair["Citation carrying both UUIDs"] --> owner
+    owner -->|check current access| result["Exact tool result"]
+```
+
+| What the citation carries | When the caller can know it | Storage and routing trade-off |
+| --- | --- | --- |
+| Record UUID | Before append | Today's public contract. In the distributed design, the UUID directory guarantees uniqueness and locates the stream. Including a known stream UUID in a read can skip that lookup. It saves no directory writes. |
+| Stream UUID and record UUID | Before append, once the stream is known | First candidate to test without a directory. Make the **pair** the public identity for new records. The stream writer enforces uniqueness of the pair and separately enforces stream position. Two streams could use the same record UUID and their full citations would still differ. A target reference uses 32 bytes of key fields versus 16 for a UUID, before row and index overhead. |
+| Stream UUID and position | The writer assigns the position during append and returns it after commit | The model already enforces this pair. Its key fields use 24 bytes. KurrentDB's client similarly reads from a stream at a specified revision. An agent can send a stable request key before append and recover the assigned citation on retry. A restore that loses an acknowledged suffix could reuse a position. Continuing the recovered stream would require a new identity for the divergent history or a means to detect a mismatched record. [KurrentDB read API](https://github.com/kurrent-io/KurrentDB-Client-Dotnet/blob/bb00b9cfc0a6e5b289fc923801466dd9335b5468/src/KurrentDB.Client/Streams/KurrentDBClient.Read.cs#L241-L247) · [Orchestra restore trial](software-factory-postgres.md#restoring-an-approval-across-writers) |
+
+For example, a tool result commits at position 7. An approval cites the result using its stream and record UUIDs. The stream later moves to another writer and receives a new result at position 8. The core uses the stream UUID to reach its current owner, fetches the originally cited record, and checks the reviewer's current grant. For a lost append reply, the writer uses the request's reservation and checks that the retried content agrees before returning the original citation. A citation names evidence. The request key identifies the operation to retry.
+
+A single compact ID is possible with a different allocation scheme. For example, UUIDv8 could hold a shorter, uniquely allocated stream number and a local record number. That requires allocating stream numbers, defining the bit layout and routing by that same stable key after shard moves and splits. UUIDv8 has 122 application-defined bits. A full stream UUID and 64-bit position cannot fit into that space losslessly. [UUIDv8 layout](https://www.rfc-editor.org/rfc/rfc9562.html#section-5.8) · [TAO's logical shard IDs](https://www.usenix.org/system/files/conference/atc13/atc13-bronson.pdf#page=4)
+
+**Trial choice.** Accept a known stream alongside the existing record UUID for routed reads. Compare the current directory-backed append with a pair-only append using the same evidence, retry and access rules. Measure the extra reference-index bytes as well as append throughput. Adopting the pair publicly would change type pins, citation endpoints, reservation targets and API/MCP schemas. Existing bare-UUID links would need their directory mappings for as long as callers can open them. Cross-stream evidence validation and shared reservations can still reach another writer. [Current storage contract](adr/0004-distribute-stream-history-by-stream-id.md) · [Writer benchmark](research/storage-architecture-trials.md#can-we-add-same-sized-writers)
+
 ### Placing streams on separate database hosts
 
 A logical partition has one writable owner. One worker can own many partitions. For the multi-host trial, the typed storage adapter addresses the Citus coordinator. Citus uses the stream key to route writes. To give another host write work, add a worker and move or split a shard. Moving a shard changes which writer owns the streams in that range. Splitting a range can place streams from the same project on different writers. [Observed shard move and split](software-factory-postgres.md#adding-a-writer)
