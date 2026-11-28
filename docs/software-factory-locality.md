@@ -58,8 +58,42 @@ On PostgreSQL 18.7 a disposable two-partition check rejected duplicate public ID
 
 ### Placing streams on separate database hosts
 
-The trial partitions share one PostgreSQL instance, its hardware and its transaction boundary. Co-location by project is a candidate when a second database host becomes necessary. At that point the directory must also resolve a stream's host. Cross-owner writes need the recovery protocol above, and moving a live writer requires fencing the former owner. A global search index can be rebuilt from owner histories.
+PostgreSQL supports one writable primary with multiple readable hot standbys. An Orchestra node can run agent work and serve eligible reads on a local standby while sending writes to the primary. Each physical standby copies the whole PostgreSQL cluster served by its upstream and spends CPU and I/O replaying changes. To spread **database write CPU**, assign independent groups of streams to different writable primaries. Project ownership is a candidate grouping because admission, activation and project-scoped reservations often need one transaction. [PostgreSQL 18 streaming replication](https://www.postgresql.org/docs/18/warm-standby.html#STREAMING-REPLICATION) · [Hot standbys](https://www.postgresql.org/docs/18/hot-standby.html)
+
+One candidate placement has two nodes. Each holds the primary for one group and a read replica of the other. The Orchestra storage adapter resolves the owner and chooses the connection.
+
+```mermaid
+flowchart LR
+    subgraph na["Node A"]
+        wa["Orchestra worker A"]
+        pa["Primary · group A"]
+        rb["Read replica · group B"]
+        wa -->|write A| pa
+        wa -->|local read B| rb
+    end
+    subgraph nb["Node B"]
+        wb["Orchestra worker B"]
+        pb["Primary · group B"]
+        ra["Read replica · group A"]
+        wb -->|write B| pb
+        wb -->|local read A| ra
+    end
+    pa -.->|stream changes| ra
+    pb -.->|stream changes| rb
+```
+
+| Request on node B | Where it goes |
+| --- | --- |
+| Browse an older report owned by A | Check current access with the authority, then read the immutable body from the local A replica. If it has yet to receive the cited revision, read from A's primary. |
+| Approve a visit or claim a job owned by A | Send the command to A's writer. Validate the visit, grant and reservation against authoritative state and commit the decision and wakeup there. |
+| Read a just-committed timeline entry | Use its owner's primary, or wait until the chosen replica has replayed through the acknowledged write on the same replication timeline. PostgreSQL's optional `remote_apply` waits for configured synchronous standbys and increases commit latency. [Commit visibility](https://www.postgresql.org/docs/18/runtime-config-wal.html#GUC-SYNCHRONOUS-COMMIT) |
+
+With more nodes, putting every group's data on every worker gives each worker a full dataset to store and every write to apply. One standby per primary on a different host keeps two copies of each group. A worker then routes reads for groups it does not hold. A heavily used stream still has one writer. Failover must fence its old primary before rerouting commands. Asynchronous promotion can lose commits that the standby never received. [Standby placement](https://www.postgresql.org/docs/18/warm-standby.html) · [PostgreSQL failover](https://www.postgresql.org/docs/18/warm-standby-failover.html)
+
+**The transaction boundary determines the shard key.** The single-instance trial enforces reciprocal foreign keys between an ID directory partitioned by UUID and history partitioned by stream. Independent PostgreSQL primaries cannot enforce those foreign keys across hosts. Citus offers distributed routing, but foreign keys between distributed tables require colocation and inclusion of the distribution column. For a write-sharding trial, put each group's address directory, records, outgoing references and scoped reservations together. A bare record ID still needs a route to its owner. A cross-group citation needs an explicit validation protocol, and shared reservations need one authoritative owner. The atomic workflow wakeup also needs verification on the chosen deployment. [Citus constraints](https://docs.citusdata.com/en/stable/develop/reference_ddl.html#adding-removing-constraints) · [Citus worker replicas](https://docs.citusdata.com/en/stable/admin_guide/cluster_management.html#worker-node-failures)
+
+**Functional check on PostgreSQL 18.7.** Two independent primaries each streamed to a read-only standby, with all four processes on one VM. With replay paused on A's copy, A committed a new report and revoked a grant in one transaction. Its standby still showed the grant, missed the report and rejected a write. B committed and replicated its own report during the pause. A's standby showed the revocation and report together after replay resumed. This exercised replication visibility. Cross-host CPU capacity, network delay, failover and Orchestra's cross-group write protocol still need a multi-host trial.
 
 A SpacetimeDB database per project is one possible placement. In v2.16.3, its database-wide write lock would make run 43 wait for a write to run 42 in that project. A database per stream would put admission, shared reservations and many citations across database boundaries. [SpacetimeDB locking implementation](https://github.com/clockworklabs/SpacetimeDB/blob/v2.16.3/crates/datastore/src/locking_tx_datastore/datastore.rs#L1054-L1082)
 
-This placement is a design proposal. The existing PostgreSQL experiment verified per-stream serialization and independent appends in one database. Distributed admission, owner failover and cross-store recovery remain untested. [Verified append behavior](software-factory-model-reference.md#consistency-at-the-write-boundary)
+The separate append experiment covers contention within one primary. [Verified append behavior](software-factory-model-reference.md#consistency-at-the-write-boundary)

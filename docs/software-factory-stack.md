@@ -24,6 +24,8 @@ While one project writes large results, have a user on another project open an o
 
 Repeat the same workload with one worker node and then two, keeping the database and provider budget fixed. Look for independent runs completing sooner while another project's review stays responsive. If the queue grows while workers are CPU-bound and PostgreSQL has capacity, add workers or try Rust for the costly operation. If time goes into the same stream's row lock, query execution, disk writes or a provider limit, adding nodes can increase contention. Change the measured constraint and rerun the trial. Production latency targets, peak activity and retention remain open.
 
+For the multi-host comparison, start with one primary and add a read replica on a worker host. Keep agent traffic fixed and measure primary CPU, worker CPU spent on queries and replay, replication lag, and approval latency. If writes saturate the primary, repeat with independently owned project groups on two primaries. Include a citation across groups and a revoked read grant. [Node placement and read routing](software-factory-locality.md#placing-streams-on-separate-database-hosts)
+
 ## Running a project agent
 
 When Jim submits a task, the service records the work and the requested agent under the project's active release. The workflow interpreter dispatches an attempt to the runner. The runner opens the agent session, supplies the brief to the model and handles each tool call. The browser can show a question as soon as the agent asks it. The work item survives both a browser disconnect and a runner restart.
