@@ -55,7 +55,7 @@ flowchart LR
 
 Keep handwritten SQL text out of Orchestra code. Try Drizzle for typed reads, writes and transactions. Check out one PostgreSQL client and use it for both Drizzle's transaction and Absurd's bound SDK client. Inside the transaction, write the decision and its citations and call `emitEvent` with the decision ID. PostgreSQL enforces the visit's unique completion reservation across callers on every API node. [Drizzle transactions](https://github.com/drizzle-team/drizzle-orm/blob/0.45.4/drizzle-orm/src/node-postgres/session.ts#L248-L268) · [Absurd connection binding](https://github.com/earendil-works/absurd/blob/0.5.1/sdks/typescript/src/index.ts#L663-L681)
 
-Roll back the transaction and verify that the decision disappears and the waiting task stays asleep. Repeat it and commit. The worker should resume with the committed decision ID. Retry the original request on another API node and verify that the caller recovers the same receipt and the visit advances once. These cases apply to a future implementation in another language too. [Earlier package checks](#what-we-checked-on-postgresql)
+The TypeScript fixture rolled back a decision and its wakeup together. During a live shard move, a committed approval whose HTTP reply was lost returned its original decision ID on a second API node. An Absurd worker there resumed the task with that same ID. Use these cases for future storage adapters. [Approval and retry trial](software-factory-postgres.md#approval-during-a-live-shard-move)
 
 ### Store the agent log in PostgreSQL
 
@@ -82,7 +82,7 @@ If a project enables external agents, an MCP server can expose a selected set of
 3. Submit the review in the app. Exercise the other direction in a second run where the project grants the agent the reviewer role. Both actors must meet the same revision and access rules. A revoked review grant must leave the visit open. If a decision response is lost, the same submission should recover the committed decision.
 4. On a fresh assignment, stop the active attempt. Check the last committed action and verify that a late tool call cannot advance the work. With the runner offline, open the earlier completed work item in the browser and follow its decision to the exact tool response and source revision. Check that a reader who lost access to the source cannot read its contents through the session log. Run these cases with external MCP access disabled.
 
-The PostgreSQL trials below established transaction and wakeup behavior. Companion demonstrates that Pi can host a conversation and Effect tools. Orchestra's complete evidence contract, the shared Drizzle and Absurd transaction, and the browser-to-agent trial still need implementation and verification.
+The PostgreSQL trials below established transaction and wakeup behavior. Companion demonstrates that Pi can host a conversation and Effect tools. The typed approval fixture exercised the shared Drizzle and Absurd transaction. The complete evidence contract and browser-to-agent flow still need end-to-end verification.
 
 ## What we would reuse
 
@@ -135,7 +135,7 @@ A data partition has one writable owner. One PostgreSQL worker can own many part
 
 ### When Kubernetes earns its place
 
-Trial **K3s with StackGres and Citus** for the multi-host deployment. K3s places the API, agents and database processes. StackGres provisions the coordinator and workers. Citus moves colocated records between writers while the application uses the same endpoint. Keep writer placement and standby count independent. The one-VM database check added a writer, moved four shard groups to it and then split another range across both writers. The next test is the same operation on separate hosts with Orchestra approving a visit and reopening its cited evidence. [Topology, trial and extension support](software-factory-postgres.md#extensions-and-partitioned-writers-on-k3s)
+Trial **K3s with StackGres and Citus** for the multi-host deployment. K3s places the API, agents and database processes. StackGres provisions the coordinator and workers. Citus moves colocated records between writers while the application uses the same endpoint. Keep writer placement and standby count independent. The one-VM database check added a writer, moved four shard groups to it and then split another range across both writers. A follow-up moved a shard between Linux guests while a reviewer approved a visit and later reopened its cited evidence. A StackGres deployment and coordinated restore remain to be tested. [Topology, trial and extension support](software-factory-postgres.md#extensions-and-partitioned-writers-on-k3s)
 
 CloudNativePG fits independently operated databases when Orchestra owns placement and migration. Its read/write service follows each primary after promotion. Under either operator, the chosen storage, standby policy and tested backups determine what survives loss of a host. [CloudNativePG services](https://github.com/cloudnative-pg/cloudnative-pg/blob/v1.30.2/docs/src/service_management.md) · [Failover](https://github.com/cloudnative-pg/cloudnative-pg/blob/v1.30.2/docs/src/failover.md)
 
