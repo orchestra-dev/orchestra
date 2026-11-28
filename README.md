@@ -4,6 +4,7 @@ Orchestra is an agent platform where people direct project work. In the proposed
 
 ## Design
 
+- Start with the entities and lifecycles of a workflow, its published revisions and the runs that execute them. [Workflow domain model](docs/workflow-domain-model.md)
 - Follow one release request through its pinned workflow, an owner's Teams reply, the reviewer's decision and the publisher's receipt. [Workflow and evidence map](docs/workflow-plugins.md)
 - Follow a user's task through an agent session, a question and a review in the [application model](docs/software-factory-application-model.md#working-with-an-agent-in-orchestra).
 - Read the [agent runner and first trial](docs/software-factory-stack.md#running-a-project-agent) for the proposed stack and where an approved external MCP interface could fit. [Actor model](docs/software-factory-application-model.md#people-and-agents-as-actors)
