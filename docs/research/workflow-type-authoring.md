@@ -2,6 +2,8 @@
 
 Could a plugin author declare workflow and evidence types in a richer language while the browser and agents keep submitting JSON? TypeSpec is worth a further trial. It can express the release workflow in named types, but its stock JSON Schema emitter does not meet Orchestra's v1 admission rules. [TypeSpec trial source](../examples/workflow-authoring/workflow-trial.tsp) · [Current authoring profile](../software-factory-model-reference.md#which-schema-features-orchestra-admits)
 
+The language choice concerns the people defining reusable types. For the agent composing a workflow, the deciding test is whether it can discover an allowed capability, connect existing steps and repair a rejected edit using the feedback from the core. [Builder and agent authoring contract](../software-factory-model-reference.md#how-people-and-agents-compose-a-workflow)
+
 ## What the release example tells us
 
 The author declares a `WaitStep` and an `InvokeStep`. Each has a literal `operation` field. Only `InvokeStep` requires a `CapabilityRole`. A union names the two alternatives, and a reusable map type requires nonempty keys. A workflow using these types still writes `{"operation":"invoke","contract_role":"publish"}`. [TypeSpec models](https://typespec.io/docs/language-basics/models/) · [Unions](https://typespec.io/docs/language-basics/unions/) · [Release workflow](../examples/workflow-authoring/release.json)

@@ -94,6 +94,32 @@ A retry can supply `run-42`, `complete-visit` and `visit-5` even if it never rec
 
 ## Definition format
 
+### How people and agents compose a workflow
+
+The browser builder and the project agent edit the same draft through Orchestra's core contract. **A draft can be incomplete. Every accepted edit must be valid.** The proposed interface offers typed operations to add a wait, add a capability invocation and connect steps under a rule. The browser renders their inputs as controls. The agent receives the same input requirements as tool arguments. An approved MCP interface can expose these operations under the external actor's grants.
+
+```mermaid
+flowchart LR
+    ui["Browser builder"] --> edit["Core checks the proposed edit"]
+    agent["Agent tool call"] --> edit
+    edit -->|valid edit| draft["Saved draft revision"]
+    edit -->|invalid edit| error["Field and reason for repair"]
+    draft -->|publish this revision| check["Core checks the whole workflow and current authority"]
+    check -->|passes| published["Published workflow revision"]
+    check -->|needs work| error
+```
+
+| What the author does in Delivery | What Orchestra checks |
+| --- | --- |
+| Add a wait named `review`. Pause and resume later. | Accept the edit and return the new draft revision. A draft can contain a step that still needs a connection. Only a published revision can be selected for a run. |
+| Add an invoke step named `release`. Select `engineering/capabilities/publish@2` for its `publish` role. | Offer accessible capability revisions. Require a capability on this operation and check the selected target's kind and the actor's access. Save the step and its role together. |
+| Connect `review` to `relase` under the approval rule. | Offer the draft's step keys. If a caller supplies the typo, reject the edit as a unit. Return a diagnostic such as `unknown_step` at `/outputs/0`, with the supplied key and the available choices. The author can retry with `release`. |
+| Publish the selected draft. | Check the complete graph, including entry and completion criteria, against its pinned workflow type. Resolve references and check current permissions at commit. A successful publication creates the immutable revision a project release can select. |
+
+An edit names the draft revision its author saw. If another actor has since edited it, return a conflict so the author can read the new graph before retrying. The same rule covers a person and an agent editing together. A preview can evaluate the proposed route on sample inputs before publication. For Delivery, check that approval for candidate B opens its release step and approval for another candidate leaves B waiting. [Release definition](examples/workflow-authoring/release.json) · [Revision and visit identities](workflow-domain-model.md#one-lifecycle-in-delivery)
+
+### How Orchestra declares workflow types
+
 **Workflow definitions are JSON documents. Orchestra uses the latest published JSON Schema dialect as the basis for a versioned authoring profile.** On 28 November 2026 the official specification lists Draft 2020-12 as current and labels its successor unreleased. Profile v1 pins the 2020-12 dialect URI. A later dialect or a wider set of allowed keywords can be adopted in a new profile after compatibility checks. Published type revisions retain the dialect and profile used to admit them. [Current specification](https://json-schema.org/specification) · [Dialect identification](https://json-schema.org/draft/2020-12/json-schema-core#section-8.1.1)
 
 ### Which schema features Orchestra admits

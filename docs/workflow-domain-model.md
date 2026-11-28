@@ -10,7 +10,7 @@ Delivery is a `Project`. Its workflow and each run have distinct `Stream` identi
 
 ### What publication writes
 
-A graph editor and an author editing JSON can supply the same workflow definition to the publisher. This is its storage representation for Delivery's revision 3. The short IDs stand for exact record or stream IDs. The rule's `inputs` and `outputs` address step keys inside this revision. Each role used by the rule or an invoke step resolves through a separate reference row. [JSON Schema and checked example](software-factory-model-reference.md#definition-format)
+The browser builder and the agent compose a draft through typed edits. Each saved edit preserves local references. Publication checks the complete workflow. A JSON import passes through the same publication checks. This is the storage representation for Delivery's revision 3. The short IDs stand for exact record or stream IDs. The rule's `inputs` and `outputs` address step keys inside this revision. Each role used by the rule or an invoke step resolves through a separate reference row. [Draft edits and publication](software-factory-model-reference.md#how-people-and-agents-compose-a-workflow)
 
 ```text
 Project  delivery
@@ -31,7 +31,7 @@ wf-3                  support       0      supports-v1
 
 | What the author or project defines | Placement in the core model |
 | --- | --- |
-| **Workflow and revisions** | The definition `Stream.id` identifies the continuing workflow. Each published `WorkflowRevision` is a typed `Record` in that stream. If drafts are persisted there, each save appends a snapshot. Admission pins the exact published record ID. |
+| **Workflow and revisions** | The definition `Stream.id` identifies the continuing workflow. Each saved draft is a snapshot record in that stream and can be incomplete. Publication appends an immutable `WorkflowRevision` record after the whole graph passes validation. Admission pins the exact published record ID. |
 | **Steps, routing and branching** | Each `StepDefinition` occupies a keyed member of `Record.value.steps`. Each `TransitionRule` occupies a keyed member of `value.rules`. Sequences, branches, loops, forks and joins use local input/output step keys and conditions. Their identity is the owning revision plus the local key. |
 | **Entry, completion, waits and retries** | Workflow-local entry and completion criteria belong in the revision value. Conditions for resuming a wait, timeouts and retry limits belong on the step or rule that uses them. A reusable policy has its own typed revision record reached by a named reference. The exact entry, terminal and timing field names remain proposed. |
 | **Predicates, capabilities and parameters** | A literal threshold or expression lives in `Record.value`. A reusable predicate, stance, capability contract or input schema has a typed revision `Record`. The workflow refers to it by role. The brief supplies the values or subject references for a particular run. |
