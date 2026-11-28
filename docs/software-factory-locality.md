@@ -82,41 +82,25 @@ A single compact ID is possible with a different allocation scheme. For example,
 
 ### Placing streams on separate database hosts
 
-A logical partition has one writable owner. One worker can own many partitions. For the multi-host trial, the typed storage adapter addresses the Citus coordinator. Citus uses the stream key to route writes. To give another host write work, add a worker and move or split a shard. Moving a shard changes which writer owns the streams in that range. Splitting a range can place streams from the same project on different writers. [Observed shard move and split](software-factory-postgres.md#adding-a-writer)
-
-Read replicas are optional. This example uses two independently routed PostgreSQL groups to show how local reads and failover can work. Each standby copies all the shards of its upstream worker. [PostgreSQL streaming replication](https://www.postgresql.org/docs/18/warm-standby.html#STREAMING-REPLICATION) · [Hot standbys](https://www.postgresql.org/docs/18/hot-standby.html)
+Each shard has one writable owner. Any Orchestra API node can reach it through the core's typed storage adapter and the Citus coordinator. Citus routes stream reads and appends by stream ID. One PostgreSQL writer can own many shards. When we add a writer, we move or split selected shards to give it work. [Observed shard move and split](software-factory-postgres.md#adding-a-writer)
 
 ```mermaid
-flowchart LR
-    subgraph na["Node A"]
-        wa["Storage adapter on node A"]
-        pa["Primary · group A"]
-        rb["Read replica · group B"]
-        wa -->|write A| pa
-        wa -->|local read B| rb
-    end
-    subgraph nb["Node B"]
-        wb["Storage adapter on node B"]
-        pb["Primary · group B"]
-        ra["Read replica · group A"]
-        wb -->|write B| pb
-        wb -->|local read A| ra
-    end
-    pa -.->|stream changes| ra
-    pb -.->|stream changes| rb
+flowchart TD
+    api["Orchestra API on any host"] --> core["Core storage contract"]
+    core --> adapter["Typed PostgreSQL adapter"]
+    adapter --> router["Citus coordinator"]
+    router -->|read cited build report| a["Writer A · evidence stream"]
+    router -->|append release decision| b["Writer B · run stream"]
+    b -.->|replicate B's shards| standby["Optional standby for B on another host"]
 ```
 
-| Request on node B | Where it goes |
-| --- | --- |
-| Browse an older report owned by A | Check current access with the authority, then read the immutable body from the local A replica. If it has yet to receive the cited revision, read from A's primary. |
-| Approve a visit or claim a job owned by A | Send the command to A's writer. Validate the visit, grant and reservation against authoritative state and commit the decision and wakeup there. |
-| Read a just-committed timeline entry | Use its owner's primary, or wait until the chosen replica has replayed through the acknowledged write on the same replication timeline. PostgreSQL's optional `remote_apply` waits for configured synchronous standbys and increases commit latency. [Commit visibility](https://www.postgresql.org/docs/18/runtime-config-wal.html#GUC-SYNCHRONOUS-COMMIT) |
+A reviewer opens a release decision on B that cites a build report on A. The adapter resolves the citation's stream and requests the exact record from A through the coordinator. The core checks the reviewer's current grant against authoritative state before returning the report. B can keep just the citation. In the live trial, opening the decision after a shard move returned the cited revision even after a newer report appeared. Revoking the grant then denied access through both APIs. [Approval and evidence trial](software-factory-postgres.md#approval-during-a-live-shard-move)
 
-With more nodes, putting every group's data on every worker gives each worker a full dataset to store and every write to apply. One standby per primary on a different host keeps two copies of each group. A worker then routes reads for groups it does not hold. A heavily used stream still has one writer. Failover must fence its old primary before rerouting commands. Asynchronous promotion can lose commits that the standby never received. [Standby placement](https://www.postgresql.org/docs/18/warm-standby.html) · [PostgreSQL failover](https://www.postgresql.org/docs/18/warm-standby-failover.html)
+A cross-writer read sends a request. A shard move copies the selected data to its new owner. A standby continuously replays one primary's changes for failover or extra read capacity. With **W writer primaries on W hosts**, placing a copy of every other writer on every writer host would require **W × (W − 1)** standby instances. Choosing one standby per writer takes **W** standbys across the deployment. With zero standbys for a writer, its shards wait for recovery if that primary fails. The coordinator has its own availability policy. [Worker failures](https://docs.citusdata.com/en/stable/admin_guide/cluster_management.html#worker-node-failures) · [PostgreSQL standby behavior](https://www.postgresql.org/docs/18/warm-standby.html)
 
 **Cross-shard constraints.** The single-instance trial enforces reciprocal foreign keys between an ID directory partitioned by UUID and history partitioned by stream. Independent PostgreSQL primaries cannot enforce those foreign keys across hosts. Citus offers distributed routing, but foreign keys between distributed tables require colocation and inclusion of the distribution column. Colocate a stream's counter and history by stream ID. A lookup by bare record UUID still needs a route to the owning stream. The typed approval fixture resolved an exact cross-shard citation through the UUID directory, checked current source access and committed the workflow wakeup on the decision's transaction connection. Shared reservations still need one authoritative owner. [Live shard move](software-factory-postgres.md#approval-during-a-live-shard-move) · [Citus constraints](https://docs.citusdata.com/en/stable/develop/reference_ddl.html#adding-removing-constraints) · [Citus worker replicas](https://docs.citusdata.com/en/stable/admin_guide/cluster_management.html#worker-node-failures)
 
-**Functional check on PostgreSQL 18.7.** Two independent primaries each streamed to a read-only standby, with all four processes on one VM. With replay paused on A's copy, A committed a new report and revoked a grant in one transaction. Its standby still showed the grant, missed the report and rejected a write. B committed and replicated its own report during the pause. A's standby showed the revocation and report together after replay resumed. This exercised replication visibility. Capacity on separate machines, failover and reservations shared across writers still need a multi-host trial.
+**Earlier replica-lag test on PostgreSQL 18.7.** Two independent primaries each streamed to one standby on a single VM. With replay paused on A's copy, A committed a new report and revoked a grant in one transaction. Its standby still showed the grant, missed the report and rejected a write. B committed and replicated its own report during the pause. A's standby showed the revocation and report together after replay resumed. This is why a lagging standby cannot establish a current grant. For a read that must see a just-committed revision, the default route goes to its primary. [PostgreSQL commit visibility](https://www.postgresql.org/docs/18/runtime-config-wal.html#GUC-SYNCHRONOUS-COMMIT)
 
 A SpacetimeDB database per project is one possible placement. In v2.16.3, its database-wide write lock would make run 43 wait for a write to run 42 in that project. A database per stream would put admission, shared reservations and many citations across database boundaries. [SpacetimeDB locking implementation](https://github.com/clockworklabs/SpacetimeDB/blob/v2.16.3/crates/datastore/src/locking_tx_datastore/datastore.rs#L1054-L1082)
 
