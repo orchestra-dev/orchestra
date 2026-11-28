@@ -1,6 +1,6 @@
 # Orchestra
 
-Orchestra runs project agents and the workflows in which people and agents participate. The field guide defines Project, Stream, Record, Reference and Reservation. The workflow model defines revisions, runs, visits and attempts. [Core entities](docs/software-factory-model-reference.md#record-definitions) · [Workflow entities](docs/workflow-domain-model.md)
+Orchestra runs project agents and the workflows in which people and agents participate. The field guide defines Project, Stream, Record, Reference and Reservation. The workflow model defines revisions, runs, visits and attempts. [Core entities](docs/records.md#record-definitions) · [Workflow entities](docs/workflow-domain-model.md)
 
 ## Capability
 

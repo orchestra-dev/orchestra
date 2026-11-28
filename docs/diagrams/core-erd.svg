@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 930" role="img" aria-labelledby="title desc">
-  <title id="title">A property graph and the factory ERD</title>
-  <desc id="desc">The labeled citation path shows a native property graph. The relational ERD below encodes the same CITES relationship in Reference and a completion lookup in Reservation. Reservation.value holds visit-5, which resolves under run-42 and complete-visit to command-9. A property graph can put the unique run and visit pair on the completion command.</desc>
+  <title id="title">A citation in the Orchestra data model</title>
+  <desc id="desc">A decision cites an interpretation of an exact message revision. The five tables store that path and the reservation for completing a visit.</desc>
   <rect x="0" y="0" width="1440" height="930" fill="#FFFFFF" stroke="none" stroke-width="1" />
-  <text x="44" y="62" font-family="Source Serif 4, Georgia, serif" font-weight="600" font-size="44" text-anchor="start" fill="#153140">A property graph and the factory ERD</text>
-  <text x="46" y="98" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="21" text-anchor="start" fill="#475D68">A review cites a Teams reply. The citation is a native relationship above and one row in the Reference table below.</text>
+  <text x="44" y="62" font-family="Source Serif 4, Georgia, serif" font-weight="600" font-size="44" text-anchor="start" fill="#153140">A citation in the Orchestra data model</text>
+  <text x="46" y="98" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="21" text-anchor="start" fill="#475D68">A review cites an exact Teams reply through the references below.</text>
   <rect x="44" y="120" width="1352" height="132" fill="#F4F7F7" stroke="none" stroke-width="1" />
-  <text x="61" y="149" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="21" text-anchor="start" fill="#146154">Native property graph</text>
+  <text x="61" y="149" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="21" text-anchor="start" fill="#146154">Decision and evidence records</text>
   <text x="307" y="149" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#475D68">Each box shows a node label and an application ID. Each arrow has a relationship type.</text>
   <rect x="62" y="168" width="166" height="61" fill="#FFFFFF" stroke="#ACBFC6" stroke-width="1" />
   <text x="74" y="193" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="20" text-anchor="start" fill="#153140">Decision</text>
@@ -181,17 +181,17 @@
   <text x="1032" y="547" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">Above, CITES is a relationship type.</text>
   <text x="1032" y="571" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">Here, cites is the role in a Reference row.</text>
   <text x="1032" y="595" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">Both link assessment-2 to evidence-4.</text>
-  <text x="1032" y="664" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="22" text-anchor="start" fill="#855124">The same retry in a property graph</text>
-  <text x="1032" y="694" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">A Completion node can carry runId = run-42</text>
-  <text x="1032" y="718" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">and visitId = visit-5. A uniqueness constraint</text>
-  <text x="1032" y="742" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">on the pair lets a retry find command-9.</text>
+  <text x="1032" y="664" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="22" text-anchor="start" fill="#855124">A retry finds its command</text>
+  <text x="1032" y="694" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">The run reserves visit-5 under complete-visit.</text>
+  <text x="1032" y="718" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">The same request recovers command-9.</text>
+  <text x="1032" y="742" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">A conflicting request fails.</text>
   <polyline points="46.00,827.00 1394.00,827.00" fill="none" stroke="#CEDDDF" stroke-width="1" />
   <text x="46" y="859" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="21" text-anchor="start" fill="#153140">Reading the ERD</text>
   <text x="222" y="859" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">Each arrow starts at an FK and points to one row by its primary key. A parent row can have zero or many referring rows.</text>
   <text x="46" y="898" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#475D68">PK   Primary key</text>
   <text x="216" y="898" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#475D68">FK   Foreign key</text>
   <text x="385" y="898" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">Fields marked PK together form the key.</text>
-  <a href="https://github.com/JimLundin/orchestra/blob/main/docs/software-factory-model.dbml">
+  <a href="../model.dbml">
     <text x="1394" y="898" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="17" text-anchor="end" fill="#146154">Open full schema</text>
   </a>
 </svg>

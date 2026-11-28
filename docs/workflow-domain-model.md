@@ -2,15 +2,15 @@
 
 A **Workflow** is a procedure with a continuing identity. A **WorkflowRevision** is one authored graph of that procedure. A **WorkflowRun** is one execution of a published revision for a particular brief. Delivery can have revision 4 in draft, revision 3 selected for new work and a run still executing revision 2 at the same time.
 
-![Workflow revisions own step definitions and transition rules. A run pins its activation and revision. Each visit realizes one step and each transition occurrence realizes one rule in that revision.](diagrams/software-factory/workflow-domain.svg)
+![Workflow revisions own step definitions and transition rules. A run pins its activation and revision. Each visit realizes one step and each transition occurrence realizes one rule in that revision.](diagrams/workflow-domain.svg)
 
 ## Placement in the five core entities
 
-Delivery is a `Project`. Its workflow and each run have distinct `Stream` identities. A `Record` is an immutable revision or occurrence in one stream. Its `type_id` pins the record that defines its schema. A `Reference` connects that record to an exact target record in a named role. A `Reservation` gives one record exclusive use of a key scoped to a stream. These are the five entities in the [core schema](software-factory-model.dbml).
+Delivery is a `Project`. Its workflow and each run have distinct `Stream` identities. A `Record` is an immutable revision or occurrence in one stream. Its `type_id` pins the record that defines its schema. A `Reference` connects that record to an exact target record in a named role. A `Reservation` gives one record exclusive use of a key scoped to a stream. These are the five entities in the [core schema](model.dbml).
 
 ### What publication writes
 
-The browser builder and the agent compose a draft through typed edits. Each saved edit preserves local references. Publication checks the complete workflow. A JSON import passes through the same publication checks. This is the storage representation for Delivery's revision 3. The short IDs stand for exact record or stream IDs. The rule's `inputs` and `outputs` address step keys inside this revision. Each role used by the rule or an invoke step resolves through a separate reference row. [Draft edits and publication](software-factory-model-reference.md#how-people-and-agents-compose-a-workflow)
+The browser builder and the agent compose a draft through typed edits. Each saved edit preserves local references. Publication checks the complete workflow. A JSON import passes through the same publication checks. This is the storage representation for Delivery's revision 3. The short IDs stand for exact record or stream IDs. The rule's `inputs` and `outputs` address step keys inside this revision. Each role used by the rule or an invoke step resolves through a separate reference row. [Draft edits and publication](#authoring-and-publication)
 
 ```text
 Project  delivery
@@ -38,7 +38,7 @@ wf-3                  support       0      supports-v1
 | **Release, provider binding and activation** | A `ProjectRelease` is a typed `Record`. Its `route.request` reference targets `wf-3`. Its binding references select binding records that pin contract, provider revision and configuration. A `ProjectActivation` is a record in the project's activation stream pointing to that release. The newest committed activation governs new admissions. |
 | **Event that starts work** | In the proposed trigger design, the release references a versioned trigger binding. Its value contains the event match and brief mapping. Named references identify its source configuration and acting identity. An arriving delivery is a separate occurrence. The actor needs a current start grant for it to cause admission. |
 
-The type record declares legal fields and reference roles. Its schema is admitted under a pinned JSON Schema dialect and Orchestra profile. The workflow publisher then checks the graph, including that each rule endpoint names a step in the same revision. The interpreter supplies the behavior of `wait`, `invoke` and rule evaluation. A plugin implements the bound capability through Orchestra's contract. [Authoring profile and validation](software-factory-model-reference.md#definition-format)
+The type record declares legal fields and reference roles. Its schema is admitted under a pinned JSON Schema dialect and Orchestra profile. The workflow publisher then checks the graph, including that each rule endpoint names a step in the same revision. The interpreter supplies the behavior of `wait`, `invoke` and rule evaluation. A plugin implements the bound capability through Orchestra's contract. [Authoring profile and validation](#authoring-and-publication)
 
 ### What execution writes
 
@@ -51,23 +51,7 @@ The type record declares legal fields and reference roles. Its schema is admitte
 | **A provider is called or retried** | The operation, each attempt and the provider's receipt have distinct record IDs. Attempts refer to their operation, visit and bound provider. A `Reservation(scope_id, namespace, value)` associates the stable operation key with the original operation record. Its scope can be a shared project stream when successor runs must find it. |
 | **A visit completes or a run ends** | A completion command can reserve `(runs/42, complete-visit, visit-5)` with the command as `record_id`. The proposed `RunClosure` is a terminal run record carrying the outcome in its value and a reference to its cause. A run-scoped closure reservation could enforce one terminal outcome. The application derives run and visit status from committed occurrences. |
 
-For B, `wf-3.value.rules.approved` describes the permitted route. Visit 5 can still be waiting at `review` after the reviewer has authorized advancement. The application can display **approved, awaiting transition**. Only the confirmed occurrence consumes visit 5 and accounts for the release visit opening. [Runtime and write guarantees](software-factory-model-reference.md#runtime-contract)
-
-## Entities and relationships
-
-| Entity | Identity | Data and relationships it owns |
-| --- | --- | --- |
-| **Workflow** | Workflow ID | Owning project and name. One workflow can have many revisions. Other projects can adopt an authorized published revision. |
-| **WorkflowRevision** | Revision ID, unique revision key within the workflow | Parent workflow, authored steps and rules, entry and completion criteria, publication state. Editing a published procedure creates another revision. |
-| **StepDefinition** | Revision ID and step key | Operation such as wait or invoke, input and outcome contracts. An invoke step names a capability role that the project release binds to a provider. |
-| **TransitionRule** | Revision ID and rule key | Input and output step keys, guard and required action when applicable. All endpoints belong to the same revision. Multiple inputs can express a join and multiple outputs a fork. |
-| **ProjectRelease** | Release ID | Routes each configured work kind to a published workflow revision and pins the required provider bindings. |
-| **ProjectActivation** | Activation ID | Selects one release for a project. The project can activate an older release again. Each selection has its own identity and time. |
-| **WorkflowRun** | Run ID | Pins the activation, selected revision and brief at admission. Owns the history of its visits, transition occurrences and final outcome. |
-| **StepVisit** | Visit ID | Belongs to one run and identifies one step in its pinned revision. Carries the expected subject and the occurrence that opened it, or the initial admission. Several visits can realize the same step. |
-| **TransitionOccurrence** | Occurrence ID | Records one firing of one rule in one run, its authorizing decision when required, and the exact visits consumed and opened. A consumed visit can support one committed advancement. |
-| **RunAdmission** | One admission per run | Captures who requested the work, the selected activation, brief and workflow revision. Commits together with the start command so retries can recover the same run. |
-| **RunClosure** | At most one closure per run | Proposed terminal fact. Records the outcome, time and cause, such as the firing that satisfied the completion rule or the confirmed cancellation command. |
+For B, `wf-3.value.rules.approved` describes the permitted route. Visit 5 can still be waiting at `review` after the reviewer has authorized advancement. The application can display **approved, awaiting transition**. Only the confirmed occurrence consumes visit 5 and accounts for the release visit opening. [Runtime and write guarantees](records.md#runtime-contract)
 
 A rule can name `review` as an input. A firing must identify *which* review visit supplied that input. This matters when iterations overlap or branches join. The core checks that the selected visits are live, belong to the run and satisfy the rule's input and correlation conditions. The runtime records the confirmed firing.
 
@@ -85,12 +69,36 @@ These state names are a proposed domain vocabulary. Project activation already s
 
 **Waiting is scoped to a visit.** If Security is waiting for an owner while Engineering is still running a check, both visits are open and the run can make progress. The workspace derives “waiting” for the whole run when all its remaining work is blocked. A failed attempt can still lead to a successful run under the workflow's retry rule.
 
+## Authoring and publication
+
+The browser builder and agent tools submit the same typed edits. An edit names the draft revision its author saw. A valid edit can leave a draft incomplete. A stale revision or a reference to an unknown step fails the edit as a unit and returns the field that needs repair. Publishing resolves the complete graph, including entry and completion criteria, capability bindings and the actor's permissions.
+
+The serialized workflow is JSON. Profile v1 pins JSON Schema Draft 2020-12 and admits a restricted set of keywords and acyclic local references. The schema checks each step's shape. Graph validation checks local step and role keys. Publication separately resolves the external record types and current authority. A published type keeps its schema dialect and profile. [Authoring profile](examples/workflow-authoring/schema-profile-v1.json) · [Workflow schema](examples/workflow-authoring/workflow-v1.schema.json) · [Release fixture](examples/workflow-authoring/release.json)
+
+```sh
+cd docs/examples/workflow-authoring
+uv run validate.py --check-schema workflow-v1.schema.json
+uv run validate.py release.json
+```
+
+## Admission and triggers
+
+Each project has an activation stream. Its newest committed activation selects a prepared release. The release maps the brief's work kind to an exact workflow revision through a named reference, for example `route.request`. Missing routes prevent admission. The admission transaction reads a consistent activation and writes the run's first record and start command. The first record pins the activation, brief and workflow. A run can reference an authorized workflow published in another project.
+
+If work has a selected current brief, record the selection explicitly. The newest draft need not be the selected brief. Restoring a previous configuration for future runs appends an activation. Changing a live run's procedure creates a successor run that refers to the predecessor and the authorizing decision. Previous references remain exact.
+
+A person, named agent or plugin acting under a start grant can submit a brief through the admission command. Evidence intake has its own grant. In the first trial the browser starts the run and the second host submits evidence.
+
+**Proposed event trigger.** A project can include a trigger binding in a release. For example, it could map a Teams review request on an approved connection to a brief of kind `request`, with the candidate revision as its subject and the source observation as its origin. The connector submits the delivery once through Orchestra's intake contract. The shell evaluates the binding under a named actor's current authority. A match requests ordinary admission through the project's work-kind route. With no matching binding, the observation remains available to authorized readers.
+
+Persist the delivery and pending trigger evaluation together. For a start, evaluate the binding and admit the run against the same activation in one transaction. Reserve the connection, delivery identity and logical trigger in project scope. Record which activation was evaluated even if no binding matched. Redelivery then recovers the recorded outcome across release changes. An expected reply uses the correlation recorded by the waiting run to signal its exact question or visit under its pinned workflow. Recheck the actor's grant, expected revision and open visit before accepting the signal. A duplicate or late reply can retain its source history without advancing the visit again.
+
 ## One lifecycle in Delivery
 
 Delivery publishes revision 3 with a `review` step, a `release` step and an `approved` rule between them. An activation selects a release that routes requests to revision 3. Jim's brief for B starts run 42, which opens review visit 5. Its **Decision** identifies that visit, the expected revision, the acting reviewer and their grant. An **Assessment** on the decision cites the exact evidence interpretation. The core checks all of these before accepting approval.
 
 A worker resumes run 42. One **TransitionOccurrence** consumes visit 5 under the `approved` rule and opens a new release visit. If the publisher loses its reply, the worker reconciles the same operation. When the receipt confirms B was published and the last required branch has settled, the proposed **RunClosure** records success.
 
-Suppose revision 4 adds a rework path. A new run under revision 4 can return to the same `review` step on that path. Each arrival opens a new visit with its own decision history. Run 42 stays explainable under revision 3. [Follow the review and its evidence](workflow-plugins.md)
+Suppose revision 4 adds a rework path. A new run under revision 4 can return to the same `review` step on that path. Each arrival opens a new visit with its own decision history. Run 42 stays explainable under revision 3. [Follow the review and its evidence](release-example.md)
 
-A project can declare which transitions between revisions it permits. OpenShift, PostgreSQL and Camunda document how conditional updates, indirect routes and pending work affect that decision. [Allowed transitions between revisions](research/version-transitions.md)
+A project may declare an allowed transition between two exact revisions. When a transition has conditions or can be withdrawn, it can be a typed record with `from` and `to` references. An authorized handoff to a successor run can cite that relation and its predecessor. Reconcile pending external operations under their original keys before handoff. Publishing a revision leaves already-admitted runs pinned to their previous one.

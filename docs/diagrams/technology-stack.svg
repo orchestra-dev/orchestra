@@ -38,7 +38,7 @@
 
     <rect x="854" y="16" width="326" height="100" rx="7" class="plugin"/>
     <text x="871" y="49" class="name">Managed agent runner</text>
-    <text x="871" y="77" class="body">LangGraph.js trial · Pi comparison</text>
+    <text x="871" y="77" class="body">LangGraph.js pilot</text>
     <text x="871" y="100" class="body">Calls the model and bound tools</text>
   </g>
 

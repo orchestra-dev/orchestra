@@ -6,7 +6,7 @@
     state and input. The core returns a decision and requested effects. The shell dispatches
     capabilities and uses internal ports for evidence, session logs and durable work.
     Storage and execution adapters implement those ports using PostgreSQL. Extensions
-    such as pg_search run inside the database.</desc>
+    run inside the database.</desc>
   <defs>
     <style>
       text { font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif; fill: #16323f; }
@@ -105,6 +105,6 @@
     <rect x="517" y="454" width="427" height="96" rx="5" fill="#faf8f3" stroke="#cec5ae"/>
     <text x="535" y="486" class="title">PostgreSQL 18</text>
     <text x="535" y="514" class="body">State, evidence, full committed agent log</text>
-    <text x="535" y="537" class="body">Native text search · optional pg_search</text>
+    <text x="535" y="537" class="body">Evidence, run history and durable work</text>
   </g>
 </svg>

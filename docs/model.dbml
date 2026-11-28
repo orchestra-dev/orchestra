@@ -27,7 +27,7 @@ Table Record {
 }
 
 Table Reference {
-  Note: 'One row per outgoing role slot. Source-ID partitioning preserves slot uniqueness. Incoming target-ID queries then consult indexes in multiple partitions.'
+  Note: 'One row per outgoing role slot. In the Citus layout outgoing references move with their source stream. An incoming lookup by target alone may query several workers.'
   record_id uuid [not null, ref: > Record.id]
   role text [not null]
   ordinal int [not null]
