@@ -1,22 +1,28 @@
 # Orchestra
 
-Orchestra is an agent platform where people direct project work. In the proposed application, a user gives an agent a task, follows its work, answers its questions and decides what to do with the result. A project defines its agents' instructions, models and tools. Orchestra runs those agents and keeps their session logs and the evidence behind workflow decisions in PostgreSQL, where the application can retrieve them. This repository holds the design, research and trial results.
+Orchestra is a platform where people direct work and agents carry it out. Open a task in the browser, ask a project agent to investigate, then follow its finding to the tool result and source revision it cited. A person or a named agent can take the decision when they hold a project role the workflow accepts. This repository contains the architecture, executable examples and trial results.
 
-## Design
+## Architecture
 
-- Start with the entities and lifecycles of a workflow, its published revisions and the runs that execute them. [Workflow domain model](docs/workflow-domain-model.md)
-- Follow one release request through its pinned workflow, an owner's Teams reply, the reviewer's decision and the publisher's receipt. [Workflow and evidence map](docs/workflow-plugins.md)
-- Follow a user's task through an agent session, a question and a review in the [application model](docs/software-factory-application-model.md#working-with-an-agent-in-orchestra).
-- Read the [agent runner and first trial](docs/software-factory-stack.md#running-a-project-agent) for the proposed stack and where an approved external MCP interface could fit. [Actor model](docs/software-factory-application-model.md#people-and-agents-as-actors)
-- See how [PostgreSQL coordinates TypeScript nodes](docs/software-factory-stack.md#choosing-the-backend-for-an-organisation) and compare [workload sizes and database architectures](docs/research/storage-architecture-trials.md#which-database-owns-a-write).
-- Follow a review decision through the [architecture and ERD](docs/software-factory-data-model.md), then inspect the [field guide](docs/software-factory-model-reference.md) and [editable DBML](docs/software-factory-model.dbml). The [diagram PDF](docs/diagrams/software-factory/software-factory-diagrams.pdf) is available for offline reading.
-- Read the [PostgreSQL capability map](docs/software-factory-postgres.md) for the current stack and the combinations tested together. The [stack comparison](docs/software-factory-stack.md) and [data locality proposal](docs/software-factory-locality.md) explain the alternatives.
+| Part | Established design |
+| --- | --- |
+| Actors and agents | A project defines each managed agent's instructions, model and tools. Orchestra runs the session and keeps its complete committed log in PostgreSQL. An approved external agent can use scoped commands via MCP. [Actor roles](docs/adr/0001-people-and-agents-as-actors.md) · [Agent runtime](docs/adr/0002-orchestra-runs-project-agents.md) |
+| Workflows and plugins | The browser builder and agents submit typed edits. A draft can be incomplete. Publication validates the whole graph under its pinned JSON Schema profile. A run pins its workflow revision and provider bindings. The pure core decides each transition. The shell calls providers and persists the result. Plugins submit evidence and read it through the core contract. [Workflow domain model](docs/workflow-domain-model.md) · [Plugin contract](docs/adr/0003-workflows-bind-capabilities-to-plugin-providers.md) |
+| Evidence | A project names its streams. Each stream orders immutable records. References connect exact records, and reservations claim scoped keys. Opening a citation checks the reader's current access. [Data model and ERD](docs/software-factory-data-model.md#data-model) · [Evidence access](docs/software-factory-application-model.md#evidence-access) |
+| Write ownership | Each stream has one writable owner. Several streams from one project can occupy different writers. The storage adapter routes reads and writes for a stream to its owner. Standbys are optional per writer for recovery or read capacity. [Stream placement decision](docs/adr/0004-distribute-stream-history-by-stream-id.md) · [Read routing diagram](docs/software-factory-locality.md#placing-streams-on-separate-database-hosts) |
 
-## Research
+[Follow a release decision from workflow definition to provider receipt](docs/workflow-plugins.md) · [Edit a workflow and run its validator](docs/software-factory-model-reference.md#how-a-workflow-is-checked) · [Core schema](docs/software-factory-model.dbml)
 
-- [Agent harnesses and the PostgreSQL restart trial](docs/research/agent-harnesses.md) · [PostgreSQL diagnostics, recovery and search options](docs/software-factory-postgres.md#diagnostics-recovery-and-evidence-search)
-- [Software factory foundations](docs/software-factory-foundations.md) and [architecture research](docs/research/software-factory-architecture.md)
-- [Open-source factories](docs/research/open-source-software-factories.md) and [data-defined workflows, including Warp](docs/research/configurable-software-factories.md)
-- [Evidence gathering across internal systems](docs/research/knowledge-gathering.md) and [sources for the data model](docs/research/software-factory-model-provenance.md)
-- [AI Engineer presentation survey](docs/research/ai-engineer-full-survey.md), [survey workbook](docs/research/ai-engineer-presentation-survey.xlsx) and [factory talk guide](docs/research/ai-engineer-software-factory-talks.md)
-- [Workflow engine trials](docs/research/workflow-engine-comparison.md), [trial fixtures and results](docs/research/workflow-engine-trials.zip) and [SpacetimeDB contention analysis](docs/research/spacetimedb.md)
+## Implementation trials
+
+The pilot uses TypeScript and Effect on Node.js with one PostgreSQL 18 primary. Core-owned adapters use a typed ORM or query builder for persistence and the workflow SDK for durable work. Evaluate PostgreSQL extensions first when adding storage capabilities. In the **multi-writer trial** shown below, K3s places application and database pods, StackGres manages the database groups, and Citus routes each stream to its writer.
+
+![Application and plugin contracts above the Citus coordinator, stream writers and recovery archive in the multi-writer trial.](docs/diagrams/software-factory/technology-stack.svg)
+
+| Trial | Where the decision stands |
+| --- | --- |
+| Agent and workflow execution | Drizzle and the Absurd SDK committed an approval and wakeup together. LangGraph.js is the first runner to qualify for the full session and evidence contract. Pi Durable is the comparison. [Pilot stack and first integration trial](docs/software-factory-stack.md#running-a-project-agent) |
+| Citations and binary evidence | Bare record UUIDs are the current contract. A citation carrying stream and record UUIDs is a trial candidate. The first binary extension trial uses `pgs3` on one primary. Stream-owned chunks have followed a Citus shard move. [Record addresses](docs/software-factory-locality.md#what-could-replace-a-bare-record-uuid) · [Document storage trials](docs/software-factory-postgres.md#documents-and-binary-evidence) |
+| Horizontal capacity | Citus moved existing history between writers. On one shared VM, two writers handled fewer short appends per second than one. Sustained throughput on independent hosts and queue delay under load remain open. [Measurements and workload assumptions](docs/research/storage-architecture-trials.md#can-we-add-same-sized-writers) |
+
+[Technology stack](docs/software-factory-stack.md) · [PostgreSQL capability map](docs/software-factory-postgres.md) · [Research, comparisons and trial fixtures](docs/research/README.md)

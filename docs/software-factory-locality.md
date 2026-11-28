@@ -1,4 +1,4 @@
-# Data locality in the software factory
+# Data locality in Orchestra
 
 A project gives its streams a shared namespace. Each stream's UUID determines where its history is written. Delivery's release run and security review can write on different hosts, and workers on either host can address both runs. Each stream keeps its identity when its shard moves. [Stream placement decision](adr/0004-distribute-stream-history-by-stream-id.md)
 
@@ -24,7 +24,7 @@ Operations worker   ── rollout result ───┘                counter + 
                                                          └── cites ──► evidence/build-8
 ```
 
-After admission, each worker can address run 42 directly. The project node stays off the append path. A worker runs its check or calls its provider outside the write transaction. The stream writer validates the request, advances its counter and commits the result with any local references or reservations. Other streams can write independently. A single hot stream still orders its commits. Its writer can batch ready results to reduce the number of commits. [Same-stream contention comparison](research/spacetimedb.md#many-processes-appending-to-one-stream)
+After admission, each worker can address run 42 directly. Appending to an existing run uses its stream ID. A worker runs its check or calls its provider outside the write transaction. The stream writer validates the request, advances its counter and commits the result with any local references or reservations. Other streams can write independently. A single hot stream still orders its commits. Its writer can batch ready results to reduce the number of commits. [Same-stream contention comparison](research/spacetimedb.md#many-processes-appending-to-one-stream)
 
 In the first PostgreSQL deployment, adding a worker node gives other ready runs somewhere to execute. Rows that track waits and work claims stay in the shared database. If a runner loses its claim and another takes over, the write boundary must reject a result from the expired attempt. Each node gets a bounded share of the database connection budget. An agent can wait for a model or an employee without occupying a database connection. [Backend capacity trial](software-factory-stack.md#what-would-establish-sufficient-capacity)
 
@@ -36,7 +36,7 @@ When the affected streams share a database, an operation that requires an atomic
 
 ### Partitioned record storage in PostgreSQL
 
-The first capacity trial includes a layout with two physical tables for one logical `Record`. A fixed set of hash partitions serves many streams. The storage adapter owns both tables. The browser, agents and plugins continue to cite a single record UUID.
+The partitioned trial uses two physical tables for one logical `Record`. A fixed set of hash partitions serves many streams. The storage adapter owns both tables. The browser, agents and plugins continue to cite a single record UUID.
 
 ```mermaid
 flowchart LR
@@ -50,7 +50,7 @@ flowchart LR
 | --- | --- |
 | Append and read a run | In one transaction, advance the stream counter, insert the address and full record, and write outgoing references and any scoped reservations. The history partition enforces unique `(stream_id, position)` and unique `(stream_id, id)`. Reading a run in order selects one history partition. |
 | Open a citation | The address partition enforces global uniqueness of the record ID and returns its stream ID. The adapter can now select the history partition for that exact revision and check access. A stream can receive later revisions while the citation keeps its original target. |
-| Find citations to an observation | Hash-partition `Reference` by source record ID. An outgoing lookup can select one partition. An incoming lookup by target alone probes each partition's reverse index. |
+| Find citations to an observation | The single-primary fixture partitions references by source record ID. The Citus trial colocates outgoing references with the source stream. An incoming lookup by target alone can probe multiple reverse indexes. [Distributed layout and measurements](research/storage-architecture-trials.md#can-we-add-same-sized-writers) |
 
 A composite foreign key from the history row to the directory verifies the ID and stream pair. A deferred foreign key back to the history row requires a corresponding record at commit. Type pins, citation endpoints and reservation owners can reference the global directory ID. This layout adds a narrow row and its indexes per record, and an address lookup when only the ID is known.
 
@@ -101,7 +101,3 @@ A cross-writer read sends a request. A shard move copies the selected data to it
 **Cross-shard constraints.** The single-instance trial enforces reciprocal foreign keys between an ID directory partitioned by UUID and history partitioned by stream. Independent PostgreSQL primaries cannot enforce those foreign keys across hosts. Citus offers distributed routing, but foreign keys between distributed tables require colocation and inclusion of the distribution column. Colocate a stream's counter and history by stream ID. A lookup by bare record UUID still needs a route to the owning stream. The typed approval fixture resolved an exact cross-shard citation through the UUID directory, checked current source access and committed the workflow wakeup on the decision's transaction connection. Shared reservations still need one authoritative owner. [Live shard move](software-factory-postgres.md#approval-during-a-live-shard-move) · [Citus constraints](https://docs.citusdata.com/en/stable/develop/reference_ddl.html#adding-removing-constraints) · [Citus worker replicas](https://docs.citusdata.com/en/stable/admin_guide/cluster_management.html#worker-node-failures)
 
 **Earlier replica-lag test on PostgreSQL 18.7.** Two independent primaries each streamed to one standby on a single VM. With replay paused on A's copy, A committed a new report and revoked a grant in one transaction. Its standby still showed the grant, missed the report and rejected a write. B committed and replicated its own report during the pause. A's standby showed the revocation and report together after replay resumed. This is why a lagging standby cannot establish a current grant. For a read that must see a just-committed revision, the default route goes to its primary. [PostgreSQL commit visibility](https://www.postgresql.org/docs/18/runtime-config-wal.html#GUC-SYNCHRONOUS-COMMIT)
-
-A SpacetimeDB database per project is one possible placement. In v2.16.3, its database-wide write lock would make run 43 wait for a write to run 42 in that project. A database per stream would put admission, shared reservations and many citations across database boundaries. [SpacetimeDB locking implementation](https://github.com/clockworklabs/SpacetimeDB/blob/v2.16.3/crates/datastore/src/locking_tx_datastore/datastore.rs#L1054-L1082)
-
-The separate append experiment covers contention within one primary. [Verified append behavior](software-factory-model-reference.md#consistency-at-the-write-boundary)

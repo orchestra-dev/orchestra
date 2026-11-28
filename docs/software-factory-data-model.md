@@ -1,4 +1,4 @@
-# Software factory architecture and data model
+# Orchestra architecture and data model
 
 **Workflow** defines how a project does its work and records what happened in each run. **Evidence** records what people and systems observed, what claims those observations bear on, and how they were interpreted. A **decision** connects them when a workflow uses evidence to authorize a particular step. [Download the architecture and ERD (two-page PDF)](diagrams/software-factory/software-factory-diagrams.pdf)
 
@@ -32,11 +32,11 @@ Run 42 starts in Delivery and pins release workflow revision 3. Engineering prep
 
 ## Data model
 
-The factory uses a **directed, typed graph** for evidence and execution history. A decision, a visit and an interpretation each have an identity. A role gives a connection its meaning and direction. A decision refers to its visit. An assessment cites an interpretation. The figure shows the same citation as a native property graph and as rows in the candidate relational store.
+The factory uses a **directed, typed graph** for evidence and execution history. A decision, a visit and an interpretation each have an identity. A role gives a connection its meaning and direction. A decision refers to its visit. An assessment cites an interpretation. The figure shows the same citation as a native property graph and as rows in the PostgreSQL model.
 
 [![A native CITES relationship connects assessment-2 to evidence-4. The ERD below stores this edge as a Reference row, requires one project per stream, and maps run-42, complete-visit and visit-5 to command-9.](diagrams/software-factory/core-erd.png)](diagrams/software-factory/core-erd.png)
 
-In the schema, `Record` is the graph node and `Reference` is its directed edge. The field guide follows the same example through every ERD column. It also compares the current table names with graph and event-store terminology. [21 fields with examples](software-factory-model-reference.md#field-guide) · [Entity names and proposed changes](software-factory-model-reference.md#names-in-the-erd)
+In the schema, `Record` is the graph node and `Reference` is its directed edge. The field guide follows the same example through every ERD column. [21 fields with examples](software-factory-model-reference.md#field-guide) · [Graph and schema terminology](software-factory-model-reference.md#names-in-the-erd)
 
 ### What a native property graph would store
 

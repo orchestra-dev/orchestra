@@ -1,6 +1,6 @@
-# Software factory model reference
+# Orchestra model reference
 
-Workflow and evidence have different write rules. The factory admits a run under a pinned workflow. The runtime opens visits and reports transitions. Evidence intake records source revisions, observations and interpretations that authorized runs can share. A decision checks authority and cites the interpretation used for a specific visit. The proposed five-table store gives both components immutable identities and named references. Its suitability depends on enforcing the write rules below. [Domain architecture and ERD](software-factory-data-model.md) · [DBML](software-factory-model.dbml)
+Workflow and evidence have different write rules. The factory admits a run under a pinned workflow. The runtime opens visits and reports transitions. Evidence intake records source revisions, observations and interpretations that authorized runs can share. A decision checks authority and cites the interpretation used for a specific visit. Five logical entities represent this graph. The single-primary schema uses five tables. The distributed trial splits record history and UUID lookup across two physical tables. [Domain architecture and ERD](software-factory-data-model.md) · [DBML](software-factory-model.dbml)
 
 ## Record definitions
 
@@ -22,15 +22,7 @@ A document revision is a `Record` in its document stream. A citing `Reference` t
 
 Neo4j calls the two ends of a directed relationship *nodes* and gives the relationship a *type*. Apache TinkerPop calls the connected elements *vertices* and *edges* and gives an edge a *label*. In the ERD, `assessment-2` and `evidence-4` are nodes. The arrow between them is an edge whose label is `cites`. In this example, the target identifies a particular interpretation of a Teams reply. An assessment can still cite that reading after another reader disputes it. [Neo4j graph concepts](https://neo4j.com/docs/getting-started/appendix/graphdb-concepts/) · [Apache TinkerPop reference](https://tinkerpop.apache.org/docs/current/reference/#mergeedge-step)
 
-| Current table | Where the name comes from | Recommended vocabulary |
-| --- | --- | --- |
-| **Project** | The factory's name for a workflow configuration scope. | Use **Project** for workflows and rules configured together. Several teams can participate in one run. |
-| **Stream** | Event stores use *stream* for an ordered history. KurrentDB calls its entries *events*. | Keep **Stream**. The factory also stores revisions of definitions in streams. [KurrentDB concepts](https://docs.kurrent.io/getting-started/concepts) |
-| **Record** | A storage name. A graph reader sees a node. The factory uses the same table for a published workflow, an observation and an event in a run. | Keep **Record** for the stored revision or occurrence. Call it a node when explaining a traversal. |
-| **Reference** | A factory name for a directed edge. The source record's type declares the roles that its outgoing edges may use. | Prefer **Edge**. With fields called `source_id`, `role` and `target_id`, the citation reads in order. |
-| **Reservation** | The factory's name for reserving a scoped value for one record. It covers both operation uniqueness and external identifiers. | Use **Reservation**. The name describes the exclusive assignment that the database enforces. |
-
-The diagram uses the current schema names. For the proposed **Edge** rename, `source_id` would clarify which end of the edge `Reference.record_id` identifies.
+Orchestra uses `Record` for a graph node and `Reference` for a directed edge. In a reference row, `record_id` identifies the source, `role` names the relationship and `target_id` identifies the exact revision at the other end. The source record's type defines which roles and target types it accepts.
 
 ## Field guide
 

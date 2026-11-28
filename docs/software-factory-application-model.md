@@ -1,4 +1,4 @@
-# Software factory application model
+# Orchestra application model
 
 ## Working with an agent in Orchestra
 
@@ -31,7 +31,7 @@ An organization may also allow agents that it runs elsewhere to act through an a
 
 A team can publish another workflow, evidence type or scoring policy as versioned data. The five entities also represent the actors, grants and source observations used below. [Field guide](software-factory-model-reference.md#field-guide) · [ERD](diagrams/software-factory/core-erd.png)
 
-The stack proposal compares a PostgreSQL workflow package with a SpacetimeDB module. Both can run connectors and workflow workers on separate hosts. [Technology stack proposal](software-factory-stack.md)
+PostgreSQL holds the committed workflow, evidence and agent session log. API and worker processes reach it through core-owned adapters. [Pilot stack](software-factory-stack.md#running-a-project-agent)
 
 ## People and agents as actors
 
@@ -49,14 +49,14 @@ Suppose a visit asks for a review of B and the only passing check concerns A. Ei
 
 ## Independent compute and a shared log
 
-An Office 365 connector and a workflow worker can run on different nodes. The connector appends a source observation to an evidence stream. The workflow worker can then find and cite that observation by its record ID. Each stream orders its own appends. Together the streams form the collective log. A workflow definition names the capabilities it needs, and deployment configuration binds those capabilities to workers. Moving a connector to another node preserves the workflow definition and existing citations.
+An Office 365 connector on node A submits a message observation through Orchestra. A review worker on node B can request that exact revision through the same contract. The release pins each capability's provider binding. Changing which host runs a provider preserves the binding and the citation.
 
-```text
-Office 365 connector on node A ── appends ──► Evidence stream
-                                                   ▲
-                                                   │ authorized read of message revision 7
-                                                   │
-                                  Review worker on node B ── appends decision ──► Run stream
+```mermaid
+flowchart TD
+    connector["Office 365 connector on A"] -->|submit source revision| api["Orchestra commands and evidence reads"]
+    worker["Review worker on B"] -->|open citation or submit decision| api
+    api -->|check grant and use typed storage adapter| evidence["Evidence stream · message revision 7"]
+    api -->|commit accepted decision and citations| run["Run stream · review visit"]
 ```
 
 If node A stops, the review worker can use revision 7 while the log is available and it can verify access. A step waiting for a new reply waits for the connector to resume, or follows the workflow's timeout rule. A worker using a different source can continue if its own dependencies are available. On restart, the connector resumes from its last durable checkpoint. A repeated delivery of the same source revision resolves to the existing record. [Connector checkpoints and replay](research/knowledge-gathering.md#what-survives-in-the-knowledge-graph)

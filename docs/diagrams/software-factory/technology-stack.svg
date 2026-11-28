@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="826" viewBox="0 0 1200 826" role="img" aria-labelledby="title description">
   <title id="title">Orchestra technology stack</title>
-  <desc id="description">People in the browser, approved external agents via MCP, evidence connectors, and managed project agents all use Orchestra's application contract. A TypeScript and Effect shell passes state to the pure workflow core, dispatches bound capabilities, and uses Drizzle and the Absurd SDK for storage and durable work. The PostgreSQL coordinator hosts the queue. Citus places streams on writable workers. StackGres manages the cluster on K3s and coordinates recovery from a separate archive.</desc>
+  <desc id="description">People in the browser, approved external agents via MCP, evidence connectors, and managed project agents all use Orchestra's application contract. A TypeScript and Effect shell passes state to the pure workflow core, dispatches bound capabilities, and uses Drizzle and the Absurd SDK for storage and durable work. The pilot uses one PostgreSQL primary. In the multi-writer trial shown here, the PostgreSQL coordinator hosts the queue. Citus places streams on writable workers. StackGres manages the cluster on K3s and coordinates recovery from a separate archive.</desc>
   <defs>
     <style>
       text { font-family: "Source Sans 3", "DejaVu Sans", sans-serif; fill: #173747; }
@@ -38,7 +38,7 @@
 
     <rect x="854" y="16" width="326" height="100" rx="7" class="plugin"/>
     <text x="871" y="49" class="name">Managed agent runner</text>
-    <text x="871" y="77" class="body">LangGraph.js or Pi Durable</text>
+    <text x="871" y="77" class="body">LangGraph.js trial · Pi comparison</text>
     <text x="871" y="100" class="body">Calls the model and bound tools</text>
   </g>
 
@@ -93,7 +93,7 @@
     <path d="M115 537 V396" class="flow" marker-end="url(#tip)"/>
     <text x="128" y="439" class="edge">Typed reads, writes and work claims</text>
     <text x="146" y="491" class="heading">PostgreSQL 18 with Citus</text>
-    <text x="146" y="517" class="body muted">Two-writer option for streams in the same project</text>
+    <text x="146" y="517" class="body muted">Pilot uses one primary. This trial uses two writers.</text>
 
     <rect x="41" y="540" width="284" height="104" rx="6" class="store"/>
     <text x="58" y="573" class="name">Citus coordinator</text>
@@ -110,7 +110,7 @@
     <text x="578" y="634" class="body">Cited evidence revision</text>
     <text x="41" y="678" class="body muted">Streams also hold workflow revisions, complete committed agent logs and tool results.</text>
 
-    <text x="41" y="710" class="body muted">Use pg_stat_statements for diagnostics. Add pg_jsonschema for payload validation.</text>
+    <text x="41" y="710" class="body muted">pg_stat_statements tracks query costs. pg_jsonschema is optional for validation.</text>
     <text x="41" y="739" class="body muted">Trial pgs3 for binary evidence on one primary. Colocated bytea chunks can follow a stream.</text>
     <rect x="889" y="519" width="291" height="129" rx="7" fill="#faf7f0" stroke="#c6b994"/>
     <text x="906" y="553" class="name">Recovery archive</text>
