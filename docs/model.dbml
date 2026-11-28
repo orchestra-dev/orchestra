@@ -14,35 +14,49 @@ Table Stream {
 }
 
 Table Record {
-  Note: 'Both global ID uniqueness and stream-position uniqueness are required. The two keys share no column, so PostgreSQL declarative partitioning cannot enforce both on one table.'
-  id uuid [pk]
+  Note: 'A record is addressed by its stream UUID and record UUID together. Every unique key includes stream_id, so history can be partitioned or distributed by stream.'
   stream_id uuid [not null, ref: > Stream.id]
+  id uuid [not null]
   position bigint [not null]
-  type_id uuid [not null, ref: > Record.id]
+  type_stream_id uuid [not null]
+  type_id uuid [not null]
   recorded_at timestamptz [not null]
   access_ref text [not null]
   value jsonb [not null]
-  indexes { (stream_id, position) [unique] }
+  indexes {
+    (stream_id, id) [pk]
+    (stream_id, position) [unique]
+  }
   checks { `position >= 1` }
 }
 
+Ref: Record.(type_stream_id, type_id) > Record.(stream_id, id)
+
 Table Reference {
   Note: 'One row per outgoing role slot.'
-  record_id uuid [not null, ref: > Record.id]
+  stream_id uuid [not null]
+  record_id uuid [not null]
   role text [not null]
   ordinal int [not null]
-  target_id uuid [not null, ref: > Record.id]
+  target_stream_id uuid [not null]
+  target_id uuid [not null]
   indexes {
-    (record_id, role, ordinal) [pk]
-    (target_id, role)
+    (stream_id, record_id, role, ordinal) [pk]
+    (target_stream_id, target_id, role)
   }
   checks { `ordinal >= 0` }
 }
+
+Ref: Reference.(stream_id, record_id) > Record.(stream_id, id)
+Ref: Reference.(target_stream_id, target_id) > Record.(stream_id, id)
 
 Table Reservation {
   scope_id uuid [not null, ref: > Stream.id]
   namespace text [not null]
   value text [not null]
-  record_id uuid [not null, ref: > Record.id]
+  record_stream_id uuid [not null]
+  record_id uuid [not null]
   indexes { (scope_id, namespace, value) [pk] }
 }
+
+Ref: Reservation.(record_stream_id, record_id) > Record.(stream_id, id)
