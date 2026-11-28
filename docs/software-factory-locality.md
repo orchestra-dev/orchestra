@@ -34,7 +34,31 @@ A reservation belongs where its uniqueness rule applies. For example, two succes
 
 When the affected streams share a database, an operation that requires an atomic write across them can use one transaction. Before placing them in separate stores, define how that operation recovers. For publication, a run can persist an intent, send it to the publication stream with a stable request key and record the returned operation ID. If the response is lost, the run asks again with the same key. For admission, the project must persist the release selected for that run so a retry after a new activation still returns the original selection.
 
-**Placement option.** Route by logical ID. Co-location by project lets workers on several nodes use one transactional store. In the PostgreSQL candidate, the stream counter row already serializes appends. Physical partitioning is a later decision. With separate stores, a bare record ID needs a directory that resolves its home stream, or the reference can carry the stream ID alongside the record ID. Cross-owner writes also need the recovery protocol above. Moving a live writer also requires the store to reject writes from the former owner once the new one takes over. A global search index can be rebuilt from owner histories, while the owners retain the authoritative records.
+### Partitioned record storage in PostgreSQL
+
+The first capacity trial includes a layout with two physical tables for one logical `Record`. A fixed set of hash partitions serves many streams. The storage adapter owns both tables. The browser, agents and plugins continue to cite a single record UUID.
+
+```mermaid
+flowchart LR
+    writer["Append to run 42"] -->|claim record UUID| address["RecordAddress · hash by record ID"]
+    writer -->|append at stream position| history["StoredRecord · hash by stream ID"]
+    citation["Citation to a report in another stream"] -->|target UUID| address
+    address -->|stream ID and record ID| history
+```
+
+| Access path | How the adapter uses it |
+| --- | --- |
+| Append and read a run | In one transaction, advance the stream counter, insert the address and full record, and write outgoing references and any scoped reservations. The history partition enforces unique `(stream_id, position)` and unique `(stream_id, id)`. Reading a run in order selects one history partition. |
+| Open a citation | The address partition enforces global uniqueness of the record ID and returns its stream ID. The adapter can now select the history partition for that exact revision and check access. A stream can receive later revisions while the citation keeps its original target. |
+| Find citations to an observation | Hash-partition `Reference` by source record ID. An outgoing lookup can select one partition. An incoming lookup by target alone probes each partition's reverse index. |
+
+A composite foreign key from the history row to the directory verifies the ID and stream pair. A deferred foreign key back to the history row requires a corresponding record at commit. Type pins, citation endpoints and reservation owners can reference the global directory ID. This layout adds a narrow row and its indexes per record, and an address lookup when only the ID is known.
+
+On PostgreSQL 18.7 a disposable two-partition check rejected duplicate public IDs, duplicate stream positions, a record in the wrong stream, an address without a record and a dangling citation. A cross-stream citation returned its original report despite a newer revision. Separate lookups by record ID and by stream ID each selected one partition. The check covered key enforcement and routing. [Capacity comparison](software-factory-stack.md#what-would-establish-sufficient-capacity)
+
+### Placing streams on separate database hosts
+
+The trial partitions share one PostgreSQL instance, its hardware and its transaction boundary. Co-location by project is a candidate when a second database host becomes necessary. At that point the directory must also resolve a stream's host. Cross-owner writes need the recovery protocol above, and moving a live writer requires fencing the former owner. A global search index can be rebuilt from owner histories.
 
 A SpacetimeDB database per project is one possible placement. In v2.16.3, its database-wide write lock would make run 43 wait for a write to run 42 in that project. A database per stream would put admission, shared reservations and many citations across database boundaries. [SpacetimeDB locking implementation](https://github.com/clockworklabs/SpacetimeDB/blob/v2.16.3/crates/datastore/src/locking_tx_datastore/datastore.rs#L1054-L1082)
 
