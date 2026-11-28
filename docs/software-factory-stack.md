@@ -12,7 +12,7 @@ A reviewer can open a decision on writer A and follow its citation to the exact 
 
 ## Choosing the backend for an organisation
 
-The first organisation we are designing for has at least 50 employees and at least as many agents. The application model defines the behavior a backend must preserve. An actor uses a current grant, a run follows its pinned definition, an accepted decision names its evidence, and a retry can recover the same outcome. The app must be able to inspect the full committed agent log while the runner is offline. Keep those cases as acceptance tests for any implementation.
+The application model defines the behavior a backend must preserve. An actor uses a current grant, a run follows its pinned definition, an accepted decision names its evidence, and a retry can recover the same outcome. The app must be able to inspect the full committed agent log while the runner is offline. Keep those cases as acceptance tests for any implementation.
 
 Use PostgreSQL as the shared server for committed state and durable work. Each stream has its own ordering counter. Unique reservations identify matching retries, foreign keys preserve citations, and the workflow package keeps work claims and waits. An approval checks the open visit and the actor's grant, then records the decision, citations and wakeup in one short transaction. Once it commits, a worker on another node can continue with the decision ID. The application interprets project policy and checks live source permissions. Agent workers call models and tools outside database transactions. [PostgreSQL capability map](software-factory-postgres.md) · [Placement of stream writers](software-factory-locality.md#one-run-with-three-workers)
 
@@ -22,9 +22,7 @@ Define operations for admitting a run, deciding a visit, appending a session bat
 
 ### What would establish sufficient capacity
 
-The [workflow and evidence estimate](research/storage-architecture-trials.md#how-many-streams-would-the-organisation-create) budgets 316 new streams and about 3,100 logical records for a workday with 61 workflow starts and ten selected project feeds. Its assumptions are editable. Use active agent time and source revision frequency to size bursts.
-
-Use 50 active agents as a **trial scenario**. Run the same workload with most agents waiting for people or providers, then with 50 agents finishing tool calls together. Record the tool-result bytes entering PostgreSQL as well as the count of committed entries. For example, 50 active agents producing a durable result every five seconds generate ten results per second before messages, tool calls and workflow events. Payload size and duty cycle determine how much storage and write bandwidth that consumes.
+Scale by workflow admissions, concurrently active sessions, evidence deliveries and document bytes. The test matrix spans 1,000 to 1,000,000 admissions per day and 100 to 100,000 sessions actively calling tools at peak. Vary these axes independently. Compare the same offered traffic with agents waiting on people, then with tools finishing together. Record new stream identities, logical entries, committed batches and payload bytes separately. [Workload scenarios](research/storage-architecture-trials.md#how-many-streams-would-the-organisation-create) · [Self-hosted architecture choices](research/storage-architecture-trials.md#which-database-owns-a-write)
 
 Compare the five-table baseline, the split record directory with ordinary tables, and the same split with hash partitions. The middle case isolates the cost of the extra directory write and lookup. Hold hardware, retained history and offered traffic fixed. Measure append throughput, p95/p99 approval and citation latency, index bytes, and lock waits with traffic spread across streams and concentrated on one run. Include the reverse lookup for a frequently cited source. [Partitioned record layout](software-factory-locality.md#partitioned-record-storage-in-postgresql)
 
