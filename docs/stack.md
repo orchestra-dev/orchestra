@@ -1,6 +1,6 @@
 # Orchestra stack
 
-![Pilot application components above the Citus topology exercised in the multi-writer trial.](diagrams/technology-stack.svg)
+![Pilot application components above one PostgreSQL primary.](diagrams/technology-stack.svg)
 
 | Component | Responsibility in the pilot |
 | --- | --- |
@@ -18,6 +18,6 @@ A question suspends a turn. The browser commits the user's answer against that q
 
 ## Deployment and qualification
 
-The first trial starts in the browser. A second host can submit evidence under its connector grant. Application and agent workers scale independently of database writers. For the multi-writer trial, K3s schedules the application and database pods on self-hosted machines, StackGres manages the PostgreSQL groups, and Citus routes each stream to its current owner. [Storage layout](storage.md#writer-ownership)
+The first trial starts in the browser. A second host can submit evidence under its connector grant. Application and agent workers scale independently of the database. [Storage](storage.md) · [Scaling past one primary](scaling.md)
 
-The full browser-to-agent recovery test remains open. Interrupt a tool call after the provider acts, resume on a fresh worker, and reopen the exact result from the browser. Exercise a revoked grant and a retry with a lost reply. The existing tests cover checkpoint recovery, transactional wakeups and cross-writer citations. [Verified behavior and remaining capacity test](verification/README.md)
+The full browser-to-agent recovery test remains open. Interrupt a tool call after the provider acts, resume on a fresh worker, and reopen the exact result from the browser. Exercise a revoked grant and a retry with a lost reply. The existing tests cover checkpoint recovery and transactional wakeups. [Verified behavior and remaining capacity test](verification/README.md)
