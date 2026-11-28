@@ -21,7 +21,6 @@ Table Record {
   type_stream_id uuid [not null]
   type_id uuid [not null]
   recorded_at timestamptz [not null]
-  access_ref text [not null]
   value jsonb [not null]
   indexes {
     (stream_id, id) [pk]

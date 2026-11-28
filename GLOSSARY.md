@@ -68,6 +68,14 @@ _Avoid_: record UUID, as the name of a record's address
 
 The stream in a project that holds the external operations on one target of a capability, named `targets/<capability>/<target-key>`. Each operation reserves its operation key there, so runs that request the same effect reach the same operation.
 
+## Access set
+
+The access references a reader must all pass before Orchestra discloses a record. An access reference names an authority and a resource key that only the authority's provider interprets. A session record's access set grows with everything the session has read.
+
+## Source access port
+
+The port that asks an authority whether an identity can read a resource now. A connector's plugin supplies the provider for its authority. A reader is denied when any authority denies or doesn't answer.
+
 ## Evidence
 
 The observations and interpretations a decision can cite. Evidence access is the check a reader passes before Orchestra discloses any of them.
