@@ -34,7 +34,7 @@ A stream gives one history a stable address. The release workflow's revisions fo
 | **Stream.id** | `run-42` | The stable UUID for this history. Every event recorded in this run refers to this ID. |
 | **Stream.project_id** | `project-delivery` | The project in which this stream is named. Run 42 uses Delivery's active configuration at admission. |
 | **Stream.name** | `runs/42` | The full lookup name within the project. The database enforces uniqueness on `(project_id, name)`. |
-| **Stream.last_position** | `7` | The position of the last committed append. It starts at 0 for an empty stream. The writer increments it in the same transaction that inserts the next record. |
+| **Stream.last_position** | `7` | The position of the last committed append. It starts at 0 for an empty stream. The storage provider increments it in the same transaction that inserts the next record. |
 
 A name can be a single word or contain several segments, such as `workflows/security/release`. The shell looks up the whole string. Slashes are a naming convention. Access rules apply independently of prefixes.
 
@@ -46,10 +46,10 @@ Engineering preparing a change, Security approving it and Operations deploying i
 | --- | --- | --- |
 | **Record.id** | `assessment-2` | The identity of this exact assessment. Another decision can cite it later. |
 | **Record.stream_id** | `run-42` | The history to which the assessment belongs. |
-| **Record.position** | `7` | The number assigned to this record when the writer incremented the stream counter. Its position stays fixed as the counter advances. Causal references explain which earlier events it depends on. |
+| **Record.position** | `7` | The number the storage provider assigned to this record when it incremented the stream counter. Its position stays fixed as the counter advances. Causal references explain which earlier events it depends on. |
 | **Record.type_id** | `assessment-type-v1` | The ID of the record defining this version of an assessment. Its schema tells the core which fields and outgoing roles to accept, including `outcome` and `cites`. |
 | **Record.recorded_at** | `2026-11-26 14:06 UTC` | When the shell committed the assessment. An observation can separately preserve the time the source sent a message. |
-| **Record.access_ref** | A reference to Engineering's access rules | What the core consults to check the reader's current access. The schema declares a text field. The format, resolver and handling of source permission changes are open. [#11](https://github.com/JimLundin/orchestra/issues/11) The core must verify permission when it uses the record. |
+| **Record.access_ref** | A reference to Engineering's access rules | What the core consults to check the reader's current access. The schema declares a text field. The format, resolver and handling of source permission changes are open. [#11](https://github.com/JimLundin/orchestra/issues/11) The core checks permission when it uses the record. |
 | **Record.value** | `{"outcome":"met"}` | The local properties of this assessment, stored as `jsonb` and validated against its type. A project can define an assessment with a different outcome vocabulary. The citation points to another record and lives in a Reference row. |
 
 A reader bookmarks a committed position. Timestamps alone can miss an event stamped before another transaction but committed after it.
@@ -119,9 +119,9 @@ Before calling an external provider, reserve the operation key in a stream in th
 
 ## Consistency at the write boundary
 
-The storage provider increments the stream's counter and inserts its records, outgoing references and applicable reservations in one transaction. A failed append rolls back the counter. Another writer to the same stream waits for a committed position. Independent streams can append concurrently.
+The storage provider increments the stream's counter and inserts its records, outgoing references and applicable reservations in one transaction. A failed append rolls back the counter. A concurrent append to the same stream waits for the committed position. Independent streams can append concurrently.
 
-The pilot database enforces existing targets, unique stream positions, one target per numbered role slot, and one owner per scoped key. The core enforces required role counts, target types, candidate and visit identity, actor authority and source access. A matching retry recovers the committed outcome. A conflicting request fails. A multi-writer layout must preserve these rules when a target or a shared reservation belongs to another writer. Where a reservation lives once streams have several writers is open. [#8](https://github.com/JimLundin/orchestra/issues/8) [Scaling past one primary](scaling.md#4-check-constraints-across-writers)
+The pilot database enforces existing targets, unique stream positions, one target per numbered role slot, and one owner per scoped key. The core enforces required role counts, target types, candidate and visit identity, actor authority and source access. A matching retry recovers the committed outcome. A conflicting request fails. [Scaling past one primary](scaling.md#4-check-constraints-across-writers) says how these rules hold as the store grows.
 
 A trusted bootstrap record may pin its own type. Other types pin an installed type revision. A type revision defines the shape of the value and allowed reference roles. Corrections, revisions and revocations append new records. Views such as the review inbox can be rebuilt from the history. Reading current state, such as the current grant or the newest activation, is open. [#7](https://github.com/JimLundin/orchestra/issues/7) A reader's permission to view a decision is checked separately from permission to view its source. [Evidence access](agents-and-evidence.md#evidence-access)
 
@@ -129,4 +129,4 @@ A trusted bootstrap record may pin its own type. Other types pin an installed ty
 
 The document store holds the primary sources Orchestra cites. A document stream holds a record per immutable revision. Its manifest names the exact byte version, media type, length and SHA-256 digest. An authorized reader can cite that record or a page or byte range within it. Every download, range request and search snippet uses the current source-access policy. A newer upload gets a new revision.
 
-A document commits without a transaction shared with storage. The shell stages the object in the document store and checks its length and SHA-256 digest. Then the shell appends the revision record that cites the object. If the append fails, the object stays uncited, and the document store collects uncited objects later. It retains every cited object version. A reader reaches an object only through a revision record. The pilot's `pgs3` provider and the `bytea` chunks in [scaling](scaling.md#5-move-binary-evidence-with-its-stream) both follow this protocol. Where the bytes live at scale is open. [#14](https://github.com/JimLundin/orchestra/issues/14)
+A document commits without a transaction shared with storage. The shell stages the object in the document store and checks its length and SHA-256 digest. Then the shell appends the revision record that cites the object. If the append fails, the object stays uncited, and the document store collects uncited objects later. It retains every cited object version. A reader reaches an object only through a revision record. The pilot's `pgs3` provider and the `bytea` chunks in [scaling](scaling.md#5-move-document-bytes-with-their-stream) both follow this protocol. Where the bytes live at scale is open. [#14](https://github.com/JimLundin/orchestra/issues/14)
