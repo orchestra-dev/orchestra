@@ -92,3 +92,5 @@ Delivery publishes revision 3 with a `review` step, a `release` step and an `app
 A worker resumes run 42. One **TransitionOccurrence** consumes visit 5 under the `approved` rule and opens a new release visit. If the publisher loses its reply, the worker reconciles the same operation. When the receipt confirms B was published and the last required branch has settled, the proposed **RunClosure** records success.
 
 Suppose revision 4 adds a rework path. A new run under revision 4 can return to the same `review` step on that path. Each arrival opens a new visit with its own decision history. Run 42 stays explainable under revision 3. [Follow the review and its evidence](workflow-plugins.md)
+
+A project can declare which transitions between revisions it permits. OpenShift, PostgreSQL and Camunda document how conditional updates, indirect routes and pending work affect that decision. [Allowed transitions between revisions](research/version-transitions.md)
