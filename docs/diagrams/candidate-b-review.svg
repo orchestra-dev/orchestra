@@ -100,7 +100,7 @@
   <g id="source" data-chapter="read decide">
     <rect x="376" y="456" width="234" height="86" class="record evidence"/>
     <text x="391" y="485" class="title">Teams reply v2</text>
-    <text x="391" y="511" class="body">“I approve candidate B.”</text>
+    <text x="391" y="511" class="body">"I approve candidate B."</text>
     <text x="391" y="532" class="caption">Captured by the connector</text>
     <path d="M482 543v36h228v26" class="flow"/>
     <text x="590" y="568" text-anchor="middle" class="edge">Agent reads via Orchestra</text>
