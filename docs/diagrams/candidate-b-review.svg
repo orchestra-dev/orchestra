@@ -5,7 +5,7 @@
     A Teams connector captures the owner's reply. Through Orchestra a review agent reads the observation
     and records that it supports the claim that the owner approved B. The visit and the claim identify
     the same candidate. A reviewer with a current grant submits a decision whose assessment cites that
-    interpretation. The workflow runtime reads the outbox and wakes the run. The shell confirms the
+    interpretation. The shell reads the outbox and asks the workflow runtime to wake the run. The shell confirms the
     transition, opens the release visit and dispatches to the provider bound to publish@2. The workspace can distinguish an open visit from a confirmed publication.</desc>
   <defs>
     <style>

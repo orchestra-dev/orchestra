@@ -8,6 +8,8 @@ The user can inspect the evidence behind a result, add instructions, answer a sp
 
 From a finding, an authorized reviewer can open the cited tool result, inspect the call and the source revision it read, then see where the agent used it in the conversation. The app reads the full committed session log, including user inputs, model responses, tool calls, results and errors. Exact references connect those entries to the work item, attempt, evidence and decision. The reviewer can still inspect the record while the runner is offline. Any agent runner provider must therefore write each of these entries through the session port, which records them in storage. Its own checkpoints are its private state. The evidence access rules also cover sensitive content quoted in a tool response or transcript. How a session record carries the access of the protected content it derived from is open. [#11](https://github.com/JimLundin/orchestra/issues/11)
 
+A question suspends a turn. The browser commits the user's answer against that question. The resumed session keeps the same session, attempt and submission identities, even on a fresh runner process. A repeated request for an external effect uses the original operation key to recover its receipt. When the provider outcome is uncertain, the attempt stays unresolved. A stop request prevents the stopped attempt from publishing further results. Before resuming, the runner checks access to protected context again.
+
 | What has an identity? | Why it matters |
 | --- | --- |
 | The named agent | Its actor identity carries project grants. A person can ask the same agent to work on several items. |
@@ -15,7 +17,7 @@ From a finding, an authorized reviewer can open the cited tool result, inspect t
 | The agent session | The runner hosts the conversation and executes model turns and tool calls. A session waiting for Jim's answer can release compute. A resumed session still acts under current grants. |
 | The workflow run | Its pinned release determines which steps and decisions can advance the work. A run can call several agents or wait on a person. It retains the result and its citations after an agent session ends. |
 
-Orchestra runs project agents so that a user can assign work and follow it to a decision without any other agent application. The user can complete the work above entirely in Orchestra. An organization may also allow agents that it runs elsewhere to act through an approved MCP interface, as an optional route. The project can expose particular commands and bind an external identity to an actor. The external agent acts under its own grants or a recorded delegation. Each call goes through the same authorization and evidence checks as actions from the app. [Actor model](#people-and-agents-as-actors) · [Agent runner](stack.md#plugins-and-agent-execution)
+Orchestra runs project agents so that a user can assign work and follow it to a decision without any other agent application. The user can complete the work above entirely in Orchestra. An organization may also allow agents that it runs elsewhere to act through an approved MCP interface, as an optional route. The project can expose particular commands and bind an external identity to an actor. The external agent acts under its own grants or a recorded delegation. Each call goes through the same authorization and evidence checks as actions from the app. [Actor model](#people-and-agents-as-actors) · [Agent runner](stack.md#capabilities-and-plugins)
 
 ## People and agents as actors
 
