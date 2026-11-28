@@ -1,6 +1,6 @@
 # Scaling past one primary
 
-The pilot runs one PostgreSQL primary with no replicas. [PostgreSQL storage](storage.md) describes it. This document collects the design and trials for more than one writer. Citus distributes stream history across writers, StackGres manages the PostgreSQL groups and K3s schedules the pods. The steps below are in the order a deployment takes them. When to take each step is not decided yet. [Measured results](verification/README.md)
+The pilot runs one PostgreSQL primary with no replicas. [PostgreSQL storage](storage.md) describes it. This document collects the design and trials for more than one writer. Citus distributes stream history across writers, StackGres manages the PostgreSQL groups and K3s schedules the pods. The steps below are in the order a deployment takes them. When to take each step is not decided yet. [Scaling results](verification/README.md#scaling-past-one-primary)
 
 ## 1. Key history by stream ID
 
@@ -29,7 +29,7 @@ flowchart TD
     source -.->|replicate B's shards| replica["Optional standby for B"]
 ```
 
-When an approval on A cites a report on B, the core checks current access and requests the exact revision from its owner through the coordinator. A stores the citation. A cross-writer read requires no local copy of B's history. A standby replays one primary's changes for failover or eligible reads. Choose the number of standbys separately for each writer and protect the coordinator according to the required availability. A lagging replica cannot establish a current grant. [Cross-writer read and restore results](verification/README.md) · [Citus worker recovery](https://docs.citusdata.com/en/stable/admin_guide/cluster_management.html#worker-node-failures)
+When an approval on A cites a report on B, the core checks current access and requests the exact revision from its owner through the coordinator. A stores the citation. A cross-writer read requires no local copy of B's history. A standby replays one primary's changes for failover or eligible reads. Choose the number of standbys separately for each writer and protect the coordinator according to the required availability. A lagging replica cannot establish a current grant. [Cross-writer read and restore results](verification/README.md#scaling-past-one-primary) · [Citus worker recovery](https://docs.citusdata.com/en/stable/admin_guide/cluster_management.html#worker-node-failures)
 
 ## 4. Check constraints across writers
 
@@ -37,7 +37,7 @@ The rules the pilot database enforces must still hold when a target or a shared 
 
 ## 5. Move binary evidence with its stream
 
-For bytes that must move with a Citus stream, the verified layout uses ordered PostgreSQL `bytea` chunks keyed by stream, artifact and ordinal. Stage the chunks privately, verify length and digest, then publish the manifest. Packaging `pgs3` on StackGres and moving its own objects with a shard remain open. [Binary trials](verification/README.md)
+For bytes that must move with a Citus stream, the verified layout uses ordered PostgreSQL `bytea` chunks keyed by stream, artifact and ordinal. Stage the chunks privately, verify length and digest, then publish the manifest. Packaging `pgs3` on StackGres and moving its own objects with a shard remain open. [Binary trials](verification/README.md#scaling-past-one-primary)
 
 ## 6. Deploy and recover the cluster
 
