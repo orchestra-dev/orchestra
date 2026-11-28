@@ -1,5 +1,19 @@
 # How four models represent the same test report
 
+## Do the other projects use five core entities?
+
+No. Five is Orchestra's count of logical storage concepts. `Project` scopes work, `Stream` orders a history, `Record` identifies an exact revision or occurrence, `Reference` connects exact records, and `Reservation` enforces scoped uniqueness. An assessment and an agent's tool result are two domain types that both use `Record`. The partitioned trial already represents one logical record using a directory and a history table. [Orchestra schema](../software-factory-model.dbml) · [Physical partitioning](../software-factory-locality.md#partitioned-record-storage-in-postgresql)
+
+| System inspected | How the implementation divides storage |
+| --- | --- |
+| HASH | Stable entity IDs, editions, temporal metadata and edges have separate tables. Dedicated tables describe data types, property types and entity types. An ordinary link endpoint identifies a continuing entity. [Identity and history](https://github.com/hashintel/hash/blob/69b3b939280bf7bc491e9be92ff558f54d684222/libs/%40local/graph/postgres-store/postgres_migrations/V8__knowledge_tables.sql#L1-L29) · [Ontology tables](https://github.com/hashintel/hash/blob/69b3b939280bf7bc491e9be92ff558f54d684222/libs/%40local/graph/postgres-store/postgres_migrations/V6__ontology_types.sql#L1-L14) · [Edges](https://github.com/hashintel/hash/blob/69b3b939280bf7bc491e9be92ff558f54d684222/libs/%40local/graph/postgres-store/postgres_migrations/V48__unified_entity_edges.sql#L9-L39) |
+| AiiDA 2.9.4 | Process and data nodes share a typed node table. Typed links connect them. I counted ten named table mappings in the PostgreSQL ORM model directory, including users, computers, groups and group membership. [PostgreSQL model directory](https://github.com/aiidateam/aiida-core/tree/v2.9.4/src/aiida/storage/psql_dos/models) · [Node and link models](https://github.com/aiidateam/aiida-core/blob/v2.9.4/src/aiida/storage/psql_dos/models/node.py) |
+| DataHub 1.9.1 | I counted 72 domain entity types in its bundled registry. Ordinary metadata for many of them shares one relational table keyed by entity URN, aspect and version. Graph and search indexes serve other queries. The registry count describes the catalog vocabulary. [Entity registry](https://github.com/datahub-project/datahub/blob/v1.9.1/metadata-models/src/main/resources/entity-registry.yml) · [Aspect table](https://github.com/datahub-project/datahub/blob/v1.9.1/metadata-io/src/main/java/com/linkedin/metadata/entity/ebean/EbeanAspectV2.java#L22-L48) · [Graph reads](https://github.com/datahub-project/datahub/blob/v1.9.1/docs/architecture/metadata-serving.md) |
+
+These precedents support sharing record storage across many domain types and adding physical structures for particular queries or constraints. Orchestra's five logical concepts remain a design choice. In particular, the reason to keep `Reservation` is that concurrent retries of one operation must resolve to the same owner. [Reservation example](../software-factory-data-model.md#why-the-other-tables-exist)
+
+## One report, two reviewers
+
 An agent checks dataset release candidate B. Report R1 says all eight executed checks passed and lists a suite it skipped. A reviewer reads R1 as supporting the claim that B met the release criterion, and approves B. The next day another reviewer notices that the skipped suite was required. Both reviewers saw the same bytes. What can each model tell us about the result and the decision?
 
 | Model | What has an identity? | How it represents the report and its use |
