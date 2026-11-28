@@ -21,7 +21,7 @@ Table Record {
   type_id uuid [not null, ref: > Record.id]
   recorded_at timestamptz [not null]
   access_ref text [not null]
-  value json [not null]
+  value jsonb [not null]
   indexes { (stream_id, position) [unique] }
   checks { `position >= 1` }
 }
