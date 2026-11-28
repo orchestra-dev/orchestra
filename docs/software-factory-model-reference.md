@@ -94,12 +94,28 @@ A retry can supply `run-42`, `complete-visit` and `visit-5` even if it never rec
 
 ## Definition format
 
-**Workflow definitions are JSON documents validated with JSON Schema Draft 2020-12.** The browser graph editor, agents and authors editing files can submit the same document. Version 1 covers the wait, invoke and approval constructs in the Delivery example. [Release definition](examples/workflow-authoring/release.json) · [Workflow schema v1](examples/workflow-authoring/workflow-v1.schema.json)
+**Workflow definitions are JSON documents. Orchestra uses the latest published JSON Schema dialect as the basis for a versioned authoring profile.** On 28 November 2026 the official specification lists Draft 2020-12 as current and labels its successor unreleased. Profile v1 pins the 2020-12 dialect URI. A later dialect or a wider set of allowed keywords can be adopted in a new profile after compatibility checks. Published type revisions retain the dialect and profile used to admit them. [Current specification](https://json-schema.org/specification) · [Dialect identification](https://json-schema.org/draft/2020-12/json-schema-core#section-8.1.1)
 
-Run the local check from the repository root.
+### Which schema features Orchestra admits
+
+The profile applies to **schemas** supplied for installation. The workflow schema applies to **definitions** submitted from the editor, an agent or a JSON file. Draft 2020-12 recommends treating unknown keywords as annotations. Orchestra rejects unsupported keywords at schema admission so an author sees an error if they use a constraint Orchestra cannot enforce. Allowed keywords keep their standard meanings. [Machine-readable profile v1](examples/workflow-authoring/schema-profile-v1.json) · [Standard keyword handling](https://json-schema.org/draft/2020-12/json-schema-core#section-4.3.1)
+
+| Profile v1 permits | Scope |
+| --- | --- |
+| `$schema`, `$id`, `$defs` | The root schema declares the pinned dialect. It can name the schema and define local reusable schemas. |
+| `type`, `const`, `enum`, `required`, `minLength`, `properties`, `propertyNames`, `additionalProperties`, `items`, `oneOf` | The shape checks used for workflow fields, maps, lists and operation variants. Boolean subschemas such as `additionalProperties: false` are allowed. |
+| `title`, `description` | Annotations for authors and editors. |
+| `$ref` | A direct reference to a named root definition, such as `#/$defs/step`. V1 accepts acyclic local references and checks every target, including those in unused definitions. Definition names use letters, digits, dots, underscores or hyphens. |
+
+Keyword checks descend through subschemas. A literal in `const` or `enum` and a field name in `properties` remain ordinary data. External references, nested dialect or base-URI changes, and additional vocabularies fail admission. The trusted profile is itself written using the full base dialect. [Meta-schemas](https://json-schema.org/draft/2020-12/json-schema-core#section-4.3.4) · [Static references](https://json-schema.org/draft/2020-12/json-schema-core#section-8.2.3.1) · [Schema loading](https://json-schema.org/draft/2020-12/json-schema-core#section-9.1.2)
+
+### How a workflow is checked
+
+The workflow schema covers the wait, invoke and approval constructs in the Delivery example. The first command checks a schema against the dialect and Orchestra's profile. The second reads a workflow definition using Orchestra's trusted workflow schema and checks its graph. [Workflow schema v1](examples/workflow-authoring/workflow-v1.schema.json) · [Release definition](examples/workflow-authoring/release.json)
 
 ```sh
 cd docs/examples/workflow-authoring
+uv run validate.py --check-schema workflow-v1.schema.json
 uv run validate.py release.json
 ```
 

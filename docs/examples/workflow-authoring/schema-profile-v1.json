@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:orchestra:schema-profile:v1",
+  "title": "Orchestra schema admission profile v1",
+  "description": "Additional constraints on schemas authored for Orchestra. The trusted checker also validates standard keyword syntax and local reference targets.",
+  "type": "object",
+  "required": ["$schema"],
+  "$ref": "#/$defs/keywords",
+  "properties": {
+    "$schema": { "const": "https://json-schema.org/draft/2020-12/schema" },
+    "$id": { "type": "string" },
+    "$defs": {
+      "$ref": "#/$defs/schemaMap",
+      "propertyNames": { "minLength": 1, "not": { "pattern": "[^A-Za-z0-9_.-]" } }
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "subschema": {
+      "type": ["object", "boolean"],
+      "$ref": "#/$defs/keywords",
+      "unevaluatedProperties": false
+    },
+    "schemaMap": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/subschema" }
+    },
+    "keywords": {
+      "properties": {
+        "title": true,
+        "description": true,
+        "type": true,
+        "const": true,
+        "enum": true,
+        "required": true,
+        "minLength": true,
+        "$ref": { "type": "string", "pattern": "^#/\\$defs/[A-Za-z0-9_.-]+$" },
+        "properties": { "$ref": "#/$defs/schemaMap" },
+        "items": { "$ref": "#/$defs/subschema" },
+        "propertyNames": { "$ref": "#/$defs/subschema" },
+        "additionalProperties": { "$ref": "#/$defs/subschema" },
+        "oneOf": { "type": "array", "items": { "$ref": "#/$defs/subschema" } }
+      }
+    }
+  }
+}

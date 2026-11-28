@@ -38,7 +38,7 @@ wf-3                  support       0      supports-v1
 | **Release, provider binding and activation** | A `ProjectRelease` is a typed `Record`. Its `route.request` reference targets `wf-3`. Its binding references select binding records that pin contract, provider revision and configuration. A `ProjectActivation` is a record in the project's activation stream pointing to that release. The newest committed activation governs new admissions. |
 | **Event that starts work** | In the proposed trigger design, the release references a versioned trigger binding. Its value contains the event match and brief mapping. Named references identify its source configuration and acting identity. An arriving delivery is a separate occurrence. The actor needs a current start grant for it to cause admission. |
 
-The type record declares legal fields and reference roles. Publication validates the graph, including that each rule endpoint names a step in the same revision. The interpreter supplies the behavior of `wait`, `invoke` and rule evaluation. A plugin implements the bound capability through Orchestra's contract. [Authoring example and validation](software-factory-model-reference.md#definition-format)
+The type record declares legal fields and reference roles. Its schema is admitted under a pinned JSON Schema dialect and Orchestra profile. The workflow publisher then checks the graph, including that each rule endpoint names a step in the same revision. The interpreter supplies the behavior of `wait`, `invoke` and rule evaluation. A plugin implements the bound capability through Orchestra's contract. [Authoring profile and validation](software-factory-model-reference.md#definition-format)
 
 ### What execution writes
 
