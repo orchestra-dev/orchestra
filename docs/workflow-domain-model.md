@@ -10,7 +10,7 @@ Delivery is a `Project`. Its workflow and each run have distinct `Stream` identi
 
 ### What publication writes
 
-A graph editor and the CUE authoring trial can both supply this representation of Delivery's revision 3 to the publisher. The short IDs stand for exact record or stream IDs. The rule's `inputs` and `outputs` address step keys inside this revision. Each role used by the rule or an invoke step resolves through a separate reference row. [Checked CUE example](software-factory-model-reference.md#definition-format)
+A graph editor and an author editing JSON can supply the same workflow definition to the publisher. This is its storage representation for Delivery's revision 3. The short IDs stand for exact record or stream IDs. The rule's `inputs` and `outputs` address step keys inside this revision. Each role used by the rule or an invoke step resolves through a separate reference row. [JSON Schema and checked example](software-factory-model-reference.md#definition-format)
 
 ```text
 Project  delivery

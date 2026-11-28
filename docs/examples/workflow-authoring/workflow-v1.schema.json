@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:orchestra:workflow-authoring:v1",
+  "title": "Orchestra workflow definition v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "value", "references"],
+  "properties": {
+    "type": { "const": "workflow" },
+    "value": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["steps", "rules"],
+      "properties": {
+        "steps": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/name" },
+          "additionalProperties": { "$ref": "#/$defs/step" }
+        },
+        "rules": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/name" },
+          "additionalProperties": { "$ref": "#/$defs/rule" }
+        }
+      }
+    },
+    "references": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "name": { "type": "string", "minLength": 1 },
+    "step": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["operation"],
+          "properties": { "operation": { "const": "wait" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["operation", "contract_role"],
+          "properties": {
+            "operation": { "const": "invoke" },
+            "contract_role": { "$ref": "#/$defs/name" }
+          }
+        }
+      ]
+    },
+    "endpoints": { "type": "array", "items": { "$ref": "#/$defs/name" } },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputs", "outputs", "when", "required_action"],
+      "properties": {
+        "inputs": { "$ref": "#/$defs/endpoints" },
+        "outputs": { "$ref": "#/$defs/endpoints" },
+        "when": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["predicate_role", "stance_role", "subject"],
+          "properties": {
+            "predicate_role": { "$ref": "#/$defs/name" },
+            "stance_role": { "$ref": "#/$defs/name" },
+            "subject": { "const": "expected" }
+          }
+        },
+        "required_action": { "$ref": "#/$defs/name" }
+      }
+    }
+  }
+}

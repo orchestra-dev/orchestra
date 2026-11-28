@@ -22,24 +22,29 @@ The two components use records with different lifetimes. **Definitions** describ
 | The observations a decision requires, which subject and revision they must concern, and which role may accept the outcome | Evaluation of typed conditions against recorded evidence, enforcement of current grants and a record of the rule and citations used. |
 | Capability contracts and project bindings to sources, workers and verifiers | Dispatch to installed providers, validation of their results and reconciliation of external effects. |
 
-For example, a project could author this fragment of a definition release. The names and YAML syntax illustrate the semantics. A form or graph editor could produce the same definition.
+A project release can route work kinds to different workflow and policy revisions. This JSON fragment illustrates release configuration. Individual workflow definitions have their own [versioned JSON Schema](examples/workflow-authoring/workflow-v1.schema.json).
 
-```yaml
-work_kinds:
-  defect_fix:
-    workflow: change-delivery@3
-    policies:
-      release: owner-reviewed@2
-  investigation:
-    workflow: investigation@2
-    policies:
-      close: cited-finding@1
-
-policies:
-  owner-reviewed@2:
-    all:
-      - check_passed: {check: regression@1, subject: candidate.revision}
-      - approval: {role: service-owner, subject: candidate.revision}
+```json
+{
+  "work_kinds": {
+    "defect_fix": {
+      "workflow": "change-delivery@3",
+      "policies": { "release": "owner-reviewed@2" }
+    },
+    "investigation": {
+      "workflow": "investigation@2",
+      "policies": { "close": "cited-finding@1" }
+    }
+  },
+  "policies": {
+    "owner-reviewed@2": {
+      "all": [
+        { "check_passed": { "check": "regression@1", "subject": "candidate.revision" } },
+        { "approval": { "role": "service-owner", "subject": "candidate.revision" } }
+      ]
+    }
+  }
+}
 ```
 
 The delivery workflow declares a policy named `release`. When it reaches that decision, the factory resolves the policy against the run's pinned definition release. A passing check for commit A and an approval for commit B leave the decision open. A second project can bind the same workflow to a different release policy. An investigation can finish with a cited finding under its own workflow.
