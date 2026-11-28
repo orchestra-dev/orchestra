@@ -4,6 +4,8 @@ Orchestra proposes one PostgreSQL model for workflows, evidence and decisions. A
 
 ## What other implementations encountered
 
+The same test report can describe an entity's properties, the output of a calculation, a check's latest evaluation or the grounds for a review decision. [Worked comparison of the evidence models](evidence-models.md)
+
 | Implementation | What it shares with Orchestra | What the maintainers found |
 | --- | --- | --- |
 | **HASH** | People and agents work with a typed graph. PostgreSQL holds stable entity IDs, separately identified JSONB editions and indexed links. HASH's link endpoints identify continuing entities. An Orchestra citation identifies an exact record. [Application](https://github.com/hashintel/hash/blob/69b3b939280bf7bc491e9be92ff558f54d684222/README.md#L31-L37) · [Editions](https://github.com/hashintel/hash/blob/69b3b939280bf7bc491e9be92ff558f54d684222/libs/%40local/graph/postgres-store/postgres_migrations/V8__knowledge_tables.sql#L1-L29) · [Endpoints](https://github.com/hashintel/hash/blob/69b3b939280bf7bc491e9be92ff558f54d684222/libs/%40local/graph/postgres-store/postgres_migrations/V48__unified_entity_edges.sql#L9-L39) | In 2026 the team reproduced a slow creation-time sort on 700,000 seeded entities. They filtered and sorted keys first, then fetched full records for the page. Their table endpoint also stopped fetching edges and schemas the screen never displayed. It still enforces permissions. [Sort incident](https://github.com/hashintel/hash/pull/9048) · [Table endpoint](https://github.com/hashintel/hash/pull/9094) |
