@@ -11,6 +11,12 @@ Start the application pilot on one PostgreSQL 18 primary. Keep the API, workflow
 | YugabyteDB YSQL | A transaction can span tablets whose writable leaders live on different nodes. A replication factor of three can tolerate one independent node failure. The released Absurd schema and worker ran on YSQL in our trial. | Replicated writes wait for a majority and consume replica storage. Test leader loss during an approval, transaction retries and restore from an exported backup on three hosts. The tested image listed pgvector and pg_cron, but had no pg_jsonschema entry. [Distributed transactions](https://docs.yugabyte.com/stable/architecture/transactions/distributed-txns/) · [Replication](https://docs.yugabyte.com/stable/architecture/docdb-replication/replication/) · [Snapshots and backup](https://docs.yugabyte.com/stable/manage/backup-restore/snapshot-ysql/) |
 | PostgreSQL + separate workflow service | An independent engine can own scheduling, wait state and worker availability. Flowable and Conductor both ran Orchestra's release example. | The decision transaction needs a durable outgoing command. A relay can send it twice after a crash. The consumer must deduplicate, and recovery must reconcile both systems. [Orchestra engine trials](workflow-engine-comparison.md) · [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) |
 
+### What YugabyteDB would change
+
+YugabyteDB is a self-hostable distributed SQL database. Its PostgreSQL-compatible SQL interface is called YSQL. It splits tables into pieces called *tablets*. Each tablet has a leader that accepts writes, and different machines can lead different tablets. With three replicas per tablet on three independent hosts, a majority can elect a new leader and keep the data writable after one host fails. Replication adds storage cost and time to acknowledge a write. [Distributed SQL transactions](https://docs.yugabyte.com/stable/architecture/transactions/distributed-txns/) · [Leaders, replicas and failures](https://docs.yugabyte.com/stable/architecture/docdb-replication/replication/)
+
+We considered it because Orchestra wants an approval on one writer to cite evidence on another and may need to continue through a writer-host failure. YugabyteDB combines distributed transactions with automatic leader election. PostgreSQL with Citus can also cover a writer failure by provisioning a standby for that writer. The earlier two-writer Citus restore trial had no standbys. Our one-node YugabyteDB trial exercised the actual workflow package and its atomic wakeup. It leaves host failover, tail latency and PostgreSQL plugin compatibility to test. Stream count alone gives us no reason to switch. [Citus topology and restore trial](../software-factory-postgres.md#restoring-an-approval-across-writers) · [Observed results](storage-architecture-observations.json)
+
 ## What we tried on 28 November 2026
 
 | Test | Observed result |
@@ -21,6 +27,31 @@ Start the application pilot on one PostgreSQL 18 primary. Keep the API, workflow
 | YugabyteDB 2026.1.3.1, one node | Absurd 0.5.1 installed and parked a task. Rolling back a Drizzle decision and its bound SDK wakeup left zero decisions and the task sleeping. After commit a new worker poll completed the task with the exact decision ID. Distributed failover and the full extension set remain untested. |
 
 The single-database comparison used eight connections, Kysely-generated operations and a local Turso file. The YugabyteDB test used the actual Absurd SDK. Hosted Turso, offline conflict resolution and replicated YugabyteDB performance remain unmeasured. [Captured observations](storage-architecture-observations.json) · [Trial fixtures](storage-architecture-fixtures.zip)
+
+## How many streams would the organisation create?
+
+For **50 people and 50 named agents**, the middle planning scenario creates **316 streams and appends 3,111 logical records per workday**. The repository gives us examples of the work and evidence. Its trials give us synthetic bursts. The frequencies below are assumptions we can replace with pilot counts. [Editable estimate](stream-workload-estimate.xlsx) · [Workflow examples](../software-factory-foundations.md#processes-and-policy-as-data) · [Scoring runs](../software-factory-model-reference.md#scoring-as-a-workflow) · [Evidence sources](knowledge-gathering.md#how-sources-plug-in)
+
+| Work or evidence | Assumed starts per workday | New streams per start | Records per start | New streams per day | Records per day |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Change delivery, including review and release | 10 | 7 | 87 | 70 | 870 |
+| Standalone agent investigation with a cited finding | 30 | 5 | 57 | 150 | 1,710 |
+| Independent scoring run, two per delivery | 20 | 2 | 12 | 40 | 240 |
+| Procurement onboarding | 1 | 6 | 41 | 6 | 41 |
+| Additional connector traffic across ten project feeds | 50 new threads and 200 replies or edits | | | 50 | 250 |
+| **Total** | **61 workflow runs** | | | **316** | **3,111** |
+
+One **change delivery** illustrates the count. We assumed a new work item, one run, two agent sessions and three new evidence histories: a pull request, a CI check run and a deployment report. That yields seven streams. Its 87 records comprise one brief, 18 run events, 30 entries in each agent session and eight evidence records. A new document revision appends to its document stream. Three reviewers citing it create no new document streams.
+
+The investigation assumes one work item, one run, one session and two new source histories, such as a Teams thread and a SharePoint document. The scoring plugin reuses the work item and creates one run and one grade-report stream. Onboarding assumes one work item, one run, one session and three new document or correspondence histories. Only first-seen sources count, including in the connector row. The model assigns one stream per session and one per captured thread. A resumed session, a repeated delivery and a second citation reuse existing identities. The worksheet exposes the separate run-event, session-entry and evidence counts for each workflow. [Session model](../software-factory-application-model.md#working-with-an-agent-in-orchestra) · [Run and document identities](../software-factory-model-reference.md#record-definitions)
+
+**Growth and frequency.** Holding demand constant for 250 workdays gives **79,000 new streams and 777,750 records per year**. Add the starting inventory to those annual additions. For ten projects, the 50 people, 50 named agents and ten activation streams already account for 110 histories before counting definitions, connectors and previously captured sources. Across an eight-hour day the estimate averages 40 new streams and 389 record appends per hour. It counts logical records. References, reservations, queue operations, indexes, WAL and binary chunks generate additional database work. Artifact byte volume depends on revision size and upload frequency.
+
+Halving or doubling the assumed workflow starts while holding the additional connector traffic fixed gives **183 to 582 new streams per workday**.
+
+**Agent activity can dominate record volume.** This scenario starts 51 sessions per day across 50 agents. If instead all 50 agents make one tool call every five seconds for four hours, call and result alone contribute **288,000 session records per day**, or **20 per second** while active. All can append to sessions that already exist. Source collection has its own clock: ten established telemetry feeds retaining one observation per minute around the clock add **14,400 records per calendar day** in those same ten histories.
+
+For the first pilot week, count admitted runs by workflow, new sessions and first-seen source IDs separately from revisions. Capture session entries per active agent-hour, the busiest minute per stream and the bytes of uploaded document revisions. Those measurements calibrate the workload for the writer comparison below.
 
 ## Does the pilot already need two writers?
 

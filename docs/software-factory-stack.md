@@ -22,6 +22,8 @@ Define operations for admitting a run, deciding a visit, appending a session bat
 
 ### What would establish sufficient capacity
 
+The [workflow and evidence estimate](research/storage-architecture-trials.md#how-many-streams-would-the-organisation-create) budgets 316 new streams and about 3,100 logical records for a workday with 61 workflow starts and ten selected project feeds. Its assumptions are editable. Use active agent time and source revision frequency to size bursts.
+
 Use 50 active agents as a **trial scenario**. Run the same workload with most agents waiting for people or providers, then with 50 agents finishing tool calls together. Record the tool-result bytes entering PostgreSQL as well as the count of committed entries. For example, 50 active agents producing a durable result every five seconds generate ten results per second before messages, tool calls and workflow events. Payload size and duty cycle determine how much storage and write bandwidth that consumes.
 
 Compare the five-table baseline, the split record directory with ordinary tables, and the same split with hash partitions. The middle case isolates the cost of the extra directory write and lookup. Hold hardware, retained history and offered traffic fixed. Measure append throughput, p95/p99 approval and citation latency, index bytes, and lock waits with traffic spread across streams and concentrated on one run. Include the reverse lookup for a frequently cited source. [Partitioned record layout](software-factory-locality.md#partitioned-record-storage-in-postgresql)
