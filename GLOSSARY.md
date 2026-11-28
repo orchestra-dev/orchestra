@@ -5,7 +5,7 @@ Orchestra runs project agents and the workflows in which people and agents parti
 ## Core
 
 The pure part of Orchestra that decides. Given a workflow revision, open visits, grants and cited records, it accepts or refuses a command and says what to commit or dispatch. It checks authority, citations and published workflows.
-_Avoid_: factory, interpreter, publisher
+_Avoid_: factory, publisher
 
 ## Shell
 

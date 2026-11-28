@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
-  <title id="title">One release review, from Jim's brief to the publisher's receipt</title>
+  <title id="title">One release review, from Jim's brief to the publication receipt</title>
   <desc id="desc">Solid arrows trace work through run 42. Dashed arrows follow exact record references.
     The run pins Delivery's activation and workflow revision 3. Its review visit expects candidate B.
     A Teams connector captures the owner's reply. Through Orchestra a review agent reads the observation
     and records that it supports the claim that the owner approved B. The visit and the claim identify
     the same candidate. A reviewer with a current grant submits a decision whose assessment cites that
-    interpretation. The runtime confirms the transition, opens the release visit and dispatches the
-    pinned publisher. The workspace can distinguish an open visit from a confirmed publication.</desc>
+    interpretation. The workflow runtime reads the outbox and wakes the run. The shell confirms the
+    transition, opens the release visit and dispatches to the provider bound to publish@2. The workspace can distinguish an open visit from a confirmed publication.</desc>
   <defs>
     <style>
       text { font-family:"Source Sans 3","Segoe UI",Arial,sans-serif; fill:#16323f; }
@@ -113,9 +113,9 @@
     <path d="M692 499h-81" class="ref"/>
     <text x="651" y="487" text-anchor="middle" class="ref-label">source</text>
   </g>
-  <g id="evidence" data-chapter="read decide">
+  <g id="interpretation" data-chapter="read decide">
     <rect x="693" y="606" width="267" height="89" class="record evidence"/>
-    <text x="708" y="635" class="title">Evidence record</text>
+    <text x="708" y="635" class="title">Interpretation</text>
     <text x="708" y="661" class="body">Interpreter · review agent</text>
     <text x="708" y="684" class="body">Stance · supports@1</text>
     <path d="M752 605v-62" class="ref"/>
@@ -135,7 +135,7 @@
     <rect x="24" y="606" width="294" height="89" class="record run"/>
     <text x="40" y="635" class="title">Decision committed</text>
     <text x="40" y="661" class="body">Review visit · reviewer · grant</text>
-    <text x="40" y="684" class="caption">Citations and wakeup commit here.</text>
+    <text x="40" y="684" class="caption">Citations and outbox commit here.</text>
     <path d="M319 651h91" class="ref"/>
     <text x="365" y="639" text-anchor="middle" class="ref-label">assessment</text>
   </g>
@@ -155,9 +155,9 @@
     <path d="M600 810h92" class="flow"/>
     <text x="646" y="798" text-anchor="middle" class="edge">dispatch</text>
   </g>
-  <g id="publisher" data-chapter="publish">
+  <g id="provider" data-chapter="publish">
     <rect x="693" y="768" width="267" height="82" class="record config"/>
-    <text x="708" y="800" class="title">Bound publisher</text>
+    <text x="708" y="800" class="title">Bound provider</text>
     <text x="708" y="828" class="body">Attempt for B · operation key</text>
     <path d="M739 851v52" class="flow"/>
     <text x="752" y="881" class="edge">returns a receipt</text>

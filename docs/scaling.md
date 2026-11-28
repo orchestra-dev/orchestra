@@ -22,7 +22,7 @@ Each stream has one writable owner. Its counter, records and outgoing references
 
 ```mermaid
 flowchart TD
-    app["Browser, agent or plugin"] --> core["Orchestra contract and typed storage adapter"]
+    app["Browser, agent or plugin"] --> core["Shell and storage provider"]
     core --> router["Citus coordinator"]
     router -->|run stream| run["Writer A · decision and citations"]
     router -->|evidence stream| source["Writer B · exact report revision"]

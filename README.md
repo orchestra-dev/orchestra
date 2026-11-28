@@ -2,7 +2,7 @@
 
 Orchestra is a platform where people direct project agents and review their work. A project defines an agent's instructions, model and tools. A workflow determines who may act. A reviewer can follow a decision to the exact tool result or source revision it relied on, even after the agent stops.
 
-![People, agents and connectors use the same Orchestra contract. The shell invokes providers and commits the pure core's decisions through typed adapters.](docs/diagrams/workflow-plugins.svg)
+![The core decides. The shell loads its inputs through ports, commits its decisions and dispatches attempts to the provider bound to each port.](docs/diagrams/parts.svg)
 
 | Design | Where to read |
 | --- | --- |

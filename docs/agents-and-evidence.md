@@ -33,14 +33,14 @@ Suppose a visit asks for a review of B and the only passing check concerns A. Ei
 
 ## Evidence access
 
-A Finance employee posts a Teams message. The Office 365 connector records it. Later, a review workflow asks to read it on behalf of another employee. The factory needs three distinct facts.
+A Finance employee posts a Teams message. The Office 365 connector records it. Later, a review workflow asks to read it on behalf of another employee. The core needs three distinct facts.
 
 | Question | How the model answers it |
 | --- | --- |
 | Where did the evidence come from? | The observation identifies the source connection, the message and the captured revision. It records the source author when known. |
-| Who put it in the log? | At append, the factory checks the connector's grant to write to the stream. It stamps a `recorded_by` reference to the authenticated connector's actor record. That reference survives a change of host. |
+| Who put it in the log? | At append, the core checks the connector's grant to write to the stream. The shell stamps a `recorded_by` reference to the authenticated connector's actor record. That reference survives a change of host. |
 | Who can use it now? | The observation's existing `access_ref` identifies the authority and protected resource whose current permissions apply. For this message, the reference identifies the Office 365 connection and source item. The `access_ref` format and its resolver are open. [#11](https://github.com/JimLundin/orchestra/issues/11) |
 
-Give consumers one evidence access contract. A consumer can search for evidence or read an exact record under an effective identity. The factory checks both the run's grant and the effective identity's current access to the resource. For delegated work, that identity is the employee on whose behalf the run acts. A scheduled workflow can use its own explicitly granted service identity. The connector's collection grant alone authorizes neither reader. Reading the current grant from the append-only history is open. [#7](https://github.com/JimLundin/orchestra/issues/7)
+Give consumers one evidence access contract. A consumer can search for evidence or read an exact record under an effective identity. The core checks both the run's grant and the effective identity's current access to the resource. For delegated work, that identity is the employee on whose behalf the run acts. A scheduled workflow can use its own explicitly granted service identity. The connector's collection grant alone authorizes neither reader. Reading the current grant from the append-only history is open. [#7](https://github.com/JimLundin/orchestra/issues/7)
 
 For the first source connector, perform a live access check under the effective reader's identity before disclosing the captured revision. Treat a denied grant, an inaccessible revision or an unavailable authority as grounds to withhold protected material, including snippets, summaries and quoted text in a transcript. A revoked grant also applies on resume. A restored copy of an earlier grant cannot reauthorize access. The Teams connector still needs a live-tenant revocation test. [Microsoft Graph delegated access](https://learn.microsoft.com/en-us/graph/auth/auth-concepts#delegated-access-access-on-behalf-of-a-user)

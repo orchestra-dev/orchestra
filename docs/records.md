@@ -36,7 +36,7 @@ A stream gives one history a stable address. The release workflow's revisions fo
 | **Stream.name** | `runs/42` | The full lookup name within the project. The database enforces uniqueness on `(project_id, name)`. |
 | **Stream.last_position** | `7` | The position of the last committed append. It starts at 0 for an empty stream. The writer increments it in the same transaction that inserts the next record. |
 
-A name can be a single word or contain several segments, such as `workflows/security/release`. The factory looks up the whole string. Slashes are a naming convention. Access rules apply independently of prefixes.
+A name can be a single word or contain several segments, such as `workflows/security/release`. The shell looks up the whole string. Slashes are a naming convention. Access rules apply independently of prefixes.
 
 Engineering preparing a change, Security approving it and Operations deploying it all produce records in the same run history. Its ID and its lookup name remain stable through those handoffs.
 
@@ -47,9 +47,9 @@ Engineering preparing a change, Security approving it and Operations deploying i
 | **Record.id** | `assessment-2` | The identity of this exact assessment. Another decision can cite it later. |
 | **Record.stream_id** | `run-42` | The history to which the assessment belongs. |
 | **Record.position** | `7` | The number assigned to this record when the writer incremented the stream counter. Its position stays fixed as the counter advances. Causal references explain which earlier events it depends on. |
-| **Record.type_id** | `assessment-type-v1` | The ID of the record defining this version of an assessment. Its schema tells the factory which fields and outgoing roles to accept, including `outcome` and `cites`. |
-| **Record.recorded_at** | `2026-11-26 14:06 UTC` | When the factory recorded the assessment. An observation can separately preserve the time the source sent a message. |
-| **Record.access_ref** | A reference to Engineering's access rules | What the factory consults to check the reader's current access. The schema declares a text field. The format, resolver and handling of source permission changes are open. [#11](https://github.com/JimLundin/orchestra/issues/11) The factory must verify permission when it uses the record. |
+| **Record.type_id** | `assessment-type-v1` | The ID of the record defining this version of an assessment. Its schema tells the core which fields and outgoing roles to accept, including `outcome` and `cites`. |
+| **Record.recorded_at** | `2026-11-26 14:06 UTC` | When the shell committed the assessment. An observation can separately preserve the time the source sent a message. |
+| **Record.access_ref** | A reference to Engineering's access rules | What the core consults to check the reader's current access. The schema declares a text field. The format, resolver and handling of source permission changes are open. [#11](https://github.com/JimLundin/orchestra/issues/11) The core must verify permission when it uses the record. |
 | **Record.value** | `{"outcome":"met"}` | The local properties of this assessment, stored as `jsonb` and validated against its type. A project can define an assessment with a different outcome vocabulary. The citation points to another record and lives in a Reference row. |
 
 A reader bookmarks a committed position. Timestamps alone can miss an event stamped before another transaction but committed after it.
@@ -61,7 +61,7 @@ A reader bookmarks a committed position. Timestamps alone can miss an event stam
 | **Reference.record_id** | `assessment-2` | The source record where the arrow starts. |
 | **Reference.role** | `cites` | What the source says about the target. The assessment type declares this role. |
 | **Reference.ordinal** | `0` | Which slot this target occupies among this assessment's `cites` links. A second citation uses slot 1. The type determines whether their order has meaning. |
-| **Reference.target_id** | `evidence-4` | The exact record the arrow reaches, here the interpretation the assessment used. |
+| **Reference.target_id** | `interpretation-4` | The exact record the arrow reaches, here the interpretation the assessment used. |
 
 A stream position orders records in a history. An ordinal distinguishes links on one record. Assessment 2 can occupy position 7 in run 42 and have two citations at ordinals 0 and 1.
 
@@ -85,39 +85,39 @@ The following are record kinds and reference roles. A project can present them t
 | Source capture | Message revision key, content digest or protected locator | Connector scope and capture type |
 | Observation | Message passage, source time and collection details | Source capture, author, optionally the target snapshot or provider attempt |
 | Claim | Applicable time and any literal value | Exact subject snapshot, predicate revision, object snapshot when applicable |
-| Evidence | When the interpretation was made | Claim, observation, interpreter and stance revision |
+| Interpretation | When the interpretation was made | Claim, observation, interpreter and stance revision |
 | Decision and assessment | Answer, criterion outcome and rationale | Decision refers to the expected visit, grant, target and assessments. Each assessment cites the exact evidence it used. |
 | Transition | Observed occurrence key, rule key and time | Authorizing decision when present, consumed visits and opened visits through their causal links |
 
 For a concrete citation, the reference rows can look like this. Short IDs stand for immutable record IDs and each role shown occupies ordinal zero.
 
 ```text
-source record   role          target record
-decision-8      assessment    assessment-2
-assessment-2    cites         evidence-4
-evidence-4      observation   observation-9
-evidence-4      claim         claim-3
-evidence-4      stance        supports-v1
-evidence-4      interpreter   actor-6
-claim-3         subject       spec-B
-visit-5         expected      spec-B
-decision-8      visit         visit-5
-observation-9   source        teams-message-v2
+source record      role          target record
+decision-8         assessment    assessment-2
+assessment-2       cites         interpretation-4
+interpretation-4   observation   observation-9
+interpretation-4   claim         claim-3
+interpretation-4   stance        supports-v1
+interpretation-4   interpreter   actor-6
+claim-3            subject       spec-B
+visit-5            expected      spec-B
+decision-8         visit         visit-5
+observation-9      source        teams-message-v2
 ```
 
 Causality must survive forks, joins and repeated visits. For example, record `visit.opened_by` on each new visit and `transition.consumes` on a firing transition for each consumed visit. These references can be written without changing an earlier visit. Stream position orders writes within one history. It cannot establish causality across branches or streams. A stale reply remains an observation even when the expected snapshot or grant check fails.
 
-## Runtime contract
+## Workflow runtime contract
 
-Prepare a release, start an admitted run, inspect live visits, signal one exact visit and read correlated history. The runtime owns live progression. The factory owns authorization, citations and effect identity. The shell uses the workflow SDK on the transaction that persists the decision and wakeup.
+Prepare a release, start an admitted run, inspect live visits, signal one exact visit and read correlated history. The workflow runtime owns live progression. The core owns authorization, citations and effect identity. The shell appends the accepted decision, its citations and an outbox record for the wakeup in one transaction. The workflow runtime reads the outbox after commit.
 
-A visit can be authorized while still waiting. Write the decision, assessments, evidence references and completion command atomically. Reserve a key in the run scope for completion of that visit. A competing command for the same visit cannot commit under that key. A reader derives pending, confirmed, obsolete or unresolved status from the command and correlated outcome records. How a reader gets that status from the append-only history is open. [#7](https://github.com/JimLundin/orchestra/issues/7) The shell persists the durable wakeup in the same transaction as the accepted decision.
+A visit can be authorized while still waiting. Write the decision, assessments, evidence references and completion command atomically. Reserve a key in the run scope for completion of that visit. A competing command for the same visit cannot commit under that key. A reader derives pending, confirmed, obsolete or unresolved status from the command and correlated outcome records. How a reader gets that status from the append-only history is open. [#7](https://github.com/JimLundin/orchestra/issues/7) The wakeup's outbox record commits in the same transaction as the accepted decision.
 
-Before calling an external provider, reserve the operation key in a stream in the project shared by successor runs. Retries write attempts referring to that operation. If the provider applied the effect but lost the reply, reconcile using its idempotency facility or receipt lookup. A unique factory key cannot guarantee that a remote provider performed an effect once. If the outcome is ambiguous, preserve that state.
+Before calling an external provider, reserve the operation key in a stream in the project shared by successor runs. Retries write attempts referring to that operation. If the provider applied the effect but lost the reply, reconcile using its idempotency facility or receipt lookup. A reservation in Orchestra cannot guarantee that a remote provider performed an effect once. If the outcome is ambiguous, preserve that state.
 
 ## Consistency at the write boundary
 
-The typed storage adapter increments the stream's counter and inserts its records, outgoing references and applicable reservations in one transaction. A failed append rolls back the counter. Another writer to the same stream waits for a committed position. Independent streams can append concurrently.
+The storage provider increments the stream's counter and inserts its records, outgoing references and applicable reservations in one transaction. A failed append rolls back the counter. Another writer to the same stream waits for a committed position. Independent streams can append concurrently.
 
 The pilot database enforces existing targets, unique stream positions, one target per numbered role slot, and one owner per scoped key. The core enforces required role counts, target types, candidate and visit identity, actor authority and source access. A matching retry recovers the committed outcome. A conflicting request fails. A multi-writer layout must preserve these rules when a target or a shared reservation belongs to another writer. Where a reservation lives once streams have several writers is open. [#8](https://github.com/JimLundin/orchestra/issues/8) [Scaling past one primary](scaling.md#4-check-constraints-across-writers)
 
