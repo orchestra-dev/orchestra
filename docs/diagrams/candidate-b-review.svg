@@ -65,7 +65,7 @@
     <path d="M319 249h493V135" class="ref"/>
     <text x="668" y="238" text-anchor="middle" class="ref-label">pins workflow revision</text>
     <path d="M59 267v54" class="flow"/>
-    <text x="72" y="301" class="edge">worker opens a visit</text>
+    <text x="72" y="301" class="edge">shell opens a visit</text>
   </g>
   <g id="trigger" data-chapter="admit">
     <rect x="508" y="168" width="258" height="52" class="record config" stroke-dasharray="3 3"/>
@@ -141,7 +141,7 @@
   </g>
   <g id="transition" data-chapter="publish">
     <path d="M59 696v71" class="flow"/>
-    <text x="72" y="737" class="edge">worker resumes the same run</text>
+    <text x="72" y="737" class="edge">workflow runtime wakes the run</text>
     <rect x="24" y="768" width="294" height="82" class="record run"/>
     <text x="40" y="800" class="title">Confirmed transition</text>
     <text x="40" y="828" class="body">Consumes the review visit</text>

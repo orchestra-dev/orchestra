@@ -69,6 +69,8 @@ These state names are a proposed domain vocabulary. Project activation already s
 
 **Waiting is scoped to a visit.** If Security is waiting for an owner while Engineering is still running a check, both visits are open and the run can make progress. The workspace derives “waiting” for the whole run when all its remaining work is blocked. A failed attempt can still lead to a successful run under the workflow's retry rule.
 
+**A step can open more than once.** Suppose revision 4 adds a rework path. A new run under revision 4 can return to the same `review` step on that path. Each arrival opens a new visit with its own decision history. Run 42 stays explainable under revision 3.
+
 ## Authoring and publication
 
 The browser builder and agent tools submit the same typed edits. An edit names the draft revision its author saw. A valid edit can leave a draft incomplete. A stale revision or a reference to an unknown step fails the edit as a unit and returns the field that needs repair. Publishing resolves the complete graph, including entry and completion criteria, capability bindings and the actor's permissions.
@@ -81,20 +83,12 @@ The TypeScript publication check is the one checker. The schema, the profile and
 
 Each project has an activation stream. Its newest committed activation selects a prepared release. The release maps the brief's work kind to an exact workflow revision through a named reference, for example `route.request`. Missing routes prevent admission. The admission transaction reads a consistent activation and writes the run's first record and start command. The first record pins the activation, brief and workflow. A run can reference an authorized workflow published in another project.
 
-If work has a selected current brief, record the selection explicitly. The newest draft need not be the selected brief. Restoring a previous configuration for future runs appends an activation. Changing a live run's procedure creates a successor run that refers to the predecessor and the authorizing decision. Previous references remain exact.
+If work has a selected current brief, record the selection explicitly. The newest draft need not be the selected brief. Restoring a previous configuration for future runs appends an activation.
+
+Changing a live run's procedure creates a successor run that refers to the predecessor and the authorizing decision. Previous references remain exact. A project may declare an allowed transition between two exact revisions. When a transition has conditions or can be withdrawn, it can be a typed record with `from` and `to` references. An authorized handoff to a successor run can cite that relation and its predecessor. Reconcile pending external operations under their original keys before handoff. Publishing a revision leaves already-admitted runs pinned to their previous one.
 
 A person, named agent or plugin acting under a start grant can submit a brief through the admission command. Evidence intake has its own grant. In the first trial the browser starts the run and the second host submits evidence.
 
 **Proposed event trigger.** This design is open. [#6](https://github.com/JimLundin/orchestra/issues/6) A project can include a trigger binding in a release. For example, it could map a Teams review request on an approved connection to a brief of kind `request`, with the candidate revision as its subject and the source observation as its origin. The connector submits the delivery once through Orchestra's intake contract. The shell evaluates the binding under a named actor's current authority. A match requests ordinary admission through the project's work-kind route. With no matching binding, the observation remains available to authorized readers.
 
 Persist the delivery and pending trigger evaluation together. For a start, evaluate the binding and admit the run against the same activation in one transaction. Reserve the connection, delivery identity and logical trigger in project scope. Record which activation was evaluated even if no binding matched. Redelivery then recovers the recorded outcome across release changes. An expected reply uses the correlation recorded by the waiting run to signal its exact question or visit under its pinned workflow. Recheck the actor's grant, expected revision and open visit before accepting the signal. A duplicate or late reply can retain its source history without advancing the visit again.
-
-## One lifecycle in Delivery
-
-Delivery publishes revision 3 with a `review` step, a `release` step and an `approved` rule between them. An activation selects a release that routes requests to revision 3. Jim's brief for B starts run 42, which opens review visit 5. Its **Decision** identifies that visit, the expected revision, the acting reviewer and their grant. An **Assessment** on the decision cites the exact interpretation. The core checks all of these before accepting approval.
-
-A worker resumes run 42. One **TransitionOccurrence** consumes visit 5 under the `approved` rule and opens a new release visit. If the `publish@2` provider loses its reply, the worker reconciles the same operation. When the receipt confirms B was published and the last required branch has settled, the proposed **RunClosure** records success.
-
-Suppose revision 4 adds a rework path. A new run under revision 4 can return to the same `review` step on that path. Each arrival opens a new visit with its own decision history. Run 42 stays explainable under revision 3. [Follow the review and its evidence](release-example.md)
-
-A project may declare an allowed transition between two exact revisions. When a transition has conditions or can be withdrawn, it can be a typed record with `from` and `to` references. An authorized handoff to a successor run can cite that relation and its predecessor. Reconcile pending external operations under their original keys before handoff. Publishing a revision leaves already-admitted runs pinned to their previous one.
