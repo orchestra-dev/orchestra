@@ -2,13 +2,38 @@
 
 Orchestra runs project agents and the workflows in which people and agents participate. The field guide defines Project, Stream, Record, Reference and Reservation. The workflow model defines revisions, runs, visits and attempts. [Core entities](docs/records.md#record-definitions) · [Workflow entities](docs/workflow-domain-model.md)
 
+## Core
+
+The pure part of Orchestra that decides. Given a workflow revision, open visits, grants and cited records, it accepts or refuses a command and says what to commit or dispatch. It checks authority, citations and published workflows.
+_Avoid_: factory, interpreter, publisher
+
+## Shell
+
+The part of Orchestra that loads the core's inputs through ports, commits its decisions and dispatches attempts to providers.
+
+## Port
+
+A contract the core owns for work done outside it. Each port is defined by messages that can be serialized, so its provider can run in the same process or in another language.
+
+## Provider
+
+An implementation of a port. Any provider can be replaced without replacing the others.
+
 ## Capability
 
-A versioned contract for an operation that a workflow or agent may request. It defines the inputs, possible outcomes, authority and external effects.
+A port that a workflow declares and a project release binds to a provider and configuration, such as `publish@2`. A run keeps the bindings of its release.
+
+## Deployment port
+
+A port that the deployment configuration binds for every project: storage, the document store, the workflow runtime and the agent runner.
 
 ## Plugin
 
-A versioned software component that supplies one or more providers. A provider implements a capability contract. A project binding selects the provider and configuration a workflow release uses for that contract.
+A versioned package that supplies one or more providers.
+
+## Outbox
+
+The records an append writes for work that happens after commit, such as a wakeup. The workflow runtime reads them, so the commit needs no transaction of the runtime's own.
 
 ## Agent definition
 
