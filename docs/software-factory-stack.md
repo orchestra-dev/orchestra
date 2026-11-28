@@ -24,7 +24,7 @@ While one project writes large results, have a user on another project open an o
 
 Repeat the same workload with one worker node and then two, keeping the database and provider budget fixed. Look for independent runs completing sooner while another project's review stays responsive. If the queue grows while workers are CPU-bound and PostgreSQL has capacity, add workers or try Rust for the costly operation. If time goes into the same stream's row lock, query execution, disk writes or a provider limit, adding nodes can increase contention. Change the measured constraint and rerun the trial. Production latency targets, peak activity and retention remain open.
 
-For the multi-host comparison, start with one primary and add a read replica on a worker host. Keep agent traffic fixed and measure primary CPU, worker CPU spent on queries and replay, replication lag, and approval latency. If writes saturate the primary, repeat with independently owned project groups on two primaries. Include a citation across groups and a revoked read grant. [Node placement and read routing](software-factory-locality.md#placing-streams-on-separate-database-hosts)
+For the multi-host comparison, drive independent runs in one project on one data writer. Add a second writer, move shards containing some of those runs to it and repeat with the same traffic. Compare per-writer CPU and approval latency. Reopen a citation across shards and check a revoked read grant. For the optional read-replica comparison, also measure replay CPU and replication lag. [Node placement and read routing](software-factory-locality.md#placing-streams-on-separate-database-hosts)
 
 ## Running a project agent
 
