@@ -75,11 +75,7 @@ The browser builder and agent tools submit the same typed edits. An edit names t
 
 The serialized workflow is JSON. Profile v1 pins JSON Schema Draft 2020-12 and admits a restricted set of keywords and acyclic local references. The schema checks each step's shape. Graph validation checks local step and role keys. Publication separately resolves the external record types and current authority. A published type keeps its schema dialect and profile. [Authoring profile](examples/workflow-authoring/schema-profile-v1.json) · [Workflow schema](examples/workflow-authoring/workflow-v1.schema.json) · [Release fixture](examples/workflow-authoring/release.json)
 
-```sh
-cd docs/examples/workflow-authoring
-uv run validate.py --check-schema workflow-v1.schema.json
-uv run validate.py release.json
-```
+The TypeScript publication check is the one checker. The schema, the profile and the release fixture are its inputs.
 
 ## Admission and triggers
 

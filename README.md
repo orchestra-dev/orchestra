@@ -13,4 +13,4 @@ Orchestra is a platform where people direct project agents and review their work
 | Browser, managed runner, plugin boundary and durable work | [Pilot stack](docs/stack.md) |
 | Stream ownership, record addresses, binary evidence and recovery | [PostgreSQL storage](docs/storage.md) · [Measured results](docs/verification/README.md) |
 
-The pilot uses TypeScript, Effect and a single PostgreSQL 18 primary. The multi-writer trial uses K3s, StackGres and Citus to place independent streams on writable hosts. [Architecture decisions](docs/adr) · [Glossary](GLOSSARY.md)
+The pilot uses TypeScript, Effect and a single PostgreSQL 18 primary. The multi-writer trial uses K3s, StackGres and Citus to place independent streams on writable hosts. [Glossary](GLOSSARY.md)
