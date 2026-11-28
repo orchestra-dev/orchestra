@@ -10,7 +10,7 @@ Orchestra stores workflow definitions, execution history and evidence in one typ
 | --- | --- |
 | `Project` | A named scope for workflow configuration. Its ID stays stable when its name changes. Each run uses the release selected in one project at admission. |
 | `Stream` | One named history. Its ID is stable and its full name is unique within the project. An authored definition, source object, work item or run can each have a stream. A project can use a shared journal for facts that need no history of their own. |
-| `Record` | One assertion, revision or occurrence, addressed by its stream ID and record ID together, with a unique position within its stream. It has a pinned type, access reference, recording time and a typed value for local data. A source timestamp can differ from its recording time. |
+| `Record` | One assertion, revision or occurrence, addressed by its stream ID and record ID together, with a unique position within its stream. It has a pinned type, an access set, a recording time and a typed value for local data. A source timestamp can differ from its recording time. |
 | `Reference` | One target in a named role on an exact source record. Source, role and zero-based ordinal are its primary key. Source and target each name a record by its stream ID and record ID. Two records can point to the same target. A type can give an ordered role several slots, or declare an unordered set whose targets must be distinct. |
 | `Reservation` | One record has exclusive use of a value in a namespace of its own stream. The primary key is the combination of stream, namespace and value. A record can hold several reservations. |
 
@@ -49,10 +49,11 @@ Engineering preparing a change, Security approving it and Operations deploying i
 | **Record.position** | `7` | The number the storage provider assigned to this record when it incremented the stream counter. Its position stays fixed as the counter advances. Causal references explain which earlier events it depends on. |
 | **Record.type_stream_id**, **Record.type_id** | `types/assessment`, `assessment-type-v1` | The address of the record defining this version of an assessment. Its schema tells the core which fields and outgoing roles to accept, including `outcome` and `cites`. |
 | **Record.recorded_at** | `2026-11-26 14:06 UTC` | When the shell committed the assessment. An observation can separately preserve the time the source sent a message. |
-| **Record.access_ref** | A reference to Engineering's access rules | What the core consults to check the reader's current access. The schema declares a text field. The format, resolver and handling of source permission changes are open. [#11](https://github.com/JimLundin/orchestra/issues/11) The core checks permission when it uses the record. |
 | **Record.value** | `{"outcome":"met"}` | The local properties of this assessment, stored as `jsonb` and validated against its type. A project can define an assessment with a different outcome vocabulary. The citation points to another record and lives in a Reference row. |
 
 A record's address is its stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>` in the API, in browser links and in exports. Every reference, type pin and reservation names a record by that pair. No API or link accepts a record ID alone. Every unique key of history includes the stream ID, so history can be partitioned or distributed by stream without rewriting a cited address. [Scaling past one primary](scaling.md#1-key-history-by-stream-id)
+
+A record's `access` reference points to an access-set record in the same stream, which lists the access references a reader must pass. An access reference names an authority by the connection's record address, together with a resource key that only the authority's provider interprets. Orchestra's own grants use the project as the authority and the run stream as the resource. The access-set record carries no access of its own, and only the core reads it. A stream appends a new access-set record only when its set changes, so many records share one. The core checks every reference in the set when it uses the record. [Evidence access](agents-and-evidence.md#evidence-access)
 
 A reader bookmarks a committed position. Timestamps alone can miss an event stamped before another transaction but committed after it.
 

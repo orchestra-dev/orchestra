@@ -17,7 +17,7 @@ Orchestra has a pure core and a shell around it. The core decides. It checks aut
 
 A workflow declares the versioned capabilities its steps require. Plugins supply providers, and each project release binds every capability to a provider and configuration. A team can add an integration in a new release while an existing workflow and its history keep their meaning. At startup a provider registers its revision, the capabilities it supports, its configuration schema and its dependencies. If a binding is missing, the previous release stays active. A paused run keeps the providers its release bound.
 
-A provider returns outcomes to the shell. Providers call into Orchestra only through the core's commands and queries. Connectors submit observations through the core's intake command. Search and tool providers open evidence through its authorized queries. An agent runner appends its session log through the session port. Model and external tool calls run outside database transactions. [Release walkthrough](release-example.md)
+A provider returns outcomes to the shell. Providers call into Orchestra only through the core's commands and queries. Connectors submit observations through the core's intake command, and each connector's plugin supplies the source access provider for its authority. [Evidence access](agents-and-evidence.md#evidence-access) Search and tool providers open evidence through its authorized queries. An agent runner appends its session log through the session port. Model and external tool calls run outside database transactions. [Release walkthrough](release-example.md)
 
 ## Recovery
 
