@@ -98,6 +98,8 @@ A retry can supply `run-42`, `complete-visit` and `visit-5` even if it never rec
 
 ### Which schema features Orchestra admits
 
+Plugin authors could also declare types in TypeSpec and generate a schema for admission. The release workflow trial measures where that output matches the current contract. [Authoring Orchestra types in TypeSpec](research/workflow-type-authoring.md)
+
 The profile applies to **schemas** supplied for installation. The workflow schema applies to **definitions** submitted from the editor, an agent or a JSON file. Draft 2020-12 recommends treating unknown keywords as annotations. Orchestra rejects unsupported keywords at schema admission so an author sees an error if they use a constraint Orchestra cannot enforce. Allowed keywords keep their standard meanings. [Machine-readable profile v1](examples/workflow-authoring/schema-profile-v1.json) · [Standard keyword handling](https://json-schema.org/draft/2020-12/json-schema-core#section-4.3.1)
 
 | Profile v1 permits | Scope |
