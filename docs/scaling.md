@@ -1,6 +1,6 @@
 # Scaling past one primary
 
-The pilot runs one PostgreSQL primary with no replicas. [PostgreSQL storage](storage.md) describes it. This document collects the design and trials for more than one writer. Citus distributes stream history across writers, StackGres manages the PostgreSQL groups and K3s schedules the pods. The steps below are in the order a deployment takes them. When to take each step is not decided yet. [Scaling results](verification/README.md#scaling-past-one-primary)
+The pilot runs one PostgreSQL primary with no replicas. [PostgreSQL storage](storage.md) describes it. Application and agent workers scale independently of the database. This document collects the design and trials for more than one database writer. Citus distributes stream history across writers, StackGres manages the PostgreSQL groups and K3s schedules the pods. The steps below are in the order a deployment takes them. When to take each step is not decided yet. [Scaling results](verification/README.md#scaling-past-one-primary)
 
 ## 1. Key history by stream ID
 

@@ -10,7 +10,7 @@ Orchestra has a pure core and a shell around it. The core decides. It checks aut
 | Node.js, TypeScript and Effect | The API authenticates each actor. The shell loads the pinned workflow, open visit, grants and evidence for the pure core. The core returns a decision. The shell commits it or dispatches an attempt to the bound provider. |
 | LangGraph.js agent runner | Orchestra starts a session with the project's instructions, model and tool bindings. LangGraph.js is the first agent runner provider to qualify. The runner records committed inputs, model responses, tool calls, results and failures through the session port. The session port is the authoritative session log. Checkpoints that LangGraph.js keeps are the provider's own state. |
 | Drizzle and Absurd | The storage provider owns the PostgreSQL connection. The shell appends an accepted decision, its citations and an outbox record for the wakeup in one transaction. Absurd, the workflow runtime provider, reads the outbox after commit and wakes the run. The commit needs no Absurd transaction. Orchestra code uses a typed ORM or query builder for database access. |
-| PostgreSQL 18 | The pilot primary holds workflow revisions, run and agent histories, evidence, reservations and pending work. PostgreSQL extensions sit behind ports the core owns. The pgs3 extension is the pilot document store provider. Evaluate native PostgreSQL capabilities and extensions first for a new storage requirement. |
+| PostgreSQL 18 | The pilot primary holds workflow revisions, run and agent histories, evidence, reservations and pending work. PostgreSQL extensions sit behind ports the core owns. The pgs3 extension is the pilot document store provider. Evaluate native PostgreSQL capabilities and extensions first for a new storage requirement. [PostgreSQL storage](storage.md) |
 
 ## Plugins and agent execution
 
@@ -20,8 +20,8 @@ A provider returns outcomes to the shell and reads Orchestra data only through t
 
 A question suspends a turn. The browser commits the user's answer against that question. A replacement worker resumes using the same session, attempt and submission identities. A repeated request for an external effect uses the original operation key to recover its receipt. When the provider outcome is uncertain the attempt stays unresolved. A stop request prevents the stopped attempt from publishing further results. Before resuming, the runner checks access to protected context again. [Agent and evidence contract](agents-and-evidence.md)
 
-## Deployment and qualification
+## Qualification
 
-The first trial starts in the browser. A second host can submit evidence under its connector grant. Application and agent workers scale independently of the database. [Storage](storage.md) · [Scaling past one primary](scaling.md)
+The full browser-to-agent recovery test remains open. Interrupt a tool call after the provider acts, resume on a fresh worker, and reopen the exact result from the browser. Exercise a revoked grant and a retry with a lost reply. The existing tests cover checkpoint recovery. The decision and wakeup commit was tested on a multi-writer fixture, and [#24](https://github.com/JimLundin/orchestra/issues/24) re-verifies it through the outbox on one primary. [Pilot results](verification/README.md#pilot-on-one-primary)
 
-The full browser-to-agent recovery test remains open. Interrupt a tool call after the provider acts, resume on a fresh worker, and reopen the exact result from the browser. Exercise a revoked grant and a retry with a lost reply. The existing tests cover checkpoint recovery and transactional wakeups. [Pilot results](verification/README.md#pilot-on-one-primary)
+How the pilot is deployed is open. [#3](https://github.com/JimLundin/orchestra/issues/3)
