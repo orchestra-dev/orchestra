@@ -16,6 +16,8 @@ A stream keeps an identity stable across revisions. A record gives one revision 
 
 The project groups streams in a shared namespace. Activation records select its configuration. The factory checks current grants and source permissions on each action and read. Writers in different runs can reserve values in the same scope. This lets a successor run find the publication its predecessor requested. A connector can also reserve a provider-issued identifier for a record. The five tables are a design choice for these guarantees. Other physical encodings are possible.
 
+A document revision is a `Record` in its document stream. A citing `Reference` targets that revision. Its manifest identifies the exact bytes, length and digest. A later upload creates another revision. The storage adapter owns the object locator or physical chunk rows. [Document storage and authorization](software-factory-postgres.md#documents-and-binary-evidence)
+
 ## Names in the ERD
 
 Neo4j calls the two ends of a directed relationship *nodes* and gives the relationship a *type*. Apache TinkerPop calls the connected elements *vertices* and *edges* and gives an edge a *label*. In the ERD, `assessment-2` and `evidence-4` are nodes. The arrow between them is an edge whose label is `cites`. In this example, the target identifies a particular interpretation of a Teams reply. An assessment can still cite that reading after another reader disputes it. [Neo4j graph concepts](https://neo4j.com/docs/getting-started/appendix/graphdb-concepts/) · [Apache TinkerPop reference](https://tinkerpop.apache.org/docs/current/reference/#mergeedge-step)
