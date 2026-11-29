@@ -16,17 +16,17 @@
         "value": {
           "type": "object",
           "properties": {
-            "interpreted_at": {
+            "interpretedAt": {
               "type": "string",
               "format": "date-time"
             }
           },
           "required": [
-            "interpreted_at"
+            "interpretedAt"
           ],
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "claim": {
             "property": "claim.property",
             "targets": [

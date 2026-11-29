@@ -20,14 +20,14 @@
               "type": "string",
               "minLength": 1
             },
-            "sent_at": {
+            "sentAt": {
               "type": "string",
               "format": "date-time"
             }
           },
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "source": {
             "property": "source.property",
             "targets": [

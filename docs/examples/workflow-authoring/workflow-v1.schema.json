@@ -43,10 +43,10 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["operation", "contract_role"],
+          "required": ["operation", "contractRelation"],
           "properties": {
             "operation": { "const": "invoke" },
-            "contract_role": { "$ref": "#/$defs/name" }
+            "contractRelation": { "$ref": "#/$defs/name" }
           }
         }
       ]
@@ -55,21 +55,21 @@
     "rule": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["inputs", "outputs", "when", "required_action"],
+      "required": ["inputs", "outputs", "when", "requiredAction"],
       "properties": {
         "inputs": { "$ref": "#/$defs/endpoints" },
         "outputs": { "$ref": "#/$defs/endpoints" },
         "when": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["predicate_role", "stance_role", "subject"],
+          "required": ["predicateRelation", "stanceRelation", "subject"],
           "properties": {
-            "predicate_role": { "$ref": "#/$defs/name" },
-            "stance_role": { "$ref": "#/$defs/name" },
+            "predicateRelation": { "$ref": "#/$defs/name" },
+            "stanceRelation": { "$ref": "#/$defs/name" },
             "subject": { "const": "expected" }
           }
         },
-        "required_action": { "$ref": "#/$defs/name" }
+        "requiredAction": { "$ref": "#/$defs/name" }
       }
     }
   }

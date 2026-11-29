@@ -16,7 +16,7 @@
         "value": {
           "type": "object",
           "properties": {
-            "revision_key": {
+            "revisionKey": {
               "type": "string",
               "minLength": 1
             },
@@ -30,11 +30,11 @@
             }
           },
           "required": [
-            "revision_key"
+            "revisionKey"
           ],
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "access": {
             "property": "access.property",
             "targets": [

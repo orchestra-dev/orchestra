@@ -11,7 +11,7 @@
     {
       "type": "system/types/bootstrap@1",
       "value": {
-        "definition": "A named rule that depends on current state. A role rule names a check, and the core runs its logic.",
+        "definition": "A named rule that depends on current state. A relation rule names a check, and the core runs its logic.",
         "subtyping": "closed",
         "value": {
           "type": "object",
@@ -26,7 +26,7 @@
           ],
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "approval": {
             "property": "approval.property",
             "targets": [

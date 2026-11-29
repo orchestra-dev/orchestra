@@ -16,28 +16,23 @@
         "value": {
           "type": "object",
           "properties": {
-            "work_kind": {
-              "type": "string",
-              "minLength": 1
-            },
-            "brief": {
+            "workKind": {
               "type": "string",
               "minLength": 1
             }
           },
           "required": [
-            "work_kind",
-            "brief"
+            "workKind"
           ],
           "additionalProperties": false
         },
         "state": {
           "namespace": "start",
-          "fields": [
+          "relations": [
             "brief"
           ]
         },
-        "roles": {
+        "relations": {
           "brief": {
             "property": "brief.property",
             "targets": [

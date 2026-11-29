@@ -37,34 +37,80 @@
                 },
                 "value": {},
                 "state": {
-                  "type": "object",
-                  "properties": {
-                    "namespace": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "fields": {
-                      "type": "array",
-                      "prefixItems": [
-                        {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "namespace": {
                           "type": "string",
                           "minLength": 1
+                        },
+                        "relations": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          ],
+                          "minItems": 1,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "fields": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          ],
+                          "minItems": 1,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
                         }
+                      },
+                      "required": [
+                        "namespace",
+                        "fields"
                       ],
-                      "minItems": 1,
-                      "items": {
-                        "type": "string",
-                        "minLength": 1
-                      }
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "namespace": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "relations": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          ],
+                          "minItems": 1,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      "required": [
+                        "namespace",
+                        "relations"
+                      ],
+                      "additionalProperties": false
                     }
-                  },
-                  "required": [
-                    "namespace",
-                    "fields"
-                  ],
-                  "additionalProperties": false
+                  ]
                 },
-                "roles": {
+                "relations": {
                   "type": "object",
                   "additionalProperties": {
                     "type": "object",
@@ -139,13 +185,13 @@
                 "definition",
                 "subtyping",
                 "value",
-                "roles"
+                "relations"
               ],
               "additionalProperties": false
             }
           ]
         },
-        "roles": {
+        "relations": {
           "access": {
             "property": "access.property",
             "targets": [
