@@ -8,11 +8,21 @@ Orchestra stores workflow definitions, execution history and evidence in one typ
 
 | Record | Identity and invariant |
 | --- | --- |
-| `Project` | A named scope for workflow configuration. Its ID stays stable when its name changes. Each run uses the release selected in one project at admission. |
+| `Project` | A named scope for workflow configuration. Its ID stays stable when its name changes. Its kind is fixed at creation. Each run uses the release selected in one project at admission. |
 | `Stream` | One named history. Its ID is stable and its full name is unique within the project. An authored definition, source object, work item or run can each have a stream. A project can use a shared journal for facts that need no history of their own. |
 | `Record` | One assertion, revision or occurrence, addressed by its stream ID and record ID together, with a unique position within its stream. It has a pinned type, an access set, a recording time and a typed value for local data. A source timestamp can differ from its recording time. |
 | `Reference` | One target in a named role on an exact source record. Source, role and zero-based ordinal are its primary key. Source and target each name a record by its stream ID and record ID. Two records can point to the same target. A type can give an ordered role several slots, or declare an unordered set whose targets must be distinct. |
 | `Reservation` | One record has exclusive use of a value in a namespace of its own stream. The primary key is the combination of stream, namespace and value. A record can hold several reservations. |
+
+### Types
+
+Every record pins an exact type revision. A type is itself a stream of records. The stream opens with a type declaration, which gives the type an identity across its revisions. A parent link or a role rule names a type by its declaration.
+
+Type, property and check are themselves types under the bootstrap type, which pins itself. The core reads the core vocabulary and a customer's vocabulary through this one mechanism, so the five tables need no columns for either. [Vocabulary](vocabulary.md)
+
+Each type revision carries a definition. Its `parent` reference names at most one parent declaration, so a vocabulary's types form one tree. A rule that names a type also admits records of its subtypes.
+
+A subtype inherits its parent's value schema and role rules. It may add fields and roles. It may only tighten what it inherits: fewer target types, a narrower count, fewer allowed values. A record of a subtype is therefore valid as its parent, and every core rule on the parent applies to it.
 
 ## Field guide
 
@@ -24,6 +34,7 @@ The example reference in the diagram says that assessment 2 cites interpretation
 | --- | --- | --- |
 | **Project.id** | `project-delivery` | The stable UUID for this configuration scope. Streams continue to refer to it if the display name changes. |
 | **Project.name** | `Delivery` | The display name. The schema allows projects with the same name. |
+| **Project.kind** | `work` | Whether the project holds the core vocabulary (`system`), a customer's vocabulary (`vocabulary`) or ordinary work (`work`). It is fixed at creation and decides whether the project may publish vocabulary. [Vocabulary projects](vocabulary.md#vocabulary-projects) |
 
 ### Stream
 
@@ -62,11 +73,13 @@ A reader bookmarks a committed position. Timestamps alone can miss an event stam
 | Field | Example | What it tells you |
 | --- | --- | --- |
 | **Reference.stream_id**, **Reference.record_id** | `run-42`, `assessment-2` | The source record where the arrow starts. The reference lives with its source's history. |
-| **Reference.role** | `cites` | What the source says about the target. The assessment type declares this role. |
+| **Reference.role** | `cites` | A short key that the source record's pinned type revision declares. The assessment type's role rule for `cites` resolves the key to the property that defines what the source says about the target. |
 | **Reference.ordinal** | `0` | Which slot this target occupies among this assessment's `cites` links. A second citation uses slot 1. The type determines whether their order has meaning. |
 | **Reference.target_stream_id**, **Reference.target_id** | `evidence-7`, `interpretation-4` | The exact record the arrow reaches, here the interpretation the assessment used. The pair finds the record without a lookup. |
 
 A stream position orders records in a history. An ordinal distinguishes links on one record. Assessment 2 can occupy position 7 in run 42 and have two citations at ordinals 0 and 1.
+
+A property is a record that defines what a role means. The core resolves a reference's role through the role rule in its source record's pinned type revision, including the rules that revision inherits, and reaches the rule's property. A claim names a property as its predicate. Claims and references therefore share one vocabulary. [Role rules](#role-rules)
 
 ### Reservation
 
@@ -87,7 +100,7 @@ The following are record kinds and reference roles. A project can present them t
 | --- | --- | --- |
 | Source capture | Message revision key, content digest or protected locator | Connector scope and capture type |
 | Observation | Message passage, source time and collection details | Source capture, author, optionally the target snapshot or provider attempt |
-| Claim | Applicable time and any literal value | Exact subject snapshot, predicate revision, object snapshot when applicable |
+| Claim | Applicable time and any literal value | Exact subject snapshot, predicate property revision, object snapshot when applicable |
 | Interpretation | When the interpretation was made | Claim, observation, interpreter and stance revision |
 | Decision and assessment | Answer, criterion outcome and rationale | Decision refers to the expected visit, grant, target and assessments. Each assessment cites the exact evidence it used. |
 | Transition | Observed occurrence key, rule key and time | Authorizing decision when present, consumed visits and opened visits through their causal links |
@@ -124,9 +137,49 @@ Before calling an external provider, the shell appends an operation record to th
 
 The storage provider increments the stream's counter and inserts its records, outgoing references and applicable reservations in one transaction. A failed append rolls back the counter. A concurrent append to the same stream waits for the committed position. Independent streams can append concurrently.
 
-The pilot database enforces existing targets, unique stream positions, one target per numbered role slot, and one owner per scoped key. The core enforces required role counts, target types, candidate and visit identity, actor authority and source access. A matching retry recovers the committed outcome. A conflicting request fails. [Scaling past one primary](scaling.md#3-check-constraints-across-writers) says how these rules hold as the store grows.
+The pilot database enforces existing targets, unique stream positions, one target per numbered role slot, and one owner per scoped key. The core enforces the role rules and checks of each record's pinned type revision, actor authority and source access. A matching retry recovers the committed outcome. A conflicting request fails. [Scaling past one primary](scaling.md#3-check-constraints-across-writers) says how these rules hold as the store grows.
 
-A trusted bootstrap record may pin its own type. Other types pin an installed type revision. A type revision defines the shape of the value and allowed reference roles. Corrections, revisions and revocations append new records. Views such as the review inbox can be rebuilt from the history. Reading current state, such as the current grant or the newest activation, is open. [#7](https://github.com/JimLundin/orchestra/issues/7) A reader's permission to view a decision is checked separately from permission to view its source. [Evidence access](agents-and-evidence.md#evidence-access)
+Corrections, revisions and revocations append new records. Views such as the review inbox can be rebuilt from the history. Reading current state, such as the current grant or the newest activation, is open. [#7](https://github.com/JimLundin/orchestra/issues/7) A reader's permission to view a decision is checked separately from permission to view its source. [Evidence access](agents-and-evidence.md#evidence-access)
+
+### Role rules
+
+A type revision declares a role rule for each of its roles. A role rule gives the property, the target types, the minimum and maximum count, whether slots are ordered or distinct, and a message. The property and the target types resolve through reference rows from the type revision, as a workflow revision resolves its capability roles. A record may use only the roles its type revision declares, including inherited ones.
+
+For example, the value of the decision type revision holds:
+
+```json
+{
+  "definition": "An answer to a visit's question, made under a grant.",
+  "subtyping": "open",
+  "roles": {
+    "assessment": {
+      "property": "assessment.property",
+      "targets": ["assessment.target"],
+      "min": 1,
+      "max": null,
+      "slots": "distinct",
+      "message": "A decision cites at least one assessment."
+    },
+    "visit": {
+      "property": "visit.property",
+      "targets": ["visit.target"],
+      "min": 1,
+      "max": 1,
+      "slots": "ordered",
+      "checks": ["visit.check"],
+      "message": "A decision answers exactly one open visit."
+    }
+  }
+}
+```
+
+Its reference rows include `parent` to the parent's declaration, `assessment.property` to a property revision, `assessment.target` to the assessment declaration and `visit.check` to a check revision.
+
+A check is a named rule that depends on current state, such as a live visit or a current grant. A role rule names a check, and the core runs its logic. The logic stays in the core until [#7](https://github.com/JimLundin/orchestra/issues/7) settles how a reader finds current state.
+
+### Refusal reports
+
+When the core refuses a command, it returns a refusal report. The report names the type revision, the role or value path, the offending target address, the role rule or check, and the rule's message. An agent and a reviewer read the rule the core applied. [Refusals in the session log](agents-and-evidence.md#working-with-an-agent-in-orchestra)
 
 ## Document store commit
 

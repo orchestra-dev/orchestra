@@ -1,7 +1,9 @@
 Table Project {
-  Note: 'A named scope for workflow configuration. A run uses one project and can involve several teams.'
+  Note: 'A named scope for workflow configuration. A run uses one project and can involve several teams. The kind is fixed at creation.'
   id uuid [pk]
   name text [not null]
+  kind text [not null]
+  checks { `kind in ('system', 'vocabulary', 'work')` }
 }
 
 Table Stream {
