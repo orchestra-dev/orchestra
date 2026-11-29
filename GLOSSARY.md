@@ -1,6 +1,6 @@
 # Orchestra
 
-Orchestra runs project agents and the workflows in which people and agents participate. The field guide defines Project, Stream, Record, Reference and Reservation. The workflow model defines revisions, runs, visits and attempts. [Core entities](docs/records.md#record-definitions) · [Workflow entities](docs/workflow-domain-model.md)
+Orchestra runs project agents and the workflows in which people and agents participate. The field guide defines Project, Stream, Record, Reference and Reservation. The workflow model defines revisions, runs, visits and attempts. The vocabulary document defines types, properties and checks. [Core entities](docs/records.md#record-definitions) · [Workflow entities](docs/workflow-domain-model.md) · [Vocabulary](docs/vocabulary.md)
 
 ## Core
 
@@ -127,4 +127,4 @@ A named rule that depends on current state, such as a live visit or a current gr
 
 ## Refusal report
 
-What the core returns when it refuses a command: the type revision, the role or value path, the offending target and the rule's message. An agent receives it as its tool result.
+What the core returns when it refuses a command: the type revision, the role or value path, the offending target address, the role rule or check, and the rule's message. An agent receives it as its tool result, and the session log records it.

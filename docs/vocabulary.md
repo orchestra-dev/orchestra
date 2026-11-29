@@ -1,0 +1,57 @@
+# Vocabulary
+
+The vocabulary is the types, properties and checks that give records their meaning. Orchestra builds its vocabulary from scratch. It doesn't import, vendor or map existing ontologies. Orchestra ships the core vocabulary, and an agent proposes each customer's vocabulary from the customer's own evidence for a person to review. [Types](records.md#types) · [Role rules](records.md#role-rules) · [Refusal reports](records.md#refusal-reports)
+
+A vocabulary has two parts. Its taxonomy is its types, each with a definition and a parent, forming one tree. Its ontology adds properties, the role rules on each type and checks.
+
+## Core vocabulary
+
+The core vocabulary holds the bootstrap type and a type for each kind of record the core reads, including type, property and check. The core vocabulary fixtures live in `docs/examples/vocabulary/`.
+
+### Open and closed types
+
+The core vocabulary marks each type open or closed to subtyping. These types are open:
+
+- observation
+- claim
+- interpretation
+- assessment
+- decision
+
+A customer can therefore declare a security approval as a subtype of decision. A run accepts a security approval wherever a rule targets decision, and the core's decision rules still apply to it, including the check that its visit is live.
+
+The runtime and vocabulary types are closed: visit, transition, operation, attempt, admission, command, access set, vocabulary snapshot, type, property and check. Properties have no subproperties.
+
+## Vocabulary projects
+
+A project's kind is fixed at creation. It is `system`, `vocabulary` or `work`. [Project.kind](records.md#project)
+
+The system project holds the core vocabulary. Each deployment has one vocabulary project, which holds the customer's taxonomy and ontology. Only system and vocabulary projects may publish types, properties and checks, so the core refuses a type published from a project of kind `work`. [#57](https://github.com/JimLundin/orchestra/issues/57) settles the field's name and values. [#71](https://github.com/JimLundin/orchestra/issues/71) chooses each project's view by its kind.
+
+## Proposals
+
+The vocabulary agent writes a proposal as draft revisions of types, properties and checks in the vocabulary project. It proposes the taxonomy first and the ontology after it, because role rules target types.
+
+Each proposed type or property cites example observations under an `example` role. A proposal keeps the access of everything the agent read, as a session record does. [Evidence access](agents-and-evidence.md#evidence-access)
+
+The agent proposes after setup, once connectors have collected evidence, and when a person asks. Proposals the agent starts on its own wait for the event triggers that [#6](https://github.com/JimLundin/orchestra/issues/6) shapes.
+
+## Review and publication
+
+A person reviews the proposal in an ordinary workflow run in the vocabulary project. The project's grants decide who may approve. An approval starts publication, which runs the publication check that workflows also use. [Authoring and publication](workflow-domain-model.md#authoring-and-publication) For a vocabulary, the check requires the following:
+
+1. The parent links form a tree.
+2. Every parent and every target names a declared type.
+3. A subtype only tightens what it inherits, including a type moved under a new parent.
+4. Every role rule names a property.
+5. No type subtypes a closed type.
+
+A failed check returns a refusal report and leaves the proposal in draft. For a cycle in the parent links, the report names the type and the `parent` role. For a subtype that raises an inherited maximum, it names the role and the parent's role rule. Moving a type is a new revision, and the check runs it against its new parent's role rules.
+
+A published revision cites the approving decision and carries the vocabulary project's access, so every project of the deployment can read it. The examples stay on the proposal under their source's access. A reader without access to an example's source reads the published type revision and its approving decision, and is denied the example.
+
+## Snapshots and retirement
+
+Publishing appends a vocabulary snapshot. The snapshot lists the exact revision of every type, property and check that the vocabulary publishes. A working project's release references a snapshot, and admission pins it to the run. [Admission and triggers](workflow-domain-model.md#admission-and-triggers)
+
+Nothing is deleted. Retiring a type leaves it out of the next snapshot, so a run under that snapshot can't append a record of the type. Records written under earlier snapshots keep their pinned revisions and stay valid.
