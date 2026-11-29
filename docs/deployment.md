@@ -36,7 +36,7 @@ We run one central registry. It holds the chart and the images, which carry no c
 
 Environments share no data. Each has its own cloud account or premises, cluster, database, object store and secret store.
 
-The only public endpoint is HTTPS ingress for the browser and the API. The Kubernetes API, the database, the object store and the secret store accept no connection from outside the environment. Private endpoints and a private cluster API close them. Which ingress controller and certificate issuer the chart uses is open. [#41](https://github.com/JimLundin/orchestra/issues/41)
+The only public endpoint is HTTPS ingress for the browser and the API. The Kubernetes API, the database, the object store and the secret store accept no connection from outside the environment. Private endpoints and a private cluster API close them. Envoy Gateway serves the ingress, and cert-manager issues its certificates as the local default. Where a cloud provides its own certificate service, the deployment target uses it in place of cert-manager. [#41](https://github.com/JimLundin/orchestra/issues/41)
 
 ## Identity and secrets
 
@@ -70,4 +70,4 @@ A CloudNativePG restore into a fresh cluster must repeat the decision, citation 
 
 ## On premises
 
-On a customer's premises, the customer provisions the machines and runs K3s on them. The customer applies one manifest that installs Flux, and Flux pulls the chart and values over outbound connections. The environment runs on the local defaults. A Kubernetes Secret is the secret store's provider. An S3-compatible store inside the cluster holds documents and backups. Which store runs there is open. [#38](https://github.com/JimLundin/orchestra/issues/38)
+On a customer's premises, the customer provisions the machines and runs K3s on them. The customer applies one manifest that installs Flux, and Flux pulls the chart and values over outbound connections. The environment runs on the local defaults. A Kubernetes Secret is the secret store's provider. An S3-compatible store inside the cluster holds documents and backups. SeaweedFS is that store, and a customer can bring their own S3-compatible store through the values file. [#38](https://github.com/JimLundin/orchestra/issues/38)
