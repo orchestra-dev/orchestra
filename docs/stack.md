@@ -27,4 +27,6 @@ CloudNativePG runs the primary on every Kubernetes target and archives base back
 
 The pilot still needs the full browser-to-agent recovery test. [#18](https://github.com/JimLundin/orchestra/issues/18) Interrupt a tool call after the provider acts, resume on a fresh runner process, and reopen the exact result from the browser. Exercise a revoked grant and a retry with a lost reply. The existing tests cover checkpoint recovery. The [pilot results](verification/README.md#pilot-on-one-primary) record what the decision and wakeup trial covers.
 
+The object store commit needs its own trial: a conditional write that never replaces an existing key, the SHA-256 check, and the collection of uncited objects only after the recovery window. [Document store commit](records.md#document-store-commit) A CloudNativePG restore into a fresh cluster must repeat the decision, citation and wakeup checks of the StackGres restore. [#16](https://github.com/JimLundin/orchestra/issues/16)
+
 How the pilot is deployed is open. [#3](https://github.com/JimLundin/orchestra/issues/3)
