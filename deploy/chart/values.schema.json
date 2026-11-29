@@ -1,0 +1,341 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "api": {
+      "type": "object",
+      "properties": {
+        "healthPath": {
+          "type": "string",
+          "pattern": "^\\/"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 65535
+        },
+        "replicas": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "healthPath",
+        "port",
+        "replicas"
+      ],
+      "additionalProperties": false
+    },
+    "configuration": {
+      "type": "object",
+      "properties": {
+        "secretStore": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "awsSecretsManager": {
+                  "type": "object",
+                  "properties": {
+                    "region": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "region"
+                  ],
+                  "additionalProperties": false
+                },
+                "azureKeyVault": {
+                  "type": "object",
+                  "properties": {
+                    "vaultUri": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "vaultUri"
+                  ],
+                  "additionalProperties": false
+                },
+                "kubernetes": {
+                  "type": "object",
+                  "properties": {
+                    "secretName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "An existing Secret in the release's namespace; the chart never holds its data"
+                    }
+                  },
+                  "required": [
+                    "secretName"
+                  ],
+                  "additionalProperties": false
+                },
+                "provider": {
+                  "type": "string",
+                  "enum": [
+                    "kubernetes"
+                  ]
+                }
+              },
+              "required": [
+                "kubernetes",
+                "provider"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "awsSecretsManager": {
+                  "type": "object",
+                  "properties": {
+                    "region": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "region"
+                  ],
+                  "additionalProperties": false
+                },
+                "azureKeyVault": {
+                  "type": "object",
+                  "properties": {
+                    "vaultUri": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "vaultUri"
+                  ],
+                  "additionalProperties": false
+                },
+                "kubernetes": {
+                  "type": "object",
+                  "properties": {
+                    "secretName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "An existing Secret in the release's namespace; the chart never holds its data"
+                    }
+                  },
+                  "required": [
+                    "secretName"
+                  ],
+                  "additionalProperties": false
+                },
+                "provider": {
+                  "type": "string",
+                  "enum": [
+                    "azure-key-vault"
+                  ]
+                }
+              },
+              "required": [
+                "azureKeyVault",
+                "provider"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "awsSecretsManager": {
+                  "type": "object",
+                  "properties": {
+                    "region": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "region"
+                  ],
+                  "additionalProperties": false
+                },
+                "azureKeyVault": {
+                  "type": "object",
+                  "properties": {
+                    "vaultUri": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "vaultUri"
+                  ],
+                  "additionalProperties": false
+                },
+                "kubernetes": {
+                  "type": "object",
+                  "properties": {
+                    "secretName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "An existing Secret in the release's namespace; the chart never holds its data"
+                    }
+                  },
+                  "required": [
+                    "secretName"
+                  ],
+                  "additionalProperties": false
+                },
+                "provider": {
+                  "type": "string",
+                  "enum": [
+                    "aws-secrets-manager"
+                  ]
+                }
+              },
+              "required": [
+                "awsSecretsManager",
+                "provider"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "The provider's own settings are required; the others may stay, since Helm merges a target's values over the local defaults"
+        }
+      },
+      "required": [
+        "secretStore"
+      ],
+      "additionalProperties": false
+    },
+    "images": {
+      "type": "object",
+      "properties": {
+        "api": {
+          "type": "object",
+          "properties": {
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[\\da-f]{64}$",
+              "description": "The image's manifest digest, so the chart pins the image and never a tag"
+            },
+            "repository": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "digest",
+            "repository"
+          ],
+          "additionalProperties": false
+        },
+        "check": {
+          "type": "object",
+          "properties": {
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[\\da-f]{64}$",
+              "description": "The image's manifest digest, so the chart pins the image and never a tag"
+            },
+            "repository": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "digest",
+            "repository"
+          ],
+          "additionalProperties": false
+        },
+        "worker": {
+          "type": "object",
+          "properties": {
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[\\da-f]{64}$",
+              "description": "The image's manifest digest, so the chart pins the image and never a tag"
+            },
+            "repository": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "digest",
+            "repository"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "api",
+        "check",
+        "worker"
+      ],
+      "additionalProperties": false
+    },
+    "networkPolicy": {
+      "type": "object",
+      "properties": {
+        "ingressNamespace": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The gateway's namespace, whose pods may reach the API"
+        }
+      },
+      "required": [
+        "ingressNamespace"
+      ],
+      "additionalProperties": false
+    },
+    "worker": {
+      "type": "object",
+      "properties": {
+        "replicas": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "replicas"
+      ],
+      "additionalProperties": false
+    },
+    "workloadIdentity": {
+      "type": "object",
+      "properties": {
+        "podLabels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "serviceAccountAnnotations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "podLabels",
+        "serviceAccountAnnotations"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "api",
+    "configuration",
+    "images",
+    "networkPolicy",
+    "worker",
+    "workloadIdentity"
+  ],
+  "additionalProperties": false,
+  "definitions": {}
+}

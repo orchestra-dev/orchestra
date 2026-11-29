@@ -2,6 +2,12 @@
   "workspaces": {
     "deploy/bootstrap": {
       "entry": ["src/index.ts!"]
+    },
+    "deploy/check": {
+      "entry": ["src/main.ts!"]
+    },
+    "deploy/config": {
+      "entry": ["src/generate.ts!"]
     }
   }
 }

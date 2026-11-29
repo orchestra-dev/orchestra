@@ -1,0 +1,27 @@
+{{- /* A Helm test, so `helm test` runs it, and so does Flux when the HelmRelease enables tests. */}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-check
+  labels:
+    {{- include "orchestra.labels" . | nindent 4 }}
+    app.kubernetes.io/component: check
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        {{- include "orchestra.podLabels" (dict "root" . "component" "check") | nindent 8 }}
+    spec:
+      {{- include "orchestra.podSecurity" . | nindent 6 }}
+      restartPolicy: Never
+      containers:
+        - name: check
+          image: {{ include "orchestra.image" .Values.images.check | quote }}
+          {{- include "orchestra.containerSecurity" . | nindent 10 }}
+          env:
+            - name: ORCHESTRA_API_URL
+              value: http://{{ .Release.Name }}-api.{{ .Release.Namespace }}.svc{{ .Values.api.healthPath }}

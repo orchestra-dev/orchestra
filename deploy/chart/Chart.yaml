@@ -1,0 +1,5 @@
+apiVersion: v2
+name: orchestra
+description: One Orchestra environment's API, worker, network policies and check job
+type: application
+version: 0.1.0
