@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/predicate",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The property that a claim says holds."
+      },
+      "references": {}
+    }
+  ]
+}

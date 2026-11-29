@@ -1,0 +1,75 @@
+{
+  "stream": "system/types/interpretation",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "interpretation"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "A record that reads one observation as supporting or contesting a claim.",
+        "subtyping": "open",
+        "roles": {
+          "claim": {
+            "property": "claim.property",
+            "targets": [
+              "claim.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An interpretation reads exactly one claim."
+          },
+          "observation": {
+            "property": "observation.property",
+            "targets": [
+              "observation.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An interpretation reads exactly one observation."
+          },
+          "stance": {
+            "property": "stance.property",
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An interpretation takes exactly one stance."
+          },
+          "interpreter": {
+            "property": "interpreter.property",
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An interpretation names exactly one interpreter."
+          },
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An interpretation names exactly one access set."
+          }
+        }
+      },
+      "references": {
+        "claim.property": "system/properties/claim@1",
+        "claim.target": "system/types/claim",
+        "observation.property": "system/properties/observation@1",
+        "observation.target": "system/types/observation",
+        "stance.property": "system/properties/stance@1",
+        "interpreter.property": "system/properties/interpreter@1",
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set"
+      }
+    }
+  ]
+}

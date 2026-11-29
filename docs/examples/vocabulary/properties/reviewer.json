@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/reviewer",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The actor who made a decision."
+      },
+      "references": {}
+    }
+  ]
+}

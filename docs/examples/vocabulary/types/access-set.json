@@ -1,0 +1,31 @@
+{
+  "stream": "system/types/access-set",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "access set"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "The access references a reader must all pass before Orchestra discloses a record. It carries no access of its own.",
+        "subtyping": "closed",
+        "roles": {
+          "authority": {
+            "property": "authority.property",
+            "min": 1,
+            "max": null,
+            "slots": "ordered",
+            "message": "An access set names at least one authority, in the order of its resource keys."
+          }
+        }
+      },
+      "references": {
+        "authority.property": "system/properties/authority@1"
+      }
+    }
+  ]
+}

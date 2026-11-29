@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/visit",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The visit that the source record answers or acts for."
+      },
+      "references": {}
+    }
+  ]
+}

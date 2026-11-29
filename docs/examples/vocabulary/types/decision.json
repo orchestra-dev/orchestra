@@ -1,0 +1,95 @@
+{
+  "stream": "system/types/decision",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "decision"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "An answer to a visit's question, made under a grant.",
+        "subtyping": "open",
+        "roles": {
+          "assessment": {
+            "property": "assessment.property",
+            "targets": [
+              "assessment.target"
+            ],
+            "min": 1,
+            "max": null,
+            "slots": "distinct",
+            "message": "A decision cites at least one assessment."
+          },
+          "visit": {
+            "property": "visit.property",
+            "targets": [
+              "visit.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "checks": [
+              "visit.check"
+            ],
+            "message": "A decision answers exactly one open visit."
+          },
+          "subject": {
+            "property": "subject.property",
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "checks": [
+              "subject.check"
+            ],
+            "message": "A decision is about exactly one subject, the one its visit expects."
+          },
+          "reviewer": {
+            "property": "reviewer.property",
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A decision names exactly one reviewer."
+          },
+          "grant": {
+            "property": "grant.property",
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "checks": [
+              "grant.check"
+            ],
+            "message": "A decision is made under exactly one current grant."
+          },
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A decision names exactly one access set."
+          }
+        }
+      },
+      "references": {
+        "assessment.property": "system/properties/assessment@1",
+        "assessment.target": "system/types/assessment",
+        "visit.property": "system/properties/visit@1",
+        "visit.target": "system/types/visit",
+        "visit.check": "system/checks/live-visit@1",
+        "subject.property": "system/properties/subject@1",
+        "subject.check": "system/checks/expected-subject@1",
+        "reviewer.property": "system/properties/reviewer@1",
+        "grant.property": "system/properties/grant@1",
+        "grant.check": "system/checks/current-grant@1",
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set"
+      }
+    }
+  ]
+}

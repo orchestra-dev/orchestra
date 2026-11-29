@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/snapshot",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The vocabulary snapshot that a run writes records under."
+      },
+      "references": {}
+    }
+  ]
+}

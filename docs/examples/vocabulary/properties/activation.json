@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/activation",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The project activation that admitted a run."
+      },
+      "references": {}
+    }
+  ]
+}

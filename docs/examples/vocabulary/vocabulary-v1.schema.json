@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:orchestra:vocabulary:v1",
+  "title": "Orchestra vocabulary stream v1",
+  "description": "One stream of the core vocabulary. A type stream opens with its type declaration, addressed by the stream name, and its revisions follow, addressed as the stream name with @1, @2 and so on. A property or check stream holds revisions only. Each record pins its type revision in type and names its targets in references, as the workflow authoring fixtures do.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["stream", "records"],
+  "properties": {
+    "stream": { "$ref": "#/$defs/name" },
+    "records": { "type": "array", "items": { "$ref": "#/$defs/record" } }
+  },
+  "$defs": {
+    "name": { "type": "string", "minLength": 1 },
+    "names": { "type": "array", "items": { "$ref": "#/$defs/name" } },
+    "references": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/name" }
+    },
+    "record": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "value", "references"],
+          "properties": {
+            "type": { "enum": ["system/types/bootstrap@1", "system/types/type@1"] },
+            "value": {
+              "oneOf": [
+                { "$ref": "#/$defs/declaration" },
+                { "$ref": "#/$defs/typeRevision" }
+              ]
+            },
+            "references": { "$ref": "#/$defs/references" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "value", "references"],
+          "properties": {
+            "type": { "const": "system/types/property@1" },
+            "value": { "$ref": "#/$defs/definition" },
+            "references": { "$ref": "#/$defs/references" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "value", "references"],
+          "properties": {
+            "type": { "const": "system/types/check@1" },
+            "value": { "$ref": "#/$defs/definition" },
+            "references": { "$ref": "#/$defs/references" }
+          }
+        }
+      ]
+    },
+    "declaration": {
+      "description": "The value of a type declaration, the first record in a type stream.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": { "name": { "$ref": "#/$defs/name" } }
+    },
+    "definition": {
+      "description": "The value of a property or check revision.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["definition"],
+      "properties": { "definition": { "$ref": "#/$defs/name" } }
+    },
+    "typeRevision": {
+      "description": "The value of a type revision.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["definition", "subtyping", "roles"],
+      "properties": {
+        "definition": { "$ref": "#/$defs/name" },
+        "subtyping": { "enum": ["open", "closed"] },
+        "roles": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/name" },
+          "additionalProperties": { "$ref": "#/$defs/roleRule" }
+        }
+      }
+    },
+    "roleRule": {
+      "description": "A role rule. Property, targets and checks hold keys of the type revision's reference rows. A role rule without targets admits a record of any type.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["property", "min", "max", "slots", "message"],
+      "properties": {
+        "property": { "$ref": "#/$defs/name" },
+        "targets": { "$ref": "#/$defs/names" },
+        "min": { "type": "integer" },
+        "max": { "type": ["integer", "null"] },
+        "slots": { "enum": ["ordered", "distinct"] },
+        "checks": { "$ref": "#/$defs/names" },
+        "message": { "$ref": "#/$defs/name" }
+      }
+    }
+  }
+}

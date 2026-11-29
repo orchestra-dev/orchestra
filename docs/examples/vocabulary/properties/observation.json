@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/observation",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The observation that an interpretation reads."
+      },
+      "references": {}
+    }
+  ]
+}
