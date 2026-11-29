@@ -179,7 +179,7 @@ A check is a named rule that depends on current state, such as a live visit or a
 
 ### Refusal reports
 
-When the core refuses a command, it returns a refusal report. The report names the type revision, the role or value path, the offending target address, the role rule or check, and the rule's message. An agent and a reviewer read the rule the core applied. [Refusals in the session log](agents-and-evidence.md#working-with-an-agent-in-orchestra)
+When the core refuses a command, it returns a refusal report. The report names the type revision, the role or value path, the offending target address, the role rule or check, and the rule's message. An agent and a reviewer read the rule the core applied. [Refusals in an agent's turn](agents-and-evidence.md#working-with-an-agent-in-orchestra)
 
 ## Document store commit
 

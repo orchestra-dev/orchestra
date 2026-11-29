@@ -127,4 +127,4 @@ A named rule that depends on current state, such as a live visit or a current gr
 
 ## Refusal report
 
-What the core returns when it refuses a command: the type revision, the role or value path, the offending target address, the role rule or check, and the rule's message. An agent receives it as its tool result, and the session log records it.
+What the core returns when it refuses a command: the type revision, the role or value path, the offending target address, the role rule or check, and the rule's message. An agent receives it as its tool result, and the run's durable history records it.
