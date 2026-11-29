@@ -17,7 +17,7 @@
           "type": "object",
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "decision": {
             "property": "decision.property",
             "targets": [

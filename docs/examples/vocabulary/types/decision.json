@@ -31,7 +31,7 @@
           ],
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "assessment": {
             "property": "assessment.property",
             "targets": [

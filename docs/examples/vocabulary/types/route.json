@@ -16,17 +16,17 @@
         "value": {
           "type": "object",
           "properties": {
-            "work_kind": {
+            "workKind": {
               "type": "string",
               "minLength": 1
             }
           },
           "required": [
-            "work_kind"
+            "workKind"
           ],
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "workflow": {
             "property": "workflow.property",
             "targets": [

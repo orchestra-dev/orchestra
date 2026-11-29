@@ -191,7 +191,7 @@ For example, the value of the decision type revision holds:
     "required": ["answer", "rationale"],
     "additionalProperties": false
   },
-  "roles": {
+  "relations": {
     "assessment": {
       "property": "assessment.property",
       "targets": ["assessment.target"],

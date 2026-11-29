@@ -17,7 +17,7 @@
           "type": "object",
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "release": {
             "property": "release.property",
             "targets": [

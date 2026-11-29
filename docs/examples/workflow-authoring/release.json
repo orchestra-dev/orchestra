@@ -3,18 +3,18 @@
   "value": {
     "steps": {
       "review": { "operation": "wait" },
-      "release": { "operation": "invoke", "contract_role": "uses.publish" }
+      "release": { "operation": "invoke", "contractRelation": "uses.publish" }
     },
     "rules": {
       "approved": {
         "inputs": ["review"],
         "outputs": ["release"],
         "when": {
-          "predicate_role": "uses.approval",
-          "stance_role": "uses.support",
+          "predicateRelation": "uses.approval",
+          "stanceRelation": "uses.support",
           "subject": "expected"
         },
-        "required_action": "approve"
+        "requiredAction": "approve"
       }
     }
   },

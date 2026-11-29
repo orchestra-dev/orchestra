@@ -15,24 +15,15 @@
         "subtyping": "closed",
         "value": {
           "type": "object",
-          "properties": {
-            "visit": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "required": [
-            "visit"
-          ],
           "additionalProperties": false
         },
         "state": {
           "namespace": "complete-visit",
-          "fields": [
+          "relations": [
             "visit"
           ]
         },
-        "roles": {
+        "relations": {
           "visit": {
             "property": "visit.property",
             "targets": [

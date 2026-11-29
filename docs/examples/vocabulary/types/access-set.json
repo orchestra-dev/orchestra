@@ -16,7 +16,7 @@
         "value": {
           "type": "object",
           "properties": {
-            "resource_keys": {
+            "resourceKeys": {
               "type": "array",
               "items": {
                 "type": "string",
@@ -27,11 +27,11 @@
             }
           },
           "required": [
-            "resource_keys"
+            "resourceKeys"
           ],
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "authority": {
             "property": "authority.property",
             "targets": [

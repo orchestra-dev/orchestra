@@ -26,7 +26,7 @@
           ],
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "opened_by": {
             "property": "opened_by.property",
             "targets": [

@@ -26,7 +26,7 @@
           ],
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "actor": {
             "property": "actor.property",
             "targets": [

@@ -16,7 +16,7 @@
         "value": {
           "type": "object",
           "properties": {
-            "target_key": {
+            "targetKey": {
               "type": "array",
               "items": {
                 "type": "string",
@@ -26,11 +26,11 @@
             }
           },
           "required": [
-            "target_key"
+            "targetKey"
           ],
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "access": {
             "property": "access.property",
             "targets": [
