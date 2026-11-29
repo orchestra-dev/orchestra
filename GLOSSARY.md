@@ -25,7 +25,7 @@ A port that a workflow declares and a project release binds to a provider and co
 
 ## Deployment port
 
-A port that the deployment configuration binds for every project: storage, the document store, the workflow runtime and the agent runner.
+A port that the deployment configuration binds for every project: storage, the document store, the workflow runtime, the agent runner and the secret store.
 
 ## Environment
 
@@ -39,6 +39,10 @@ _Avoid_: target, which names the external operations on one capability in a targ
 ## Management plane
 
 The service we run that creates, upgrades and tears down environments. It holds no customer data.
+
+## Secret store
+
+The deployment port that gives a provider a secret when it uses it, such as a model API key, for a provider that can't use federated identity. A cloud's secret service is its provider on that cloud, and a Kubernetes Secret is the local default.
 
 ## Plugin
 

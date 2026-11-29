@@ -2,17 +2,21 @@
 
 One definition in the repository deploys one environment. An environment is one isolated deployment of Orchestra, such as the pilot or one customer's. A deployment target is the kind of place an environment runs. The first deployment targets are AKS on Azure, EKS on AWS and K3s on a customer's premises. [Glossary](../GLOSSARY.md)
 
-The definition uses an existing tool wherever one does the job. We write our own code only where no tool does. Helm, Pulumi, Flux, the PostgreSQL operator, the OpenTelemetry Collector and each cloud's identity, registry and secret services do the work below. The management plane creates, upgrades and tears down environments by running this definition, and its design is open. [#39](https://github.com/JimLundin/orchestra/issues/39)
+The definition uses an existing tool wherever one does the job. We write our own code only where no tool does. Helm, Pulumi, Flux, the PostgreSQL operator, the OpenTelemetry Collector and each cloud's identity and secret services do the work below.
+
+Every part of an environment has a local default that runs in any Kubernetes cluster. A deployment target replaces a default with its cloud's native service where one exists. On premises, an environment runs on the defaults alone. The management plane creates, upgrades and tears down environments by running this definition, and its design is open. [#39](https://github.com/JimLundin/orchestra/issues/39)
 
 ## The chart
 
-A Helm chart holds the API and worker deployments, configuration, network policies, the PostgreSQL resource and the check job. Each deployment target has its own values file. The build generates the chart's `values.schema.json` from the Effect Schema of the deployment configuration, so the shell and the chart check the same type. The chart takes references to existing Secrets and never secret values. [#15](https://github.com/JimLundin/orchestra/issues/15)
+A Helm chart holds the API and worker deployments, configuration, network policies, the PostgreSQL resource and the check job. Each deployment target has its own values file. The build generates the chart's `values.schema.json` from the Effect Schema of the deployment configuration, so the shell and the chart check the same type. The chart takes references to existing Secrets and never secret values. The chart's defaults are the local defaults, and each deployment target's values file swaps in its cloud's services. [#15](https://github.com/JimLundin/orchestra/issues/15)
 
 ## The Pulumi program
 
 A Pulumi program in TypeScript creates what lives outside the cluster. Each cloud sits behind one interface for the cluster, the object store, the registry, the secret store and workload identity. The program implements that interface for Azure and for AWS from the start. It also supports several database writers from the start, so growing past one primary changes values and adds no module. [Scaling past one primary](scaling.md)
 
-Each environment has two Pulumi stacks. The data stack holds the object store bucket, the backups and the key that encrypts Pulumi's secrets. The cluster stack holds the cluster, its network, its identities and Flux. Pulumi keeps its state in the environment's own cloud. On Azure the state is in Azure Blob Storage with a Key Vault key, and on AWS it is in S3 with a KMS key.
+Each environment has three Pulumi stacks. The account stack creates the storage for the environment's Pulumi state and the key that encrypts Pulumi's secrets, in the environment's own account. Its own state is small and sits in the organisation's bootstrap storage. The data stack holds the object store bucket and the backups. The cluster stack holds the cluster, its network, its identities and Flux. The data and cluster stacks keep their state in the environment's own account, a customer's own included. On Azure the state is in Azure Blob Storage with a Key Vault key, and on AWS it is in S3 with a KMS key.
+
+Pulumi doesn't run on premises. The customer provisions the machines and the cluster.
 
 ## Accounts and the bootstrap
 
@@ -24,9 +28,9 @@ Each cloud organisation needs one bootstrap. Someone with billing and role right
 
 A GitHub Actions workflow runs Pulumi. It signs in to the cloud with GitHub's OIDC token and holds no stored cloud credential. Each environment is a protected GitHub environment, so a workflow run against it waits for the owner's approval. The deploy, destroy and restore workflows all run this way.
 
-Flux in each cluster pulls the chart and the environment's values from our registry. Flux opens outbound connections only, and no step calls the cluster's Kubernetes API from outside the environment. Flux installs the chart, which revises [#15](https://github.com/JimLundin/orchestra/issues/15), where Pulumi installed it. On Azure, Pulumi installs Flux through the AKS Flux extension. How Pulumi installs Flux on EKS without calling the Kubernetes API from outside is open. [#40](https://github.com/JimLundin/orchestra/issues/40)
+Flux installs everything inside the cluster: the PostgreSQL operator, cert-manager, the gateway and the chart, in that order. Pulumi can install Kubernetes resources too, but only by calling the cluster's Kubernetes API, and Flux works the same on premises. Flux installing the chart revises [#15](https://github.com/JimLundin/orchestra/issues/15), and Flux installing the operator revises [#16](https://github.com/JimLundin/orchestra/issues/16). Flux opens outbound connections only, and no step calls the cluster's Kubernetes API from outside the environment. On Azure, Pulumi installs Flux through the AKS Flux extension. How Pulumi installs Flux on EKS is open. [#40](https://github.com/JimLundin/orchestra/issues/40)
 
-CI pushes images to each cloud's own registry through OIDC. The nodes pull them through their managed identity. The chart pins each image by digest.
+We run one central registry. It holds the chart and the images, which carry no customer data. CI pushes to it through OIDC, and every environment pulls from it. The chart pins each image by digest. Each environment's values stay in its own account. How an environment signs in to the registry is open. [#58](https://github.com/JimLundin/orchestra/issues/58)
 
 ## Isolation and the public endpoint
 
@@ -36,9 +40,9 @@ The only public endpoint is HTTPS ingress for the browser and the API. The Kuber
 
 ## Identity and secrets
 
-Pods reach the object store, the registry and the secret store through the cloud's workload identity. Azure Workload Identity provides it on Azure and EKS Pod Identity on AWS. The chart takes the service account's identity annotation from the values file. No storage key or registry token sits in the cluster.
+Pods reach the object store and the secret store through the cloud's workload identity. Azure Workload Identity provides it on Azure and EKS Pod Identity on AWS. The chart takes the service account's identity annotation from the values file. No storage key sits in a cloud cluster.
 
-A provider that can't federate, such as one that calls a model API with a key, gets its secret through the secret-store port when it uses it. Azure Key Vault and AWS Secrets Manager are the secret-store providers on the clouds.
+A provider that can't federate, such as one that calls a model API with a key, gets its secret through the secret store when it uses it. Azure Key Vault and AWS Secrets Manager are the secret store's providers on the clouds, and a Kubernetes Secret is the local default.
 
 People sign in with OIDC against the identity provider that the environment's values name, Entra ID first. The chart carries the issuer and the client ID and no client secret. Sign-in uses the authorization code flow with PKCE.
 
@@ -66,4 +70,4 @@ A CloudNativePG restore into a fresh cluster must repeat the decision, citation 
 
 ## On premises
 
-On a customer's premises, the customer provisions the machines and runs K3s on them. The customer applies one manifest that installs Flux, and Flux pulls the chart and values over outbound connections. A Kubernetes Secret is the secret-store provider. An S3-compatible store inside the cluster holds documents and backups. Which store runs there is open. [#38](https://github.com/JimLundin/orchestra/issues/38)
+On a customer's premises, the customer provisions the machines and runs K3s on them. The customer applies one manifest that installs Flux, and Flux pulls the chart and values over outbound connections. The environment runs on the local defaults. A Kubernetes Secret is the secret store's provider. An S3-compatible store inside the cluster holds documents and backups. Which store runs there is open. [#38](https://github.com/JimLundin/orchestra/issues/38)
