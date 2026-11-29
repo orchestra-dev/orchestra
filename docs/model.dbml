@@ -16,48 +16,39 @@ Table Stream {
 }
 
 Table Record {
-  Note: 'A record is addressed by its stream UUID and record UUID together. Every unique key includes stream_id, so history can be partitioned or distributed by stream.'
+  Note: 'Storage finds a record by its ID. The API names it by its stream ID and record ID together.'
+  id uuid [pk]
   stream_id uuid [not null, ref: > Stream.id]
-  id uuid [not null]
   position bigint [not null]
-  type_stream_id uuid [not null]
-  type_id uuid [not null]
+  type_id uuid [not null, ref: > Record.id]
   recorded_at timestamptz [not null]
+  state_key text
   value jsonb [not null]
   indexes {
-    (stream_id, id) [pk]
     (stream_id, position) [unique]
+    (stream_id, state_key, `position desc`)
   }
   checks { `position >= 1` }
 }
 
-Ref: Record.(type_stream_id, type_id) > Record.(stream_id, id)
-
 Table Reference {
-  Note: 'One row per outgoing role slot.'
-  stream_id uuid [not null]
-  record_id uuid [not null]
-  role text [not null]
+  Note: 'One row per outgoing relation slot.'
+  source_id uuid [not null, ref: > Record.id]
+  relation text [not null]
   ordinal int [not null]
-  target_stream_id uuid [not null]
-  target_id uuid [not null]
+  target_id uuid [not null, ref: > Record.id]
   indexes {
-    (stream_id, record_id, role, ordinal) [pk]
-    (target_stream_id, target_id, role)
+    (source_id, relation, ordinal) [pk]
+    (target_id, relation)
   }
   checks { `ordinal >= 0` }
 }
 
-Ref: Reference.(stream_id, record_id) > Record.(stream_id, id)
-Ref: Reference.(target_stream_id, target_id) > Record.(stream_id, id)
-
-Table Reservation {
-  Note: 'A reservation is scoped to the stream of the record that holds it, so it commits and moves with that stream.'
-  stream_id uuid [not null]
+Table Hold {
+  Note: 'A hold is scoped to the stream of the record that holds it. The core checks that the record belongs to that stream.'
+  stream_id uuid [not null, ref: > Stream.id]
   namespace text [not null]
   value text [not null]
-  record_id uuid [not null]
+  record_id uuid [not null, ref: > Record.id]
   indexes { (stream_id, namespace, value) [pk] }
 }
-
-Ref: Reservation.(stream_id, record_id) > Record.(stream_id, id)

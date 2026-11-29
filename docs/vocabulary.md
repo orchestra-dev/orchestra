@@ -1,8 +1,8 @@
 # Vocabulary
 
-The vocabulary is the types, properties and checks that give records their meaning. Orchestra builds its vocabulary from scratch. It doesn't import, vendor or map existing ontologies. Orchestra ships the core vocabulary, and an agent proposes each customer's vocabulary from the customer's own evidence for a person to review. [Types](records.md#types) · [Role rules](records.md#role-rules) · [Refusal reports](records.md#refusal-reports)
+The vocabulary is the types, properties and checks that give records their meaning. Orchestra builds its vocabulary from scratch. It doesn't import, vendor or map existing ontologies. Orchestra ships the core vocabulary, and an agent proposes each customer's vocabulary from the customer's own evidence for a person to review. [Types](records.md#types) · [Relation rules](records.md#relation-rules) · [Refusal reports](records.md#refusal-reports)
 
-A vocabulary has two parts. Its taxonomy is its types, each with a definition and a parent, forming one tree. Its ontology adds properties, the role rules on each type and checks.
+A vocabulary has two parts. Its taxonomy is its types, each with a definition and a parent, forming one tree. Its ontology adds properties, the relation rules on each type and checks.
 
 ## Core vocabulary
 
@@ -56,29 +56,29 @@ Properties have no subproperties. Command is closed to customers, and the core v
 
 ### Value schemas and state
 
-Each type revision holds the JSON Schema of its records' values. The core vocabulary's value schemas name only the fields the design documents give each record, such as a decision's answer and rationale. A subtype may add fields. Five types set state, and each names its state key's namespace and fields:
+Each type revision holds the JSON Schema of its records' values. The core vocabulary's value schemas name only the fields the design documents give each record, such as a decision's answer and rationale. A subtype may add fields. Five types set state, and each names its state key's namespace and the fields and relations that form the key:
 
-| Type | Namespace | Fields |
-| --- | --- | --- |
-| grant | `grant` | `actor`, `role` |
-| start command | `start` | `brief` |
-| completion command | `complete-visit` | `visit` |
-| outcome | `outcome` | `command` |
-| visit state | `visit` | `visit` |
+| Type | Value fields | Namespace | Key fields | Key relations |
+| --- | --- | --- | --- | --- |
+| grant | `role`, `kind` | `grant` | `role` | `actor` |
+| start command | `workKind` | `start` | none | `brief` |
+| completion command | none | `complete-visit` | none | `visit` |
+| outcome | `outcome` | `outcome` | none | `command` |
+| visit state | `state` | `visit` | none | `visit` |
 
-[Types](records.md#types) · [Current state](https://github.com/JimLundin/orchestra/issues/7)
+[State keys](records.md#state-keys) · [Current state](https://github.com/JimLundin/orchestra/issues/7)
 
 ## Vocabulary projects
 
 A project's kind is fixed at creation. It is `system`, `vocabulary` or `work`. [Project.kind](records.md#project)
 
-The system project holds the core vocabulary. Each deployment has one vocabulary project, which holds the customer's taxonomy and ontology. Only system and vocabulary projects may publish types, properties and checks, so the core refuses a type published from a project of kind `work`. [#57](https://github.com/JimLundin/orchestra/issues/57) settles the field's name and values. [#71](https://github.com/JimLundin/orchestra/issues/71) chooses each project's view by its kind.
+The system project holds the core vocabulary. Each deployment has one vocabulary project, which holds the customer's taxonomy and ontology. Only system and vocabulary projects may publish types, properties and checks, so the core refuses a type published from a project of kind `work`. [#71](https://github.com/JimLundin/orchestra/issues/71) chooses each project's view by its kind.
 
 ## Proposals
 
-The vocabulary agent writes a proposal as draft revisions of types, properties and checks in the vocabulary project. It proposes the taxonomy first and the ontology after it, because role rules target types.
+The vocabulary agent writes a proposal as draft revisions of types, properties and checks in the vocabulary project. It proposes the taxonomy first and the ontology after it, because relation rules target types.
 
-Each proposed type or property cites example observations under an `example` role. A proposal keeps the access of everything the agent read, as a session record does. [Evidence access](agents-and-evidence.md#evidence-access)
+Each proposed type or property cites example observations under an `example` relation. A proposal keeps the access of everything the agent read, as a session record does. [Evidence access](agents-and-evidence.md#evidence-access)
 
 The agent proposes after setup, once connectors have collected evidence, and when a person asks. Proposals the agent starts on its own wait for the event triggers that [#6](https://github.com/JimLundin/orchestra/issues/6) shapes.
 
@@ -89,10 +89,10 @@ A person reviews the proposal in an ordinary workflow run in the vocabulary proj
 1. The parent links form a tree.
 2. Every parent and every target names a declared type.
 3. A subtype only tightens what it inherits, including a type moved under a new parent.
-4. Every role rule names a property.
+4. Every relation rule names a property.
 5. No type subtypes a closed type.
 
-A failed check returns a refusal report and leaves the proposal in draft. For a cycle in the parent links, the report names the type and the `parent` role. For a subtype that raises an inherited maximum, it names the role and the parent's role rule. Moving a type is a new revision, and the check runs it against its new parent's role rules.
+A failed check returns a refusal report and leaves the proposal in draft. For a cycle in the parent links, the report names the type and the `parent` relation. For a subtype that raises an inherited maximum, it names the relation and the parent's relation rule. Moving a type is a new revision, and the check runs it against its new parent's relation rules.
 
 A published revision cites the approving decision and carries the vocabulary project's access, so every project of the deployment can read it. The examples stay on the proposal under their source's access. A reader without access to an example's source reads the published type revision and its approving decision, and is denied the example.
 
