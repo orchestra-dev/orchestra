@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:orchestra:schema-profile:v1",
   "title": "Orchestra schema admission profile v1",
-  "description": "Additional constraints on schemas authored for Orchestra. The trusted checker also validates standard keyword syntax and local reference targets.",
+  "description": "Additional constraints on schemas authored for Orchestra, including each type revision's value schema. It admits only the keywords that SchemaRepresentation.fromJsonSchemaDocument in effect 4.1.5 translates, so it refuses patterns, unevaluated and dependent keywords, conditionals, object const or enum members and non-local references. The trusted checker also validates standard keyword syntax and local reference targets.",
   "type": "object",
   "required": ["$schema"],
   "$ref": "#/$defs/keywords",
@@ -21,6 +21,7 @@
       "$ref": "#/$defs/keywords",
       "unevaluatedProperties": false
     },
+    "scalar": { "type": ["string", "number", "boolean", "null"] },
     "schemaMap": {
       "type": "object",
       "additionalProperties": { "$ref": "#/$defs/subschema" }
@@ -30,15 +31,21 @@
         "title": true,
         "description": true,
         "type": true,
-        "const": true,
-        "enum": true,
+        "const": { "$ref": "#/$defs/scalar" },
+        "enum": { "type": "array", "items": { "$ref": "#/$defs/scalar" } },
         "required": true,
         "minLength": true,
+        "minItems": true,
+        "minimum": true,
+        "maximum": true,
+        "format": { "const": "date-time" },
         "$ref": { "type": "string", "pattern": "^#/\\$defs/[A-Za-z0-9_.-]+$" },
         "properties": { "$ref": "#/$defs/schemaMap" },
         "items": { "$ref": "#/$defs/subschema" },
+        "prefixItems": { "type": "array", "items": { "$ref": "#/$defs/subschema" } },
         "propertyNames": { "$ref": "#/$defs/subschema" },
         "additionalProperties": { "$ref": "#/$defs/subschema" },
+        "anyOf": { "type": "array", "items": { "$ref": "#/$defs/subschema" } },
         "oneOf": { "type": "array", "items": { "$ref": "#/$defs/subschema" } }
       }
     }

@@ -20,7 +20,7 @@ Jim asks the project review agent to find the owner's approval. Its search tool 
 
 The owner replies in Teams, "I approve candidate B." The connector submits the exact message revision and observed passage through Orchestra under its own write grant. The shell appends the observation through the storage port with the connector's identity and an access set that names the Teams message. The reply can resume the investigation when it identifies the pending question. [Evidence access](agents-and-evidence.md#evidence-access) · [How an append commits](records.md#consistency-at-the-write-boundary)
 
-Through Orchestra, the agent reads the new observation and submits an interpretation. It identifies the claim *the owner approved B*, the observed passage, the agent as interpreter and `supports@1` as its stance. The two dashed arrows into **Candidate B** meet at the same immutable record. That is the comparison the earlier approval failed. [Record kinds and reference roles](records.md#from-message-to-decision)
+Through Orchestra, the agent reads the new observation and submits an interpretation. It identifies the claim *the owner approved B*, the observed passage, the agent as interpreter and `supports@1` as its stance. The two dashed arrows into **Candidate B** meet at the same immutable record. That is the comparison the earlier approval failed. [Record kinds and reference relations](records.md#from-message-to-decision)
 
 ## The reviewer can now explain why B qualifies
 

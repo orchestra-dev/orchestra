@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/stream",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The stream that the source record binds a name to or frees a name from."
+      },
+      "references": {}
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/openedBy",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The admission or transition that opened a visit."
+      },
+      "references": {}
+    }
+  ]
+}

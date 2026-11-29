@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/example",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "An observation that a proposed type or property cites as an example."
+      },
+      "references": {}
+    }
+  ]
+}

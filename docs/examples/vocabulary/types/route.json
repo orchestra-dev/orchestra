@@ -1,0 +1,72 @@
+{
+  "stream": "system/types/route",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "route"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "A release's choice of the workflow revision that runs one work kind.",
+        "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "properties": {
+            "workKind": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "workKind"
+          ],
+          "additionalProperties": false
+        },
+        "relations": {
+          "workflow": {
+            "property": "workflow.property",
+            "targets": [
+              "workflow.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A route selects exactly one workflow revision."
+          },
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A route names exactly one access set."
+          },
+          "recordedBy": {
+            "property": "recordedBy.property",
+            "targets": [
+              "recordedBy.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A route names exactly one actor that recorded it."
+          }
+        }
+      },
+      "references": {
+        "workflow.property": "system/properties/workflow@1",
+        "workflow.target": "system/types/workflow",
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set",
+        "recordedBy.property": "system/properties/recordedBy@1",
+        "recordedBy.target": "system/types/actor"
+      }
+    }
+  ]
+}

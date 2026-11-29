@@ -1,0 +1,12 @@
+{
+  "stream": "system/checks/live-visit",
+  "records": [
+    {
+      "type": "system/types/check@1",
+      "value": {
+        "definition": "The visit belongs to the record's run, no transition has consumed it, and the run hasn't ended."
+      },
+      "references": {}
+    }
+  ]
+}

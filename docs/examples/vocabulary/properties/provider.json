@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/provider",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The provider binding that an attempt called."
+      },
+      "references": {}
+    }
+  ]
+}

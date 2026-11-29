@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/brief",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The brief that a run executes."
+      },
+      "references": {}
+    }
+  ]
+}

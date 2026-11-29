@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/object",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The record that a claim relates its subject to."
+      },
+      "references": {}
+    }
+  ]
+}

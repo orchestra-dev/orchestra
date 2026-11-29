@@ -1,0 +1,67 @@
+{
+  "stream": "system/types/start-command",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "start-command"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "A command that starts a run for one brief.",
+        "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "properties": {
+            "workKind": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "workKind"
+          ],
+          "additionalProperties": false
+        },
+        "state": {
+          "namespace": "start",
+          "relations": [
+            "brief"
+          ]
+        },
+        "relations": {
+          "brief": {
+            "property": "brief.property",
+            "targets": [
+              "brief.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A start command starts a run for exactly one brief."
+          },
+          "delegation": {
+            "property": "delegation.property",
+            "targets": [
+              "delegation.target"
+            ],
+            "min": 0,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A start command cites at most one delegation."
+          }
+        }
+      },
+      "references": {
+        "parent": "system/types/command",
+        "brief.property": "system/properties/brief@1",
+        "brief.target": "system/types/brief",
+        "delegation.property": "system/properties/delegation@1",
+        "delegation.target": "system/types/delegation"
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "stream": "system/types/transition",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "transition"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "One firing of a transition rule. It consumes the visits that supplied its inputs.",
+        "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "properties": {
+            "rule": {
+              "type": "string",
+              "minLength": 1
+            },
+            "occurrence": {
+              "type": "string",
+              "minLength": 1
+            },
+            "firedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "rule",
+            "occurrence",
+            "firedAt"
+          ],
+          "additionalProperties": false
+        },
+        "relations": {
+          "consumes": {
+            "property": "consumes.property",
+            "targets": [
+              "consumes.target"
+            ],
+            "min": 1,
+            "max": null,
+            "slots": "distinct",
+            "checks": [
+              "consumes.check"
+            ],
+            "message": "A transition consumes at least one live visit."
+          },
+          "decision": {
+            "property": "decision.property",
+            "targets": [
+              "decision.target"
+            ],
+            "min": 0,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A transition cites at most one authorizing decision."
+          },
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A transition names exactly one access set."
+          },
+          "recordedBy": {
+            "property": "recordedBy.property",
+            "targets": [
+              "recordedBy.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A transition names exactly one actor that recorded it."
+          }
+        }
+      },
+      "references": {
+        "consumes.property": "system/properties/consumes@1",
+        "consumes.target": "system/types/visit",
+        "consumes.check": "system/checks/live-visit@1",
+        "decision.property": "system/properties/decision@1",
+        "decision.target": "system/types/decision",
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set",
+        "recordedBy.property": "system/properties/recordedBy@1",
+        "recordedBy.target": "system/types/actor"
+      }
+    }
+  ]
+}

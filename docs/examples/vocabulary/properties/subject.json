@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/subject",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The exact record that the source record is about."
+      },
+      "references": {}
+    }
+  ]
+}

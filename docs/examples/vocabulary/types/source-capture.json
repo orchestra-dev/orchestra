@@ -1,0 +1,68 @@
+{
+  "stream": "system/types/source-capture",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "source-capture"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "One captured revision of a source object, such as a message revision or a document revision.",
+        "subtyping": "open",
+        "value": {
+          "type": "object",
+          "properties": {
+            "revisionKey": {
+              "type": "string",
+              "minLength": 1
+            },
+            "digest": {
+              "type": "string",
+              "minLength": 1
+            },
+            "locator": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "revisionKey"
+          ],
+          "additionalProperties": false
+        },
+        "relations": {
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A source capture names exactly one access set."
+          },
+          "recordedBy": {
+            "property": "recordedBy.property",
+            "targets": [
+              "recordedBy.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A source capture names exactly one actor that recorded it."
+          }
+        }
+      },
+      "references": {
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set",
+        "recordedBy.property": "system/properties/recordedBy@1",
+        "recordedBy.target": "system/types/actor"
+      }
+    }
+  ]
+}

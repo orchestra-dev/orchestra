@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/recordedBy",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The actor that the shell authenticated when it appended the source record."
+      },
+      "references": {}
+    }
+  ]
+}

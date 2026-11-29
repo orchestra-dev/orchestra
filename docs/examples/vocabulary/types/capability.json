@@ -1,0 +1,64 @@
+{
+  "stream": "system/types/capability",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "capability"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "A port that a workflow declares and a project release binds to a provider, such as publish@2.",
+        "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "properties": {
+            "targetKey": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "The invoke inputs that form the target key."
+            }
+          },
+          "required": [
+            "targetKey"
+          ],
+          "additionalProperties": false
+        },
+        "relations": {
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A capability names exactly one access set."
+          },
+          "recordedBy": {
+            "property": "recordedBy.property",
+            "targets": [
+              "recordedBy.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A capability names exactly one actor that recorded it."
+          }
+        }
+      },
+      "references": {
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set",
+        "recordedBy.property": "system/properties/recordedBy@1",
+        "recordedBy.target": "system/types/actor"
+      }
+    }
+  ]
+}

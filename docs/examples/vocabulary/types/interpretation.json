@@ -1,0 +1,120 @@
+{
+  "stream": "system/types/interpretation",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "interpretation"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "A record that reads one observation as supporting or contesting a claim.",
+        "subtyping": "open",
+        "value": {
+          "type": "object",
+          "properties": {
+            "interpretedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "interpretedAt"
+          ],
+          "additionalProperties": false
+        },
+        "relations": {
+          "claim": {
+            "property": "claim.property",
+            "targets": [
+              "claim.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An interpretation reads exactly one claim."
+          },
+          "observation": {
+            "property": "observation.property",
+            "targets": [
+              "observation.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An interpretation reads exactly one observation."
+          },
+          "stance": {
+            "property": "stance.property",
+            "targets": [
+              "stance.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An interpretation takes exactly one stance."
+          },
+          "interpreter": {
+            "property": "interpreter.property",
+            "targets": [
+              "interpreter.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An interpretation names exactly one interpreter."
+          },
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An interpretation names exactly one access set."
+          },
+          "recordedBy": {
+            "property": "recordedBy.property",
+            "targets": [
+              "recordedBy.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An interpretation names exactly one actor that recorded it."
+          },
+          "delegation": {
+            "property": "delegation.property",
+            "targets": [
+              "delegation.target"
+            ],
+            "min": 0,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An interpretation cites at most one delegation."
+          }
+        }
+      },
+      "references": {
+        "claim.property": "system/properties/claim@1",
+        "claim.target": "system/types/claim",
+        "observation.property": "system/properties/observation@1",
+        "observation.target": "system/types/observation",
+        "stance.property": "system/properties/stance@1",
+        "stance.target": "system/types/stance",
+        "interpreter.property": "system/properties/interpreter@1",
+        "interpreter.target": "system/types/actor",
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set",
+        "recordedBy.property": "system/properties/recordedBy@1",
+        "recordedBy.target": "system/types/actor",
+        "delegation.property": "system/properties/delegation@1",
+        "delegation.target": "system/types/delegation"
+      }
+    }
+  ]
+}

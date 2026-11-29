@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/source",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The source capture that an observation came from."
+      },
+      "references": {}
+    }
+  ]
+}
