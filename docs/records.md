@@ -6,13 +6,13 @@ Orchestra stores workflow definitions, execution history and evidence in one typ
 
 ## Record definitions
 
-| Record | Identity and invariant |
-| --- | --- |
-| `Project` | A named scope for workflow configuration. Its ID stays stable when its name changes. Each run uses the release selected in one project at admission. |
-| `Stream` | One named history. Its ID is stable and its full name is unique within the project. An authored definition, source object, work item or run can each have a stream. A project can use a shared journal for facts that need no history of their own. |
-| `Record` | One assertion, revision or occurrence, addressed by its stream ID and record ID together, with a unique position within its stream. It has a pinned type, an access set, a recording time and a typed value for local data. A source timestamp can differ from its recording time. |
-| `Reference` | One target in a named role on an exact source record. Source, role and zero-based ordinal are its primary key. Source and target each name a record by its stream ID and record ID. Two records can point to the same target. A type can give an ordered role several slots, or declare an unordered set whose targets must be distinct. |
-| `Reservation` | One record has exclusive use of a value in a namespace of its own stream. The primary key is the combination of stream, namespace and value. A record can hold several reservations. |
+| Record        | Identity and invariant                                                                                                                                                                                                                                                                                                                   |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Project`     | A named scope for workflow configuration. Its ID stays stable when its name changes. Each run uses the release selected in one project at admission.                                                                                                                                                                                     |
+| `Stream`      | One named history. Its ID is stable and its full name is unique within the project. An authored definition, source object, work item or run can each have a stream. A project can use a shared journal for facts that need no history of their own.                                                                                      |
+| `Record`      | One assertion, revision or occurrence, addressed by its stream ID and record ID together, with a unique position within its stream. It has a pinned type, an access set, a recording time and a typed value for local data. A source timestamp can differ from its recording time.                                                       |
+| `Reference`   | One target in a named role on an exact source record. Source, role and zero-based ordinal are its primary key. Source and target each name a record by its stream ID and record ID. Two records can point to the same target. A type can give an ordered role several slots, or declare an unordered set whose targets must be distinct. |
+| `Reservation` | One record has exclusive use of a value in a namespace of its own stream. The primary key is the combination of stream, namespace and value. A record can hold several reservations.                                                                                                                                                     |
 
 ## Field guide
 
@@ -20,21 +20,21 @@ The example reference in the diagram says that assessment 2 cites interpretation
 
 ### Project
 
-| Field | Example | What it tells you |
-| --- | --- | --- |
-| **Project.id** | `project-delivery` | The stable UUID for this configuration scope. Streams continue to refer to it if the display name changes. |
-| **Project.name** | `Delivery` | The display name. The schema allows projects with the same name. |
+| Field            | Example            | What it tells you                                                                                          |
+| ---------------- | ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| **Project.id**   | `project-delivery` | The stable UUID for this configuration scope. Streams continue to refer to it if the display name changes. |
+| **Project.name** | `Delivery`         | The display name. The schema allows projects with the same name.                                           |
 
 ### Stream
 
 A stream gives one history a stable address. The release workflow's revisions form one stream. Each run of that workflow has its own stream of events.
 
-| Field | Example | What it tells you |
-| --- | --- | --- |
-| **Stream.id** | `run-42` | The stable UUID for this history. Every event recorded in this run refers to this ID. |
-| **Stream.project_id** | `project-delivery` | The project in which this stream is named. Run 42 uses Delivery's active configuration at admission. |
-| **Stream.name** | `runs/42` | The full lookup name within the project. The database enforces uniqueness on `(project_id, name)`. |
-| **Stream.last_position** | `7` | The position of the last committed append. It starts at 0 for an empty stream. The storage provider increments it in the same transaction that inserts the next record. |
+| Field                    | Example            | What it tells you                                                                                                                                                       |
+| ------------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Stream.id**            | `run-42`           | The stable UUID for this history. Every event recorded in this run refers to this ID.                                                                                   |
+| **Stream.project_id**    | `project-delivery` | The project in which this stream is named. Run 42 uses Delivery's active configuration at admission.                                                                    |
+| **Stream.name**          | `runs/42`          | The full lookup name within the project. The database enforces uniqueness on `(project_id, name)`.                                                                      |
+| **Stream.last_position** | `7`                | The position of the last committed append. It starts at 0 for an empty stream. The storage provider increments it in the same transaction that inserts the next record. |
 
 A name can be a single word or contain several segments, such as `workflows/security/release`. The shell looks up the whole string. Slashes are a naming convention. Access rules apply independently of prefixes.
 
@@ -42,14 +42,14 @@ Engineering preparing a change, Security approving it and Operations deploying i
 
 ### Record
 
-| Field | Example | What it tells you |
-| --- | --- | --- |
-| **Record.stream_id** | `run-42` | The history to which the assessment belongs. It is the first half of the record's address. |
-| **Record.id** | `assessment-2` | The identity of this exact assessment within its stream. Another decision cites it by `run-42` and `assessment-2` together. The storage provider mints it as a UUIDv7. |
-| **Record.position** | `7` | The number the storage provider assigned to this record when it incremented the stream counter. Its position stays fixed as the counter advances. Causal references explain which earlier events it depends on. |
-| **Record.type_stream_id**, **Record.type_id** | `types/assessment`, `assessment-type-v1` | The address of the record defining this version of an assessment. Its schema tells the core which fields and outgoing roles to accept, including `outcome` and `cites`. |
-| **Record.recorded_at** | `2026-11-26 14:06 UTC` | When the shell committed the assessment. An observation can separately preserve the time the source sent a message. |
-| **Record.value** | `{"outcome":"met"}` | The local properties of this assessment, stored as `jsonb` and validated against its type. A project can define an assessment with a different outcome vocabulary. The citation points to another record and lives in a Reference row. |
+| Field                                         | Example                                  | What it tells you                                                                                                                                                                                                                      |
+| --------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Record.stream_id**                          | `run-42`                                 | The history to which the assessment belongs. It is the first half of the record's address.                                                                                                                                             |
+| **Record.id**                                 | `assessment-2`                           | The identity of this exact assessment within its stream. Another decision cites it by `run-42` and `assessment-2` together. The storage provider mints it as a UUIDv7.                                                                 |
+| **Record.position**                           | `7`                                      | The number the storage provider assigned to this record when it incremented the stream counter. Its position stays fixed as the counter advances. Causal references explain which earlier events it depends on.                        |
+| **Record.type_stream_id**, **Record.type_id** | `types/assessment`, `assessment-type-v1` | The address of the record defining this version of an assessment. Its schema tells the core which fields and outgoing roles to accept, including `outcome` and `cites`.                                                                |
+| **Record.recorded_at**                        | `2026-11-26 14:06 UTC`                   | When the shell committed the assessment. An observation can separately preserve the time the source sent a message.                                                                                                                    |
+| **Record.value**                              | `{"outcome":"met"}`                      | The local properties of this assessment, stored as `jsonb` and validated against its type. A project can define an assessment with a different outcome vocabulary. The citation points to another record and lives in a Reference row. |
 
 A record's address is its stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>` in the API, in browser links and in exports. Every reference, type pin and reservation names a record by that pair. No API or link accepts a record ID alone. Every unique key of history includes the stream ID, so history can be partitioned or distributed by stream without rewriting a cited address. [Scaling past one primary](scaling.md#1-key-history-by-stream-id)
 
@@ -59,23 +59,23 @@ A reader bookmarks a committed position. Timestamps alone can miss an event stam
 
 ### Reference
 
-| Field | Example | What it tells you |
-| --- | --- | --- |
-| **Reference.stream_id**, **Reference.record_id** | `run-42`, `assessment-2` | The source record where the arrow starts. The reference lives with its source's history. |
-| **Reference.role** | `cites` | What the source says about the target. The assessment type declares this role. |
-| **Reference.ordinal** | `0` | Which slot this target occupies among this assessment's `cites` links. A second citation uses slot 1. The type determines whether their order has meaning. |
-| **Reference.target_stream_id**, **Reference.target_id** | `evidence-7`, `interpretation-4` | The exact record the arrow reaches, here the interpretation the assessment used. The pair finds the record without a lookup. |
+| Field                                                   | Example                          | What it tells you                                                                                                                                          |
+| ------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Reference.stream_id**, **Reference.record_id**        | `run-42`, `assessment-2`         | The source record where the arrow starts. The reference lives with its source's history.                                                                   |
+| **Reference.role**                                      | `cites`                          | What the source says about the target. The assessment type declares this role.                                                                             |
+| **Reference.ordinal**                                   | `0`                              | Which slot this target occupies among this assessment's `cites` links. A second citation uses slot 1. The type determines whether their order has meaning. |
+| **Reference.target_stream_id**, **Reference.target_id** | `evidence-7`, `interpretation-4` | The exact record the arrow reaches, here the interpretation the assessment used. The pair finds the record without a lookup.                               |
 
 A stream position orders records in a history. An ordinal distinguishes links on one record. Assessment 2 can occupy position 7 in run 42 and have two citations at ordinals 0 and 1.
 
 ### Reservation
 
-| Field | Example | What it tells you |
-| --- | --- | --- |
-| **Reservation.stream_id** | `run-42` | The stream within which the reservation applies, which is always the stream of the record that holds it. A run's stream is the scope for completing one of its visits. A target stream is the scope for a publication that spans runs. |
-| **Reservation.namespace** | `complete-visit` | The name of the uniqueness rule. A first reminder for the same visit uses its own namespace, `first-reminder`. |
-| **Reservation.value** | `visit-5` | The value reserved under this rule. A completion command reserves the ID of the visit it completes. |
-| **Reservation.record_id** | `command-9` | The record in that stream that holds the reservation. A matching retry retrieves the same command. |
+| Field                     | Example          | What it tells you                                                                                                                                                                                                                      |
+| ------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Reservation.stream_id** | `run-42`         | The stream within which the reservation applies, which is always the stream of the record that holds it. A run's stream is the scope for completing one of its visits. A target stream is the scope for a publication that spans runs. |
+| **Reservation.namespace** | `complete-visit` | The name of the uniqueness rule. A first reminder for the same visit uses its own namespace, `first-reminder`.                                                                                                                         |
+| **Reservation.value**     | `visit-5`        | The value reserved under this rule. A completion command reserves the ID of the visit it completes.                                                                                                                                    |
+| **Reservation.record_id** | `command-9`      | The record in that stream that holds the reservation. A matching retry retrieves the same command.                                                                                                                                     |
 
 A retry can supply `run-42`, `complete-visit` and `visit-5` even if it never received the command ID. That tuple retrieves `command-9`. The command can have additional identifiers. The provider's receipt establishes what happened when a command requested an external action.
 
@@ -83,14 +83,14 @@ A retry can supply `run-42`, `complete-visit` and `visit-5` even if it never rec
 
 The following are record kinds and reference roles. A project can present them to its users as its own review process.
 
-| Record in the example | Local data | References that carry its meaning |
-| --- | --- | --- |
-| Source capture | Message revision key, content digest or protected locator | Connector scope and capture type |
-| Observation | Message passage, source time and collection details | Source capture, author, optionally the target snapshot or provider attempt |
-| Claim | Applicable time and any literal value | Exact subject snapshot, predicate revision, object snapshot when applicable |
-| Interpretation | When the interpretation was made | Claim, observation, interpreter and stance revision |
-| Decision and assessment | Answer, criterion outcome and rationale | Decision refers to the expected visit, grant, target and assessments. Each assessment cites the exact evidence it used. |
-| Transition | Observed occurrence key, rule key and time | Authorizing decision when present, consumed visits and opened visits through their causal links |
+| Record in the example   | Local data                                                | References that carry its meaning                                                                                       |
+| ----------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Source capture          | Message revision key, content digest or protected locator | Connector scope and capture type                                                                                        |
+| Observation             | Message passage, source time and collection details       | Source capture, author, optionally the target snapshot or provider attempt                                              |
+| Claim                   | Applicable time and any literal value                     | Exact subject snapshot, predicate revision, object snapshot when applicable                                             |
+| Interpretation          | When the interpretation was made                          | Claim, observation, interpreter and stance revision                                                                     |
+| Decision and assessment | Answer, criterion outcome and rationale                   | Decision refers to the expected visit, grant, target and assessments. Each assessment cites the exact evidence it used. |
+| Transition              | Observed occurrence key, rule key and time                | Authorizing decision when present, consumed visits and opened visits through their causal links                         |
 
 For a concrete citation, the reference rows can look like this. Short IDs stand for record addresses, each a stream ID with a record ID, and each role shown occupies ordinal zero.
 
