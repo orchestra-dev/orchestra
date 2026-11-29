@@ -13,6 +13,10 @@
       "value": {
         "definition": "One call to a bound provider for an operation.",
         "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "additionalProperties": false
+        },
         "roles": {
           "operation": {
             "property": "operation.property",
@@ -36,6 +40,9 @@
           },
           "provider": {
             "property": "provider.property",
+            "targets": [
+              "provider.target"
+            ],
             "min": 1,
             "max": 1,
             "slots": "ordered",
@@ -59,6 +66,7 @@
         "visit.property": "system/properties/visit@1",
         "visit.target": "system/types/visit",
         "provider.property": "system/properties/provider@1",
+        "provider.target": "system/types/binding",
         "access.property": "system/properties/access@1",
         "access.target": "system/types/access-set"
       }

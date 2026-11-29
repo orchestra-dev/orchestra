@@ -13,6 +13,25 @@
       "value": {
         "definition": "A request that the core accepted, such as starting a run or completing a visit.",
         "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "properties": {
+            "visit": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "visit"
+          ],
+          "additionalProperties": false
+        },
+        "state": {
+          "namespace": "complete-visit",
+          "fields": [
+            "visit"
+          ]
+        },
         "roles": {
           "visit": {
             "property": "visit.property",

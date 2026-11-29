@@ -13,6 +13,19 @@
       "value": {
         "definition": "A named rule that depends on current state. A role rule names a check, and the core runs its logic.",
         "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "properties": {
+            "definition": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "definition"
+          ],
+          "additionalProperties": false
+        },
         "roles": {
           "approval": {
             "property": "approval.property",

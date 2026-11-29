@@ -13,6 +13,10 @@
       "value": {
         "definition": "A record that lists the exact revision of every type, property and check that a vocabulary publishes at once.",
         "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "additionalProperties": false
+        },
         "roles": {
           "types": {
             "property": "types.property",

@@ -1,0 +1,153 @@
+{
+  "stream": "system/types/workflow",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "workflow"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "One authored revision of a workflow: its steps and the rules that connect them.",
+        "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "properties": {
+            "steps": {
+              "type": "object",
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "operation": {
+                        "type": "string",
+                        "enum": [
+                          "wait"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "operation"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "operation": {
+                        "type": "string",
+                        "enum": [
+                          "invoke"
+                        ]
+                      },
+                      "contract_role": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "operation",
+                      "contract_role"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "rules": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "inputs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "outputs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "when": {
+                    "type": "object",
+                    "properties": {
+                      "predicate_role": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "stance_role": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "subject": {
+                        "type": "string",
+                        "enum": [
+                          "expected"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "predicate_role",
+                      "stance_role",
+                      "subject"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "required_action": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "inputs",
+                  "outputs",
+                  "when",
+                  "required_action"
+                ],
+                "additionalProperties": false
+              },
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "steps",
+            "rules"
+          ],
+          "additionalProperties": false
+        },
+        "roles": {
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A workflow revision names exactly one access set."
+          }
+        }
+      },
+      "references": {
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set"
+      }
+    }
+  ]
+}

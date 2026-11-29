@@ -13,6 +13,19 @@
       "value": {
         "definition": "What a role means. A reference's role and a claim's predicate each resolve to a property.",
         "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "properties": {
+            "definition": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "definition"
+          ],
+          "additionalProperties": false
+        },
         "roles": {
           "example": {
             "property": "example.property",

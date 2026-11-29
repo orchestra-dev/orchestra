@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "The capability revision that an operation requests."
+        "definition": "The capability revision that an operation requests or a binding binds."
       },
       "references": {}
     }

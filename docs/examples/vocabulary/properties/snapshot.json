@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "The vocabulary snapshot that a run writes records under."
+        "definition": "The vocabulary snapshot that a release references and a run writes records under."
       },
       "references": {}
     }

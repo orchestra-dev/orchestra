@@ -1,0 +1,89 @@
+{
+  "stream": "system/types/release",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "release"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "A prepared project configuration. It routes each work kind to a workflow revision, binds capabilities and references one vocabulary snapshot.",
+        "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "properties": {
+            "work_kinds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "description": "The work kind for each route slot, in slot order."
+            }
+          },
+          "required": [
+            "work_kinds"
+          ],
+          "additionalProperties": false
+        },
+        "roles": {
+          "route": {
+            "property": "route.property",
+            "targets": [
+              "route.target"
+            ],
+            "min": 1,
+            "max": null,
+            "slots": "ordered",
+            "message": "A release routes each of its work kinds to one workflow revision, in the order of its work kinds."
+          },
+          "binding": {
+            "property": "binding.property",
+            "targets": [
+              "binding.target"
+            ],
+            "min": 0,
+            "max": null,
+            "slots": "distinct",
+            "message": "A release selects each binding once."
+          },
+          "snapshot": {
+            "property": "snapshot.property",
+            "targets": [
+              "snapshot.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A release references exactly one vocabulary snapshot."
+          },
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A release names exactly one access set."
+          }
+        }
+      },
+      "references": {
+        "route.property": "system/properties/route@1",
+        "route.target": "system/types/workflow",
+        "binding.property": "system/properties/binding@1",
+        "binding.target": "system/types/binding",
+        "snapshot.property": "system/properties/snapshot@1",
+        "snapshot.target": "system/types/vocabulary-snapshot",
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set"
+      }
+    }
+  ]
+}

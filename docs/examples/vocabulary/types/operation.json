@@ -13,9 +13,25 @@
       "value": {
         "definition": "One external effect requested of a capability. Its key brings runs that request the same effect to the same operation.",
         "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false
+        },
         "roles": {
           "capability": {
             "property": "capability.property",
+            "targets": [
+              "capability.target"
+            ],
             "min": 1,
             "max": 1,
             "slots": "ordered",
@@ -23,6 +39,9 @@
           },
           "input": {
             "property": "input.property",
+            "targets": [
+              "input.target"
+            ],
             "min": 0,
             "max": null,
             "slots": "ordered",
@@ -42,7 +61,9 @@
       },
       "references": {
         "capability.property": "system/properties/capability@1",
+        "capability.target": "system/types/capability",
         "input.property": "system/properties/input@1",
+        "input.target": "system/types/source-capture",
         "access.property": "system/properties/access@1",
         "access.target": "system/types/access-set"
       }

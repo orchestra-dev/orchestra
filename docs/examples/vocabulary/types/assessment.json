@@ -13,6 +13,27 @@
       "value": {
         "definition": "A judgement of one criterion, citing the evidence it used.",
         "subtyping": "open",
+        "value": {
+          "type": "object",
+          "properties": {
+            "criterion": {
+              "type": "string",
+              "minLength": 1
+            },
+            "outcome": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
         "roles": {
           "cites": {
             "property": "cites.property",

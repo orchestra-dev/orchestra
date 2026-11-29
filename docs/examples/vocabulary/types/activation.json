@@ -1,0 +1,51 @@
+{
+  "stream": "system/types/activation",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "activation"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "A project's selection of a release. The newest activation in the project's activation stream governs new admissions.",
+        "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "additionalProperties": false
+        },
+        "roles": {
+          "release": {
+            "property": "release.property",
+            "targets": [
+              "release.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An activation selects exactly one release."
+          },
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An activation names exactly one access set."
+          }
+        }
+      },
+      "references": {
+        "release.property": "system/properties/release@1",
+        "release.target": "system/types/release",
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set"
+      }
+    }
+  ]
+}

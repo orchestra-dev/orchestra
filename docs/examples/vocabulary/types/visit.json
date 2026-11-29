@@ -13,6 +13,19 @@
       "value": {
         "definition": "One arrival of a run at a step.",
         "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "properties": {
+            "step": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "step"
+          ],
+          "additionalProperties": false
+        },
         "roles": {
           "opened_by": {
             "property": "opened_by.property",
@@ -27,6 +40,9 @@
           },
           "expected": {
             "property": "expected.property",
+            "targets": [
+              "expected.target"
+            ],
             "min": 0,
             "max": 1,
             "slots": "ordered",
@@ -49,6 +65,7 @@
         "opened_by.target.admission": "system/types/admission",
         "opened_by.target.transition": "system/types/transition",
         "expected.property": "system/properties/expected@1",
+        "expected.target": "system/types/source-capture",
         "access.property": "system/properties/access@1",
         "access.target": "system/types/access-set"
       }

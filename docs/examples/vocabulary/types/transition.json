@@ -13,6 +13,29 @@
       "value": {
         "definition": "One firing of a transition rule. It consumes the visits that supplied its inputs.",
         "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "properties": {
+            "rule": {
+              "type": "string",
+              "minLength": 1
+            },
+            "occurrence": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fired_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "rule",
+            "occurrence",
+            "fired_at"
+          ],
+          "additionalProperties": false
+        },
         "roles": {
           "consumes": {
             "property": "consumes.property",

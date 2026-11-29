@@ -1,0 +1,62 @@
+{
+  "stream": "system/types/visit-state",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "visit-state"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "Whether a visit is open or closed.",
+        "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "properties": {
+            "visit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "closed",
+                "open"
+              ]
+            }
+          },
+          "required": [
+            "visit",
+            "state"
+          ],
+          "additionalProperties": false
+        },
+        "state": {
+          "namespace": "visit",
+          "fields": [
+            "visit"
+          ]
+        },
+        "roles": {
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A visit state names exactly one access set."
+          }
+        }
+      },
+      "references": {
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set"
+      }
+    }
+  ]
+}
