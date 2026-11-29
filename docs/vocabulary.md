@@ -47,6 +47,11 @@ These runtime, configuration and vocabulary types are closed:
 - activation
 - brief
 - vocabulary snapshot
+- project
+- project name
+- stream
+- stream name
+- name release
 - type
 - property
 - check
@@ -56,7 +61,7 @@ Properties have no subproperties. Command is closed to customers, and the core v
 
 ### Value schemas and state
 
-Each type revision holds the JSON Schema of its records' values. The core vocabulary's value schemas name only the fields the design documents give each record, such as a decision's answer and rationale. A subtype may add fields. Five types set state, and each names its state key's namespace and the fields and relations that form the key:
+Each type revision holds the JSON Schema of its records' values. The core vocabulary's value schemas name only the fields the design documents give each record, such as a decision's answer and rationale. A subtype may add fields. Eight types set state, and each names its state key's namespace and the fields and relations that form the key:
 
 | Type | Value fields | Namespace | Key fields | Key relations |
 | --- | --- | --- | --- | --- |
@@ -65,14 +70,21 @@ Each type revision holds the JSON Schema of its records' values. The core vocabu
 | completion command | none | `complete-visit` | none | `visit` |
 | outcome | `outcome` | `outcome` | none | `command` |
 | visit state | `state` | `visit` | none | `visit` |
+| project name | `name` | `project-name` | none | `project` |
+| stream name | `name` | `stream-name` | `name` | none |
+| name release | `name` | `stream-name` | `name` | none |
+
+A stream-name record and a name-release record share the `stream-name` namespace, so the newest record under a name says whether a stream holds it. Both have a `stream` relation to the stream's declaration. [Stream names](records.md#stream-names)
 
 [State keys](records.md#state-keys) · [Current state](https://github.com/JimLundin/orchestra/issues/7)
 
 ## Vocabulary projects
 
-A project's kind is fixed at creation. It is `system`, `vocabulary` or `work`. [Project.kind](records.md#project)
+A project's kind is part of its project declaration and can't change. It is `system`, `vocabulary` or `work`. [Projects and streams](records.md#projects-and-streams)
 
 The system project holds the core vocabulary. Each deployment has one vocabulary project, which holds the customer's taxonomy and ontology. Only system and vocabulary projects may publish types, properties and checks, so the core refuses a type published from a project of kind `work`. [#71](https://github.com/JimLundin/orchestra/issues/71) chooses each project's view by its kind.
+
+One bootstrap transaction creates the system project. It appends the bootstrap type, which pins itself, and the types its other records pin, among them the stream, project and project-name types. Then it appends the system project's declaration and name, a system actor and the stream declarations of the system project's streams. The core vocabulary's other types, properties and checks follow in those streams. [The bootstrap transaction](records.md#the-bootstrap-transaction)
 
 ## Proposals
 
