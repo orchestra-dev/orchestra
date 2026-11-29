@@ -64,6 +64,10 @@ Authority for an actor to perform a defined action on behalf of another actor. O
 A record's stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>`. Every citation, type pin and reservation names a record by its address. A record ID alone addresses nothing.
 _Avoid_: record UUID, as the name of a record's address
 
+## State key
+
+The fields of a record's value that its type declares as the key of the state the record sets, such as a grant's actor and role. The current state for a key is the stream's newest record under it. The name may change with [#57](https://github.com/JimLundin/orchestra/issues/57). [Current state](docs/records.md#current-state)
+
 ## Target stream
 
 The stream in a project that holds the external operations on one target of a capability, named `targets/<capability>/<target-key>`. Each operation reserves its operation key there, so runs that request the same effect reach the same operation.
