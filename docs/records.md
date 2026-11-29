@@ -85,7 +85,7 @@ A name-release also has a `stream` relation to the stream whose name it frees. A
 
 Creating a stream takes two commits. The first appends the stream declaration and its access set to the new stream, under a stream ID the shell mints. The second appends the stream-name record to the project's stream. A name is an optional label, so a crash between the commits or a refused name leaves a stream that is valid but unnamed. The caller retries the binding or picks another name.
 
-A target stream holds the operations on one target of a capability. Its ID is `uuidv5(project, capability, target key)`, where project is the project's stream ID, so every run that names the same target reaches the same stream without a lookup. It has no name binding. The first append to a target stream declares it. [Workflow runtime contract](#workflow-runtime-contract)
+A target stream holds the operations on one target of a capability. Its ID is `uuidv5(project, capability, target key)`, where project is the project's stream ID, so every run that names the same target reaches the same stream without a lookup. It has no name binding. The first append to a target stream declares it. When two runs declare the same target stream at once, `Stream.id`'s primary key refuses the second, and that run's retry finds the stream and appends to it. [Workflow runtime contract](#workflow-runtime-contract)
 
 ### The bootstrap transaction
 
