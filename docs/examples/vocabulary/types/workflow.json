@@ -154,10 +154,10 @@
             "slots": "ordered",
             "message": "A workflow names each capability, predicate or stance it uses once."
           },
-          "recorded_by": {
-            "property": "recorded_by.property",
+          "recordedBy": {
+            "property": "recordedBy.property",
             "targets": [
-              "recorded_by.target"
+              "recordedBy.target"
             ],
             "min": 1,
             "max": 1,
@@ -173,8 +173,8 @@
         "uses.capability": "system/types/capability",
         "uses.predicate": "system/types/property",
         "uses.stance": "system/types/stance",
-        "recorded_by.property": "system/properties/recorded_by@1",
-        "recorded_by.target": "system/types/actor"
+        "recordedBy.property": "system/properties/recordedBy@1",
+        "recordedBy.target": "system/types/actor"
       }
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "stream": "system/properties/on_behalf_of",
+  "stream": "system/properties/onBehalfOf",
   "records": [
     {
       "type": "system/types/property@1",

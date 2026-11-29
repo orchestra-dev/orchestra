@@ -42,10 +42,10 @@
             "slots": "ordered",
             "message": "An access set names at least one authority, in the order of its resource keys."
           },
-          "recorded_by": {
-            "property": "recorded_by.property",
+          "recordedBy": {
+            "property": "recordedBy.property",
             "targets": [
-              "recorded_by.target"
+              "recordedBy.target"
             ],
             "min": 1,
             "max": 1,
@@ -57,8 +57,8 @@
       "references": {
         "authority.property": "system/properties/authority@1",
         "authority.target": "system/types/authority",
-        "recorded_by.property": "system/properties/recorded_by@1",
-        "recorded_by.target": "system/types/actor"
+        "recordedBy.property": "system/properties/recordedBy@1",
+        "recordedBy.target": "system/types/actor"
       }
     }
   ]

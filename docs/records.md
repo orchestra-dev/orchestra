@@ -146,7 +146,7 @@ decision-8         visit         visit-5
 observation-9      source        teams-message-v2
 ```
 
-Causality must survive forks, joins and repeated visits. For example, record `visit.opened_by` on each new visit and `transition.consumes` on a firing transition for each consumed visit. These references can be written without changing an earlier visit. Stream position orders writes within one history. It cannot establish causality across branches or streams. A stale reply remains an observation even when the expected snapshot or grant check fails.
+Causality must survive forks, joins and repeated visits. For example, record `visit.openedBy` on each new visit and `transition.consumes` on a firing transition for each consumed visit. These references can be written without changing an earlier visit. Stream position orders writes within one history. It cannot establish causality across branches or streams. A stale reply remains an observation even when the expected snapshot or grant check fails.
 
 ## Workflow runtime contract
 
@@ -243,9 +243,9 @@ For example, the value of the decision type revision holds:
       "slots": "ordered",
       "message": "A decision names exactly one access set."
     },
-    "recorded_by": {
-      "property": "recorded_by.property",
-      "targets": ["recorded_by.target"],
+    "recordedBy": {
+      "property": "recordedBy.property",
+      "targets": ["recordedBy.target"],
       "min": 1,
       "max": 1,
       "slots": "ordered",

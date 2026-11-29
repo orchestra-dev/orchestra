@@ -1,5 +1,5 @@
 {
-  "stream": "system/properties/recorded_by",
+  "stream": "system/properties/recordedBy",
   "records": [
     {
       "type": "system/types/property@1",
