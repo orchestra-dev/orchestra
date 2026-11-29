@@ -28,7 +28,7 @@
           ],
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "capability": {
             "property": "capability.property",
             "targets": [

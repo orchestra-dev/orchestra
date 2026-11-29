@@ -44,14 +44,14 @@
                           "invoke"
                         ]
                       },
-                      "contract_role": {
+                      "contractRelation": {
                         "type": "string",
                         "minLength": 1
                       }
                     },
                     "required": [
                       "operation",
-                      "contract_role"
+                      "contractRelation"
                     ],
                     "additionalProperties": false
                   }
@@ -84,11 +84,11 @@
                   "when": {
                     "type": "object",
                     "properties": {
-                      "predicate_role": {
+                      "predicateRelation": {
                         "type": "string",
                         "minLength": 1
                       },
-                      "stance_role": {
+                      "stanceRelation": {
                         "type": "string",
                         "minLength": 1
                       },
@@ -100,13 +100,13 @@
                       }
                     },
                     "required": [
-                      "predicate_role",
-                      "stance_role",
+                      "predicateRelation",
+                      "stanceRelation",
                       "subject"
                     ],
                     "additionalProperties": false
                   },
-                  "required_action": {
+                  "requiredAction": {
                     "type": "string",
                     "minLength": 1
                   }
@@ -115,7 +115,7 @@
                   "inputs",
                   "outputs",
                   "when",
-                  "required_action"
+                  "requiredAction"
                 ],
                 "additionalProperties": false
               },
@@ -131,7 +131,7 @@
           ],
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "access": {
             "property": "access.property",
             "targets": [

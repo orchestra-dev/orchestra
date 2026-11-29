@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/command",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The command whose result the source record reports."
+      },
+      "references": {}
+    }
+  ]
+}

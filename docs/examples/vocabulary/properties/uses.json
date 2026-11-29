@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "A capability, predicate or stance that a workflow uses under a role its author names."
+        "definition": "A capability, predicate or stance that a workflow uses under a relation its author names."
       },
       "references": {}
     }

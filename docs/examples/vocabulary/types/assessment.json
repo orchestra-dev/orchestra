@@ -34,7 +34,7 @@
           ],
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "cites": {
             "property": "cites.property",
             "targets": [

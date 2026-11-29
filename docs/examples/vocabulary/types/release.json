@@ -17,7 +17,7 @@
           "type": "object",
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "route": {
             "property": "route.property",
             "targets": [

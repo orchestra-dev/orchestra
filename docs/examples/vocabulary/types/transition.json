@@ -24,7 +24,7 @@
               "type": "string",
               "minLength": 1
             },
-            "fired_at": {
+            "firedAt": {
               "type": "string",
               "format": "date-time"
             }
@@ -32,11 +32,11 @@
           "required": [
             "rule",
             "occurrence",
-            "fired_at"
+            "firedAt"
           ],
           "additionalProperties": false
         },
-        "roles": {
+        "relations": {
           "consumes": {
             "property": "consumes.property",
             "targets": [
