@@ -6,7 +6,7 @@ A vocabulary has two parts. Its taxonomy is its types, each with a definition an
 
 ## Core vocabulary
 
-The core vocabulary holds the bootstrap type and a type for each kind of record the core reads, including type, property and check. The core vocabulary fixtures live in `docs/examples/vocabulary/`.
+The core vocabulary holds the bootstrap type and a type for each kind of record the core reads, including type, property and check. The core vocabulary fixtures hold one file per stream, and each file validates against the vocabulary schema. [Vocabulary schema](examples/vocabulary/vocabulary-v1.schema.json) · [Types](examples/vocabulary/types) · [Properties](examples/vocabulary/properties) · [Checks](examples/vocabulary/checks) · [Decision type](examples/vocabulary/types/decision.json)
 
 ### Open and closed types
 

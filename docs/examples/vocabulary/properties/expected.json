@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/expected",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The exact subject that a visit expects a decision on."
+      },
+      "references": {}
+    }
+  ]
+}

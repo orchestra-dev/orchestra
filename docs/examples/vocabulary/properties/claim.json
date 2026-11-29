@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/claim",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The claim that an interpretation reads an observation against."
+      },
+      "references": {}
+    }
+  ]
+}

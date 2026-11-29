@@ -1,0 +1,28 @@
+{
+  "stream": "system/types/bootstrap",
+  "records": [
+    {
+      "type": "system/types/bootstrap@1",
+      "value": {
+        "definition": "The type of the type, property and check types. It pins itself.",
+        "subtyping": "closed",
+        "roles": {
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A record of the bootstrap type names exactly one access set."
+          }
+        }
+      },
+      "references": {
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set"
+      }
+    }
+  ]
+}

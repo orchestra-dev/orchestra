@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/operation",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The operation that an attempt calls a provider for."
+      },
+      "references": {}
+    }
+  ]
+}

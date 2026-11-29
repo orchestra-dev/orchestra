@@ -1,0 +1,59 @@
+{
+  "stream": "system/types/property",
+  "records": [
+    {
+      "type": "system/types/bootstrap@1",
+      "value": {
+        "name": "property"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/bootstrap@1",
+      "value": {
+        "definition": "What a role means. A reference's role and a claim's predicate each resolve to a property.",
+        "subtyping": "closed",
+        "roles": {
+          "example": {
+            "property": "example.property",
+            "targets": [
+              "example.target"
+            ],
+            "min": 0,
+            "max": null,
+            "slots": "distinct",
+            "message": "A proposed property cites each example observation once."
+          },
+          "approval": {
+            "property": "approval.property",
+            "targets": [
+              "approval.target"
+            ],
+            "min": 0,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A published property revision cites exactly one approving decision."
+          },
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A property names exactly one access set."
+          }
+        }
+      },
+      "references": {
+        "example.property": "system/properties/example@1",
+        "example.target": "system/types/observation",
+        "approval.property": "system/properties/approval@1",
+        "approval.target": "system/types/decision",
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set"
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "stream": "system/types/assessment",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "assessment"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "A judgement of one criterion, citing the evidence it used.",
+        "subtyping": "open",
+        "roles": {
+          "cites": {
+            "property": "cites.property",
+            "targets": [
+              "cites.target.observation",
+              "cites.target.interpretation"
+            ],
+            "min": 1,
+            "max": null,
+            "slots": "distinct",
+            "message": "An assessment cites at least one observation or interpretation."
+          },
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An assessment names exactly one access set."
+          }
+        }
+      },
+      "references": {
+        "cites.property": "system/properties/cites@1",
+        "cites.target.observation": "system/types/observation",
+        "cites.target.interpretation": "system/types/interpretation",
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set"
+      }
+    }
+  ]
+}

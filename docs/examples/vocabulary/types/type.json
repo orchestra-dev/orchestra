@@ -1,0 +1,71 @@
+{
+  "stream": "system/types/type",
+  "records": [
+    {
+      "type": "system/types/bootstrap@1",
+      "value": {
+        "name": "type"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/bootstrap@1",
+      "value": {
+        "definition": "A type declaration or a type revision. A type revision defines a record's value and the rules on its roles.",
+        "subtyping": "closed",
+        "roles": {
+          "parent": {
+            "property": "parent.property",
+            "targets": [
+              "parent.target"
+            ],
+            "min": 0,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A type has at most one parent."
+          },
+          "example": {
+            "property": "example.property",
+            "targets": [
+              "example.target"
+            ],
+            "min": 0,
+            "max": null,
+            "slots": "distinct",
+            "message": "A proposed type cites each example observation once."
+          },
+          "approval": {
+            "property": "approval.property",
+            "targets": [
+              "approval.target"
+            ],
+            "min": 0,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A published type revision cites exactly one approving decision."
+          },
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A type record names exactly one access set."
+          }
+        }
+      },
+      "references": {
+        "parent.property": "system/properties/parent@1",
+        "parent.target": "system/types/type",
+        "example.property": "system/properties/example@1",
+        "example.target": "system/types/observation",
+        "approval.property": "system/properties/approval@1",
+        "approval.target": "system/types/decision",
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set"
+      }
+    }
+  ]
+}

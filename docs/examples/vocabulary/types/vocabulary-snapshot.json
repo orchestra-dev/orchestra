@@ -1,0 +1,71 @@
+{
+  "stream": "system/types/vocabulary-snapshot",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "vocabulary snapshot"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "A record that lists the exact revision of every type, property and check that a vocabulary publishes at once.",
+        "subtyping": "closed",
+        "roles": {
+          "types": {
+            "property": "types.property",
+            "targets": [
+              "types.target"
+            ],
+            "min": 0,
+            "max": null,
+            "slots": "distinct",
+            "message": "A snapshot lists each type revision once."
+          },
+          "properties": {
+            "property": "properties.property",
+            "targets": [
+              "properties.target"
+            ],
+            "min": 0,
+            "max": null,
+            "slots": "distinct",
+            "message": "A snapshot lists each property revision once."
+          },
+          "checks": {
+            "property": "checks.property",
+            "targets": [
+              "checks.target"
+            ],
+            "min": 0,
+            "max": null,
+            "slots": "distinct",
+            "message": "A snapshot lists each check revision once."
+          },
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A vocabulary snapshot names exactly one access set."
+          }
+        }
+      },
+      "references": {
+        "types.property": "system/properties/types@1",
+        "types.target": "system/types/type",
+        "properties.property": "system/properties/properties@1",
+        "properties.target": "system/types/property",
+        "checks.property": "system/properties/checks@1",
+        "checks.target": "system/types/check",
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set"
+      }
+    }
+  ]
+}

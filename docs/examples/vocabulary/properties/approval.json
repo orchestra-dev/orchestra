@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/approval",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The decision that approved a published revision."
+      },
+      "references": {}
+    }
+  ]
+}

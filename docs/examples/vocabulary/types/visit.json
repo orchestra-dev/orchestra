@@ -1,0 +1,57 @@
+{
+  "stream": "system/types/visit",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "visit"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "One arrival of a run at a step.",
+        "subtyping": "closed",
+        "roles": {
+          "opened_by": {
+            "property": "opened_by.property",
+            "targets": [
+              "opened_by.target.admission",
+              "opened_by.target.transition"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An admission or a transition opens each visit."
+          },
+          "expected": {
+            "property": "expected.property",
+            "min": 0,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A visit expects at most one subject."
+          },
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A visit names exactly one access set."
+          }
+        }
+      },
+      "references": {
+        "opened_by.property": "system/properties/opened_by@1",
+        "opened_by.target.admission": "system/types/admission",
+        "opened_by.target.transition": "system/types/transition",
+        "expected.property": "system/properties/expected@1",
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set"
+      }
+    }
+  ]
+}

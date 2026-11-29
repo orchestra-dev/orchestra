@@ -1,0 +1,12 @@
+{
+  "stream": "system/checks/expected-subject",
+  "records": [
+    {
+      "type": "system/types/check@1",
+      "value": {
+        "definition": "The decision's subject is the exact subject that its visit expects."
+      },
+      "references": {}
+    }
+  ]
+}

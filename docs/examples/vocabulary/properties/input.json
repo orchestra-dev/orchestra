@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/input",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "A record whose address is part of an operation's key."
+      },
+      "references": {}
+    }
+  ]
+}

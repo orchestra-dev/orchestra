@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/parent",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The declaration of a type's parent type."
+      },
+      "references": {}
+    }
+  ]
+}

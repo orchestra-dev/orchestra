@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/capability",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The capability revision that an operation requests."
+      },
+      "references": {}
+    }
+  ]
+}

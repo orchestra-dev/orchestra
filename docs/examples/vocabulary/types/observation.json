@@ -1,0 +1,71 @@
+{
+  "stream": "system/types/observation",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "observation"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "What a source said or did, as a connector or an agent collected it.",
+        "subtyping": "open",
+        "roles": {
+          "source": {
+            "property": "source.property",
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An observation names exactly one source capture."
+          },
+          "author": {
+            "property": "author.property",
+            "min": 0,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An observation names at most one author."
+          },
+          "subject": {
+            "property": "subject.property",
+            "min": 0,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An observation is about at most one subject."
+          },
+          "attempt": {
+            "property": "attempt.property",
+            "targets": [
+              "attempt.target"
+            ],
+            "min": 0,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An observation records at most one provider attempt."
+          },
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An observation names exactly one access set."
+          }
+        }
+      },
+      "references": {
+        "source.property": "system/properties/source@1",
+        "author.property": "system/properties/author@1",
+        "subject.property": "system/properties/subject@1",
+        "attempt.property": "system/properties/attempt@1",
+        "attempt.target": "system/types/attempt",
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set"
+      }
+    }
+  ]
+}
