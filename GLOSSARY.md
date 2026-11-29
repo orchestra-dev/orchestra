@@ -108,3 +108,7 @@ What a vocabulary adds to its taxonomy: properties, the rules on each type's rol
 ## Vocabulary project
 
 The project that holds a customer's vocabulary. The customer's other projects reference its types. The core vocabulary lives in Orchestra's system project.
+
+## Vocabulary snapshot
+
+A record that lists the exact revision of every type, property and check that a vocabulary publishes at once. A working project's release references a snapshot, and each run pins it at admission.
