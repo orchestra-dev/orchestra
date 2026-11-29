@@ -5,6 +5,7 @@
         "src/authority/index.ts!",
         "src/evidence/index.ts!",
         "src/projection/index.ts!",
+        "src/status/index.ts!",
         "src/storage/index.ts!"
       ]
     }
