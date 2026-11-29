@@ -173,6 +173,20 @@ const newest = ({
     return Arr.head(found);
   }).pipe(Effect.orDie);
 
+const get = ({
+  id,
+  stream: streamId,
+}: RecordAddress): Effect.Effect<Option.Option<StoredRecord>, never, Database> =>
+  Effect.gen(function* findRecord() {
+    const db = yield* Database;
+    const rows = yield* db
+      .select(storedColumns)
+      .from(record)
+      .where(and(eq(record.streamId, streamId), eq(record.id, id)));
+    const found = yield* Schema.decodeUnknownEffect(StoredRecords)(rows);
+    return Arr.head(found);
+  }).pipe(Effect.orDie);
+
 const read = ({
   after,
   stream: id,
@@ -229,6 +243,7 @@ const storage: Layer.Layer<Storage, never, PgClient | SecureRandom | SqlClient> 
     const provided = Effect.provideContext(context);
     return Storage.of({
       append: (request) => provided(append(request)),
+      get: (address) => provided(get(address)),
       newest: (request) => provided(newest(request)),
       read: (request) => provided(read(request)),
     });

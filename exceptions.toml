@@ -47,3 +47,13 @@ reason = "its one export, the PostgreSQL review inbox layer, reaches the inbox's
 path = "app/src/projection/tables.ts"
 rule = "lint/typescript/prefer-readonly-parameter-types"
 reason = "Drizzle passes a table's columns to its constraint callback as mutable column objects, which no readonly type can narrow"
+
+[[exception]]
+path = "app/src/authority/index.ts"
+rule = "unused"
+reason = "the authority module's public entry, whose grant and revocation writes the HTTP layer of #59 calls"
+
+[[exception]]
+path = "app/src/evidence/index.ts"
+rule = "unused"
+reason = "the evidence read's public entry, which the HTTP layer of #59 calls"

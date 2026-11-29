@@ -2,8 +2,10 @@
   "workspaces": {
     "app": {
       "entry": [
-        "src/storage/index.ts!",
-        "src/projection/index.ts!"
+        "src/authority/index.ts!",
+        "src/evidence/index.ts!",
+        "src/projection/index.ts!",
+        "src/storage/index.ts!"
       ]
     }
   }

@@ -96,6 +96,7 @@ class Storage extends Context.Service<
   Storage,
   {
     readonly append: (request: AppendRequest) => Effect.Effect<Appended, AppendRefused>;
+    readonly get: (address: RecordAddress) => Effect.Effect<Option.Option<StoredRecord>>;
     readonly newest: (request: NewestRequest) => Effect.Effect<Option.Option<StoredRecord>>;
     readonly read: (request: ReadRequest) => Effect.Effect<ReadonlyArray<StoredRecord>>;
   }
