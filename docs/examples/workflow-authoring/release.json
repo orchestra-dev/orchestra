@@ -3,15 +3,15 @@
   "value": {
     "steps": {
       "review": { "operation": "wait" },
-      "release": { "operation": "invoke", "contract_role": "publish" }
+      "release": { "operation": "invoke", "contract_role": "uses.publish" }
     },
     "rules": {
       "approved": {
         "inputs": ["review"],
         "outputs": ["release"],
         "when": {
-          "predicate_role": "approval",
-          "stance_role": "support",
+          "predicate_role": "uses.approval",
+          "stance_role": "uses.support",
           "subject": "expected"
         },
         "required_action": "approve"
@@ -19,8 +19,8 @@
     }
   },
   "references": {
-    "publish": "engineering/capabilities/publish@2",
-    "approval": "engineering/predicates/owner-approved@1",
-    "support": "shared/stances/supports@1"
+    "uses.publish": "engineering/capabilities/publish@2",
+    "uses.approval": "engineering/predicates/owner-approved@1",
+    "uses.support": "shared/stances/supports@1"
   }
 }

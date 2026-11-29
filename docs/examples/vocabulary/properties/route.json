@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "A workflow revision that a release routes a work kind to. The release's value names the work kind at the same slot."
+        "definition": "A route that a release includes."
       },
       "references": {}
     }

@@ -56,6 +56,16 @@
             "max": 1,
             "slots": "ordered",
             "message": "A delegation names exactly one access set."
+          },
+          "recorded_by": {
+            "property": "recorded_by.property",
+            "targets": [
+              "recorded_by.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A delegation names exactly one actor that recorded it."
           }
         }
       },
@@ -65,7 +75,9 @@
         "on_behalf_of.property": "system/properties/on_behalf_of@1",
         "on_behalf_of.target": "system/types/actor",
         "access.property": "system/properties/access@1",
-        "access.target": "system/types/access-set"
+        "access.target": "system/types/access-set",
+        "recorded_by.property": "system/properties/recorded_by@1",
+        "recorded_by.target": "system/types/actor"
       }
     }
   ]

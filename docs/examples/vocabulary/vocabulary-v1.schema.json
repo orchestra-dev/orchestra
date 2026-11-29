@@ -83,6 +83,7 @@
         "value": { "type": "object" },
         "state": { "$ref": "#/$defs/stateDeclaration" },
         "roles": {
+          "description": "The role rules by role key. A key that ends in .* names a role family, and its rule applies to every role whose key starts with the text before the asterisk.",
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/name" },
           "additionalProperties": { "$ref": "#/$defs/roleRule" }

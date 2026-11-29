@@ -37,6 +37,16 @@
             "max": 1,
             "slots": "ordered",
             "message": "An activation names exactly one access set."
+          },
+          "recorded_by": {
+            "property": "recorded_by.property",
+            "targets": [
+              "recorded_by.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An activation names exactly one actor that recorded it."
           }
         }
       },
@@ -44,7 +54,9 @@
         "release.property": "system/properties/release@1",
         "release.target": "system/types/release",
         "access.property": "system/properties/access@1",
-        "access.target": "system/types/access-set"
+        "access.target": "system/types/access-set",
+        "recorded_by.property": "system/properties/recorded_by@1",
+        "recorded_by.target": "system/types/actor"
       }
     }
   ]

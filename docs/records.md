@@ -219,12 +219,30 @@ For example, the value of the decision type revision holds:
       "max": 1,
       "slots": "ordered",
       "message": "A decision names exactly one access set."
+    },
+    "recorded_by": {
+      "property": "recorded_by.property",
+      "targets": ["recorded_by.target"],
+      "min": 1,
+      "max": 1,
+      "slots": "ordered",
+      "message": "A decision names exactly one actor that recorded it."
+    },
+    "delegation": {
+      "property": "delegation.property",
+      "targets": ["delegation.target"],
+      "min": 0,
+      "max": 1,
+      "slots": "ordered",
+      "message": "A decision cites at most one delegation."
     }
   }
 }
 ```
 
 Its reference rows map `assessment.property` to a property revision, `assessment.target` to the assessment declaration, `reviewer.target` to the actor declaration and `visit.check` to a check revision. A subtype's revision also has a `parent` row to its parent's declaration. [Decision type](examples/vocabulary/types/decision.json)
+
+A role key that ends in `.*` names a role family. Its rule applies to every role whose key starts with the text before the asterisk, and it counts each matching role's slots separately. The workflow type declares the family `uses.*`, so an author names each capability, predicate or stance the workflow uses, such as `uses.publish`, and each such role has at most one target. [Workflow type](examples/vocabulary/types/workflow.json)
 
 A check is a named rule that depends on current state, such as a live visit or a current grant. A role rule names a check, and the core runs its logic. The logic stays in the core until [#7](https://github.com/JimLundin/orchestra/issues/7) settles how a reader finds current state.
 

@@ -11,41 +11,13 @@
     {
       "type": "system/types/type@1",
       "value": {
-        "definition": "A request that the core accepted, such as starting a run or completing a visit.",
+        "definition": "A request that the core accepted. A start command starts a run, and a completion command completes a visit.",
         "subtyping": "closed",
         "value": {
           "type": "object",
-          "properties": {
-            "visit": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "required": [
-            "visit"
-          ],
           "additionalProperties": false
         },
-        "state": {
-          "namespace": "complete-visit",
-          "fields": [
-            "visit"
-          ]
-        },
         "roles": {
-          "visit": {
-            "property": "visit.property",
-            "targets": [
-              "visit.target"
-            ],
-            "min": 0,
-            "max": 1,
-            "slots": "ordered",
-            "checks": [
-              "visit.check"
-            ],
-            "message": "A command completes at most one live visit."
-          },
           "decision": {
             "property": "decision.property",
             "targets": [
@@ -65,17 +37,26 @@
             "max": 1,
             "slots": "ordered",
             "message": "A command names exactly one access set."
+          },
+          "recorded_by": {
+            "property": "recorded_by.property",
+            "targets": [
+              "recorded_by.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A command names exactly one actor that recorded it."
           }
         }
       },
       "references": {
-        "visit.property": "system/properties/visit@1",
-        "visit.target": "system/types/visit",
-        "visit.check": "system/checks/live-visit@1",
         "decision.property": "system/properties/decision@1",
         "decision.target": "system/types/decision",
         "access.property": "system/properties/access@1",
-        "access.target": "system/types/access-set"
+        "access.target": "system/types/access-set",
+        "recorded_by.property": "system/properties/recorded_by@1",
+        "recorded_by.target": "system/types/actor"
       }
     }
   ]

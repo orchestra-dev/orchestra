@@ -31,6 +31,8 @@ These runtime, configuration and vocabulary types are closed:
 - outcome
 - admission
 - command
+- start command
+- completion command
 - access set
 - authority
 - actor
@@ -41,6 +43,7 @@ These runtime, configuration and vocabulary types are closed:
 - capability
 - binding
 - release
+- route
 - activation
 - brief
 - vocabulary snapshot
@@ -49,16 +52,17 @@ These runtime, configuration and vocabulary types are closed:
 - check
 - bootstrap
 
-Properties have no subproperties.
+Properties have no subproperties. Command is closed to customers, and the core vocabulary declares its two subtypes, start command and completion command.
 
 ### Value schemas and state
 
-Each type revision holds the JSON Schema of its records' values. The core vocabulary's value schemas name only the fields the design documents give each record, such as a decision's answer and rationale. A subtype may add fields. Four types set state, and each names its state key's namespace and fields:
+Each type revision holds the JSON Schema of its records' values. The core vocabulary's value schemas name only the fields the design documents give each record, such as a decision's answer and rationale. A subtype may add fields. Five types set state, and each names its state key's namespace and fields:
 
 | Type | Namespace | Fields |
 | --- | --- | --- |
 | grant | `grant` | `actor`, `role` |
-| command | `complete-visit` | `visit` |
+| start command | `start` | `brief` |
+| completion command | `complete-visit` | `visit` |
 | outcome | `outcome` | `command` |
 | visit state | `visit` | `visit` |
 

@@ -10,23 +10,23 @@ Delivery is a `Project`. Its workflow and each run have distinct `Stream` identi
 
 ### What publication writes
 
-Publication appends one typed record after the checks in [Authoring and publication](#authoring-and-publication). This is the storage representation for Delivery's revision 3. The short IDs stand for exact record or stream IDs. The rule's `inputs` and `outputs` address step keys inside this revision. Each role used by the rule or an invoke step resolves through a separate reference row.
+Publication appends one typed record after the checks in [Authoring and publication](#authoring-and-publication). This is the storage representation for Delivery's revision 3. The short IDs stand for exact record or stream IDs. The rule's `inputs` and `outputs` address step keys inside this revision. Each role used by the rule or an invoke step resolves through a separate reference row. The workflow type's `uses.*` role family admits these roles. [Role rules](records.md#role-rules)
 
 ```text
 Project  delivery
 └─ Stream  workflows/release
    └─ Record  wf-3   type_id = workflow-type-v1
       value.steps.review       = {operation: wait}
-      value.steps.release      = {operation: invoke, contract_role: publish}
+      value.steps.release      = {operation: invoke, contract_role: uses.publish}
       value.rules.approved     = {inputs: [review], outputs: [release],
                                   required_action: approve,
-                                  when: {predicate_role: approval,
-                                         stance_role: support, subject: expected}}
+                                  when: {predicate_role: uses.approval,
+                                         stance_role: uses.support, subject: expected}}
 
-Reference.record_id   role       ordinal   target_id
-wf-3                  publish       0      publish-capability-v2
-wf-3                  approval      0      owner-approved-v1
-wf-3                  support       0      supports-v1
+Reference.record_id   role            ordinal   target_id
+wf-3                  uses.publish       0      publish-capability-v2
+wf-3                  uses.approval      0      owner-approved-v1
+wf-3                  uses.support       0      supports-v1
 ```
 
 | What the author or project defines | Placement in the core model |
@@ -35,7 +35,7 @@ wf-3                  support       0      supports-v1
 | **Steps, routing and branching** | Each `StepDefinition` occupies a keyed member of `Record.value.steps`. Each `TransitionRule` occupies a keyed member of `value.rules`. Sequences, branches, loops, forks and joins use local input/output step keys and conditions. The correlation conditions that joins need are open. [#6](https://github.com/JimLundin/orchestra/issues/6) Their identity is the owning revision plus the local key. |
 | **Entry, completion, waits and retries** | Workflow-local entry and completion criteria belong in the revision value. Conditions for resuming a wait, timeouts and retry limits belong on the step or rule that uses them. A reusable policy has its own typed revision record reached by a named reference. Entry, completion, timeouts and retries are open. [#6](https://github.com/JimLundin/orchestra/issues/6) |
 | **Predicates, capabilities and parameters** | A literal threshold or expression lives in `Record.value`. A reusable predicate, stance, capability or input schema has a typed revision `Record`. A predicate's record is a property. The workflow refers to each by role. [Properties](records.md#reference) The brief supplies the values or subject references for a particular run. |
-| **Release, provider binding and activation** | A `ProjectRelease` is a typed `Record`. Its `route.request` reference targets `wf-3`. Its binding references select binding records that pin capability, provider revision and configuration. It also references one vocabulary snapshot. A `ProjectActivation` is a record in the project's activation stream pointing to that release. The newest committed activation governs new admissions. How admission reads the newest activation is open. [#7](https://github.com/JimLundin/orchestra/issues/7) |
+| **Release, provider binding and activation** | A `ProjectRelease` is a typed `Record`. Its `route` references select route records, and the route for work kind `request` references `wf-3`. Its binding references select binding records that pin capability, provider revision and configuration. It also references one vocabulary snapshot. A `ProjectActivation` is a record in the project's activation stream pointing to that release. The newest committed activation governs new admissions. How admission reads the newest activation is open. [#7](https://github.com/JimLundin/orchestra/issues/7) |
 | **Event that starts work** | The event trigger is open. [#6](https://github.com/JimLundin/orchestra/issues/6) In the proposed trigger design, the release references a versioned trigger binding. Its value contains the event match and brief mapping. Named references identify its source configuration and acting identity. An arriving delivery is a separate occurrence. The actor needs a current start grant for it to cause admission. |
 
 The type record declares legal fields and reference roles. Its schema is admitted under a pinned JSON Schema dialect and Orchestra profile. At publication, the core checks the graph, including that each rule endpoint names a step in the same revision. The core supplies the behavior of `wait`, `invoke` and rule evaluation. A plugin supplies the provider that the release binds to each capability. [Authoring profile and validation](#authoring-and-publication)
@@ -81,7 +81,7 @@ The TypeScript publication check is the one checker. The schema, the profile and
 
 ## Admission and triggers
 
-Each project has an activation stream. Its newest committed activation selects a prepared release. The release maps the brief's work kind to an exact workflow revision through a named reference, for example `route.request`. Missing routes prevent admission. The admission transaction reads a consistent activation and writes the run's first record and start command. The first record pins the activation, brief and workflow, and the vocabulary snapshot that the release references. The run writes records only under the type, property and check revisions that its snapshot lists. A new snapshot reaches the project with its next release, so a run admitted earlier keeps writing under its pinned snapshot. [Vocabulary snapshots](vocabulary.md#snapshots-and-retirement) A run can reference an authorized workflow published in another project.
+Each project has an activation stream. Its newest committed activation selects a prepared release. The release maps the brief's work kind to an exact workflow revision through one of its routes. Each route names a work kind and references one workflow revision. Missing routes prevent admission. The admission transaction reads a consistent activation and writes the run's first record and start command. The first record pins the activation, brief and workflow, and the vocabulary snapshot that the release references. The run writes records only under the type, property and check revisions that its snapshot lists. A new snapshot reaches the project with its next release, so a run admitted earlier keeps writing under its pinned snapshot. [Vocabulary snapshots](vocabulary.md#snapshots-and-retirement) A run can reference an authorized workflow published in another project.
 
 If work has a selected current brief, record the selection. The newest draft need not be the selected brief. Restoring a previous configuration for future runs appends an activation.
 

@@ -15,20 +15,6 @@
         "subtyping": "closed",
         "value": {
           "type": "object",
-          "properties": {
-            "work_kinds": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "minItems": 1,
-              "description": "The work kind for each route slot, in slot order."
-            }
-          },
-          "required": [
-            "work_kinds"
-          ],
           "additionalProperties": false
         },
         "roles": {
@@ -39,8 +25,8 @@
             ],
             "min": 1,
             "max": null,
-            "slots": "ordered",
-            "message": "A release routes each of its work kinds to one workflow revision, in the order of its work kinds."
+            "slots": "distinct",
+            "message": "A release includes each route once."
           },
           "binding": {
             "property": "binding.property",
@@ -71,18 +57,30 @@
             "max": 1,
             "slots": "ordered",
             "message": "A release names exactly one access set."
+          },
+          "recorded_by": {
+            "property": "recorded_by.property",
+            "targets": [
+              "recorded_by.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A release names exactly one actor that recorded it."
           }
         }
       },
       "references": {
         "route.property": "system/properties/route@1",
-        "route.target": "system/types/workflow",
+        "route.target": "system/types/route",
         "binding.property": "system/properties/binding@1",
         "binding.target": "system/types/binding",
         "snapshot.property": "system/properties/snapshot@1",
         "snapshot.target": "system/types/vocabulary-snapshot",
         "access.property": "system/properties/access@1",
-        "access.target": "system/types/access-set"
+        "access.target": "system/types/access-set",
+        "recorded_by.property": "system/properties/recorded_by@1",
+        "recorded_by.target": "system/types/actor"
       }
     }
   ]
