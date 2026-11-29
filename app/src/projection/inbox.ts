@@ -1,6 +1,6 @@
 import { Context, Schema } from "effect";
 import type { Effect } from "effect";
-import { RecordAddress } from "../storage/index.ts";
+import { RecordAddress } from "@orchestra/app/storage";
 
 const InboxDefinition = Schema.Struct({ decision: RecordAddress, visit: RecordAddress });
 

@@ -1,15 +1,14 @@
-import type { InboxDefinition } from "./inbox.ts";
-import type { StoredRecord } from "../storage/index.ts";
-import { Array as Arr, Context, Effect, Layer, Option, Schema } from "effect";
-import type { Waiting } from "./inbox.ts";
 import { Applied, ReviewInbox } from "./inbox.ts";
-import { RecordAddress, Storage } from "../storage/index.ts";
+import { Array as Arr, Context, Effect, Layer, Option, Schema } from "effect";
+import type { InboxDefinition, Waiting } from "./inbox.ts";
+import { RecordAddress, Storage } from "@orchestra/app/storage";
 import { and, asc, eq, gt, isNull, or } from "drizzle-orm";
-import { projection, projectionPosition, reviewInbox as inbox } from "./tables.ts";
+import { reviewInbox as inbox, projection, projectionPosition } from "./tables.ts";
 import type { PgClient } from "@effect/sql-pg/PgClient";
 import { SqlClient } from "effect/sql/SqlClient";
+import type { StoredRecord } from "@orchestra/app/storage";
 import { makeWithDefaults } from "drizzle-orm/effect-postgres";
-import { stream } from "../storage/tables.ts";
+import { stream } from "@orchestra/app/storage/tables";
 
 class Database extends Context.Service<
   Database,
@@ -17,6 +16,8 @@ class Database extends Context.Service<
 >()("orchestra/projection/Database") {}
 
 type Needs = Database | SqlClient | Storage;
+
+type Applying = Pick<StoredRecord, "address" | "position" | "type" | "value">;
 
 const name = "review-inbox";
 
@@ -53,7 +54,7 @@ const appliedIn = (id: string): Effect.Effect<number, never, Database> =>
     });
   }).pipe(Effect.orDie);
 
-const settled = (written: StoredRecord): Option.Option<RecordAddress> =>
+const settled = (written: Applying): Option.Option<RecordAddress> =>
   Option.filter(
     Option.map(Schema.decodeUnknownOption(Decision)(written.value), ({ visit }) => visit),
     (visit) => visit.stream === written.address.stream,
@@ -61,7 +62,7 @@ const settled = (written: StoredRecord): Option.Option<RecordAddress> =>
 
 const applyRecord = (
   definition: InboxDefinition,
-  written: StoredRecord,
+  written: Applying,
 ): Effect.Effect<void, never, Database> =>
   Effect.gen(function* apply() {
     const db = yield* Database;
@@ -75,15 +76,11 @@ const applyRecord = (
         })
         .onConflictDoNothing();
     }
-    const visit = sameAddress(written.type, definition.decision)
-      ? settled(written)
-      : Option.none();
+    const visit = sameAddress(written.type, definition.decision) ? settled(written) : Option.none();
     if (Option.isSome(visit)) {
       yield* db
         .delete(inbox)
-        .where(
-          and(eq(inbox.visitStreamId, visit.value.stream), eq(inbox.visitId, visit.value.id)),
-        );
+        .where(and(eq(inbox.visitStreamId, visit.value.stream), eq(inbox.visitId, visit.value.id)));
     }
   }).pipe(Effect.orDie);
 
@@ -99,19 +96,22 @@ const record = (id: string, position: number): Effect.Effect<void, never, Databa
       });
   }).pipe(Effect.orDie);
 
-const applyStream = (
-  definition: InboxDefinition,
-  id: string,
-): Effect.Effect<void, never, Needs> =>
+const applyStream = (definition: InboxDefinition, id: string): Effect.Effect<void, never, Needs> =>
   Effect.gen(function* applyNewRecords() {
-    yield* lock;
+    const sql = yield* SqlClient;
     const { read } = yield* Storage;
-    const records = yield* read({ after: yield* appliedIn(id), stream: id });
-    yield* Effect.forEach(records, (written) => applyRecord(definition, written));
-    if (Arr.isReadonlyArrayNonEmpty(records)) {
-      yield* record(id, Arr.lastNonEmpty(records).position);
-    }
-  }).pipe(inTransaction);
+    const apply = Effect.gen(function* applyLocked() {
+      yield* lock;
+      const records = yield* read({ after: yield* appliedIn(id), stream: id });
+      for (const written of records) {
+        yield* applyRecord(definition, written);
+      }
+      if (Arr.isReadonlyArrayNonEmpty(records)) {
+        yield* record(id, Arr.lastNonEmpty(records).position);
+      }
+    });
+    yield* sql.withTransaction(apply).pipe(Effect.catchTag("SqlError", Effect.die));
+  });
 
 const moved: Effect.Effect<ReadonlyArray<string>, never, Database> = Effect.gen(
   function* movedStreams() {
@@ -124,22 +124,16 @@ const moved: Effect.Effect<ReadonlyArray<string>, never, Database> = Effect.gen(
         and(eq(projectionPosition.streamId, stream.id), eq(projectionPosition.projection, name)),
       )
       .where(
-        or(isNull(projectionPosition.position), gt(stream.lastPosition, projectionPosition.position)),
+        or(
+          isNull(projectionPosition.position),
+          gt(stream.lastPosition, projectionPosition.position),
+        ),
       )
       .orderBy(asc(stream.id));
     const found = yield* Schema.decodeUnknownEffect(Moved)(rows);
     return found.map((row) => row.stream);
   },
 ).pipe(Effect.orDie);
-
-function inTransaction<A>(
-  effect: Effect.Effect<A, never, Needs>,
-): Effect.Effect<A, never, Needs> {
-  return Effect.gen(function* transaction() {
-    const sql = yield* SqlClient;
-    return yield* sql.withTransaction(effect).pipe(Effect.catchTag("SqlError", Effect.die));
-  });
-}
 
 const catchUp = (definition: InboxDefinition): Effect.Effect<void, never, Needs> =>
   Effect.gen(function* applyMoved() {
@@ -150,14 +144,18 @@ const catchUp = (definition: InboxDefinition): Effect.Effect<void, never, Needs>
 const rebuild = (definition: InboxDefinition): Effect.Effect<void, never, Needs> =>
   Effect.gen(function* replayHistory() {
     const db = yield* Database;
-    yield* lock;
-    yield* db.delete(inbox).pipe(Effect.orDie);
-    yield* db
-      .delete(projectionPosition)
-      .where(eq(projectionPosition.projection, name))
-      .pipe(Effect.orDie);
-    yield* catchUp(definition);
-  }).pipe(inTransaction);
+    const sql = yield* SqlClient;
+    const replay = Effect.gen(function* replayLocked() {
+      yield* lock;
+      yield* db.delete(inbox).pipe(Effect.orDie);
+      yield* db
+        .delete(projectionPosition)
+        .where(eq(projectionPosition.projection, name))
+        .pipe(Effect.orDie);
+      yield* catchUp(definition);
+    });
+    yield* sql.withTransaction(replay).pipe(Effect.catchTag("SqlError", Effect.die));
+  });
 
 const applied: Effect.Effect<ReadonlyArray<Applied>, never, Database> = Effect.gen(
   function* readPositions() {
