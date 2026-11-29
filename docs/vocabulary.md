@@ -17,10 +17,52 @@ The core vocabulary marks each type open or closed to subtyping. These types are
 - interpretation
 - assessment
 - decision
+- source capture
 
-A customer can therefore declare a security approval as a subtype of decision. A run accepts a security approval wherever a rule targets decision, and the core's decision rules still apply to it, including the check that its visit is live.
+A customer can therefore declare a security approval as a subtype of decision. A run accepts a security approval wherever a rule targets decision, and the core's decision rules still apply to it, including the check that its visit is live. A customer can also declare its own kinds of source capture, such as a Teams message revision.
 
-The runtime and vocabulary types are closed: visit, transition, operation, attempt, admission, command, access set, vocabulary snapshot, type, property and check. Properties have no subproperties.
+These runtime, configuration and vocabulary types are closed:
+
+- visit
+- visit state
+- transition
+- operation
+- attempt
+- outcome
+- admission
+- command
+- access set
+- authority
+- actor
+- grant
+- delegation
+- stance
+- workflow
+- capability
+- binding
+- release
+- activation
+- brief
+- vocabulary snapshot
+- type
+- property
+- check
+- bootstrap
+
+Properties have no subproperties.
+
+### Value schemas and state
+
+Each type revision holds the JSON Schema of its records' values. The core vocabulary's value schemas name only the fields the design documents give each record, such as a decision's answer and rationale. A subtype may add fields. Four types set state, and each names its state key's namespace and fields:
+
+| Type | Namespace | Fields |
+| --- | --- | --- |
+| grant | `grant` | `actor`, `role` |
+| command | `complete-visit` | `visit` |
+| outcome | `outcome` | `command` |
+| visit state | `visit` | `visit` |
+
+[Types](records.md#types) · [Current state](https://github.com/JimLundin/orchestra/issues/7)
 
 ## Vocabulary projects
 
