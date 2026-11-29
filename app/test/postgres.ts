@@ -64,7 +64,7 @@ const pushSchema = (url: string): Effect.Effect<void, never, Spawner> =>
     "drizzle-kit",
     "push",
     "--dialect=postgresql",
-    "--schema=src/storage/tables.ts",
+    "--schema=src/*/tables.ts",
     `--url=${url}`,
     "--force",
   ]).pipe(

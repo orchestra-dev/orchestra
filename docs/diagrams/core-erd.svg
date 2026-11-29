@@ -69,7 +69,7 @@
     <text x="341" y="661" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">bigint</text>
   </g>
   <g id="table-Record">
-    <rect x="519" y="293" width="346" height="248" fill="#FFFFFF" stroke="#194F71" stroke-width="1.1" />
+    <rect x="519" y="293" width="346" height="272" fill="#FFFFFF" stroke="#194F71" stroke-width="1.1" />
     <rect x="519.7" y="293.7" width="344.6" height="65" fill="#ECF4FA" stroke="none" stroke-width="1" />
     <text x="533" y="323" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="27" text-anchor="start" fill="#194F71">Record</text>
     <text x="533" y="347" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="17" text-anchor="start" fill="#194F71">One node for an exact revision or event.</text>
@@ -95,6 +95,9 @@
     <text x="531" y="527" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71" />
     <text x="574" y="527" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">value</text>
     <text x="851" y="527" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">jsonb</text>
+    <text x="531" y="551" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71" />
+    <text x="574" y="551" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">state_key</text>
+    <text x="851" y="551" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">text</text>
   </g>
   <g id="table-Reference">
     <rect x="1031" y="293" width="364" height="224" fill="#FFFFFF" stroke="#146154" stroke-width="1.1" />

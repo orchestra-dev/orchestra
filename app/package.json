@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./projection": "./src/projection/index.ts",
     "./storage": "./src/storage/index.ts",
     "./storage/tables": "./src/storage/tables.ts"
   },
