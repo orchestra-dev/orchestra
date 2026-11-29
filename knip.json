@@ -1,3 +1,9 @@
 {
-  "workspaces": {}
+  "workspaces": {
+    "app": {
+      "entry": [
+        "src/storage/index.ts!"
+      ]
+    }
+  }
 }

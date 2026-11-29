@@ -1,0 +1,22 @@
+{
+  "name": "@orchestra/app",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./storage": "./src/storage/index.ts",
+    "./storage/tables": "./src/storage/tables.ts"
+  },
+  "dependencies": {
+    "@effect/sql-pg": "4.1.5",
+    "drizzle-orm": "1.0.0-rc.6",
+    "effect": "4.1.5"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "4.1.5",
+    "drizzle-kit": "1.0.0-rc.6",
+    "pg": "8.23.1"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

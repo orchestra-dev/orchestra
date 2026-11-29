@@ -1,0 +1,34 @@
+[[exception]]
+path = "app/src/drizzle-builders.d.ts"
+rule = "lint/import/unambiguous"
+reason = "drizzle-orm 1.0.0-rc.6's declarations name three builder types they don't ship, which only a global script can declare"
+
+[[exception]]
+path = "app/src/storage/tables.ts"
+rule = "lint/typescript/prefer-readonly-parameter-types"
+reason = "Drizzle passes a table's columns to its constraint callback as mutable column objects, which no readonly type can narrow"
+
+[[exception]]
+path = "app/src/storage/tables.ts"
+rule = "unused"
+reason = "drizzle-kit reads every table the schema file exports to create the database"
+
+[[exception]]
+path = "app/src/storage/index.ts"
+rule = "unused"
+reason = "the storage port's public entry, which the grant, status, projection and engine tasks of spec #7 import"
+
+[[exception]]
+path = "app/test/storage.test.ts"
+rule = "lint/vitest/require-hook"
+reason = "@effect/vitest's layer registers the hooks that build and release the database, so it runs at the describe block's top level"
+
+[[exception]]
+path = "app/test/storage.test.ts"
+rule = "lint/typescript/prefer-readonly-parameter-types"
+reason = "@effect/vitest's layer hands its block the test methods as a mutable object, which no readonly type can narrow"
+
+[[exception]]
+path = "app/src/storage/postgres.ts"
+rule = "unused"
+reason = "its one export, the PostgreSQL storage layer, reaches the grant, status, projection and engine tasks of spec #7 through the storage port's public entry"

@@ -1,7 +1,9 @@
 {
   "name": "orchestra",
   "private": true,
-  "workspaces": [],
+  "workspaces": [
+    "app"
+  ],
   "type": "module",
   "scripts": {
     "check": "tsc"
