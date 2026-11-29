@@ -1,0 +1,74 @@
+{
+  "stream": "system/types/binding",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "binding"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "The provider and configuration that a release binds to one capability.",
+        "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "configuration": {}
+          },
+          "required": [
+            "provider",
+            "configuration"
+          ],
+          "additionalProperties": false
+        },
+        "roles": {
+          "capability": {
+            "property": "capability.property",
+            "targets": [
+              "capability.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A binding binds exactly one capability revision."
+          },
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A binding names exactly one access set."
+          },
+          "recorded_by": {
+            "property": "recorded_by.property",
+            "targets": [
+              "recorded_by.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A binding names exactly one actor that recorded it."
+          }
+        }
+      },
+      "references": {
+        "capability.property": "system/properties/capability@1",
+        "capability.target": "system/types/capability",
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set",
+        "recorded_by.property": "system/properties/recorded_by@1",
+        "recorded_by.target": "system/types/actor"
+      }
+    }
+  ]
+}

@@ -13,6 +13,27 @@
       "value": {
         "definition": "A judgement of one criterion, citing the evidence it used.",
         "subtyping": "open",
+        "value": {
+          "type": "object",
+          "properties": {
+            "criterion": {
+              "type": "string",
+              "minLength": 1
+            },
+            "outcome": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
         "roles": {
           "cites": {
             "property": "cites.property",
@@ -34,6 +55,26 @@
             "max": 1,
             "slots": "ordered",
             "message": "An assessment names exactly one access set."
+          },
+          "recorded_by": {
+            "property": "recorded_by.property",
+            "targets": [
+              "recorded_by.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An assessment names exactly one actor that recorded it."
+          },
+          "delegation": {
+            "property": "delegation.property",
+            "targets": [
+              "delegation.target"
+            ],
+            "min": 0,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An assessment cites at most one delegation."
           }
         }
       },
@@ -42,7 +83,11 @@
         "cites.target.observation": "system/types/observation",
         "cites.target.interpretation": "system/types/interpretation",
         "access.property": "system/properties/access@1",
-        "access.target": "system/types/access-set"
+        "access.target": "system/types/access-set",
+        "recorded_by.property": "system/properties/recorded_by@1",
+        "recorded_by.target": "system/types/actor",
+        "delegation.property": "system/properties/delegation@1",
+        "delegation.target": "system/types/delegation"
       }
     }
   ]

@@ -1,0 +1,74 @@
+{
+  "stream": "system/types/outcome",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "outcome"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "What a completion command led to: confirmed or unresolved.",
+        "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "string",
+              "minLength": 1
+            },
+            "outcome": {
+              "type": "string",
+              "enum": [
+                "confirmed",
+                "unresolved"
+              ]
+            }
+          },
+          "required": [
+            "command",
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
+        "state": {
+          "namespace": "outcome",
+          "fields": [
+            "command"
+          ]
+        },
+        "roles": {
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An outcome names exactly one access set."
+          },
+          "recorded_by": {
+            "property": "recorded_by.property",
+            "targets": [
+              "recorded_by.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An outcome names exactly one actor that recorded it."
+          }
+        }
+      },
+      "references": {
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set",
+        "recorded_by.property": "system/properties/recorded_by@1",
+        "recorded_by.target": "system/types/actor"
+      }
+    }
+  ]
+}

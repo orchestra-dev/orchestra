@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/on_behalf_of",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The actor on whose behalf a delegation lets another actor act."
+      },
+      "references": {}
+    }
+  ]
+}

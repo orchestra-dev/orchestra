@@ -13,9 +13,16 @@
       "value": {
         "definition": "The first record of a run. It pins the activation, brief, workflow revision and vocabulary snapshot the run executes under.",
         "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "additionalProperties": false
+        },
         "roles": {
           "activation": {
             "property": "activation.property",
+            "targets": [
+              "activation.target"
+            ],
             "min": 1,
             "max": 1,
             "slots": "ordered",
@@ -23,6 +30,9 @@
           },
           "brief": {
             "property": "brief.property",
+            "targets": [
+              "brief.target"
+            ],
             "min": 1,
             "max": 1,
             "slots": "ordered",
@@ -30,6 +40,9 @@
           },
           "workflow": {
             "property": "workflow.property",
+            "targets": [
+              "workflow.target"
+            ],
             "min": 1,
             "max": 1,
             "slots": "ordered",
@@ -54,17 +67,32 @@
             "max": 1,
             "slots": "ordered",
             "message": "An admission names exactly one access set."
+          },
+          "recorded_by": {
+            "property": "recorded_by.property",
+            "targets": [
+              "recorded_by.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An admission names exactly one actor that recorded it."
           }
         }
       },
       "references": {
         "activation.property": "system/properties/activation@1",
+        "activation.target": "system/types/activation",
         "brief.property": "system/properties/brief@1",
+        "brief.target": "system/types/brief",
         "workflow.property": "system/properties/workflow@1",
+        "workflow.target": "system/types/workflow",
         "snapshot.property": "system/properties/snapshot@1",
         "snapshot.target": "system/types/vocabulary-snapshot",
         "access.property": "system/properties/access@1",
-        "access.target": "system/types/access-set"
+        "access.target": "system/types/access-set",
+        "recorded_by.property": "system/properties/recorded_by@1",
+        "recorded_by.target": "system/types/actor"
       }
     }
   ]

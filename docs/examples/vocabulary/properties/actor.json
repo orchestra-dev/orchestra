@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/actor",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "The actor that a delegation lets act."
+      },
+      "references": {}
+    }
+  ]
+}

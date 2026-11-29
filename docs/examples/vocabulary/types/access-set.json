@@ -13,18 +13,52 @@
       "value": {
         "definition": "The access references a reader must all pass before Orchestra discloses a record. It carries no access of its own.",
         "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "properties": {
+            "resource_keys": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "description": "The resource key for each authority slot, in slot order."
+            }
+          },
+          "required": [
+            "resource_keys"
+          ],
+          "additionalProperties": false
+        },
         "roles": {
           "authority": {
             "property": "authority.property",
+            "targets": [
+              "authority.target"
+            ],
             "min": 1,
             "max": null,
             "slots": "ordered",
             "message": "An access set names at least one authority, in the order of its resource keys."
+          },
+          "recorded_by": {
+            "property": "recorded_by.property",
+            "targets": [
+              "recorded_by.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An access set names exactly one actor that recorded it."
           }
         }
       },
       "references": {
-        "authority.property": "system/properties/authority@1"
+        "authority.property": "system/properties/authority@1",
+        "authority.target": "system/types/authority",
+        "recorded_by.property": "system/properties/recorded_by@1",
+        "recorded_by.target": "system/types/actor"
       }
     }
   ]

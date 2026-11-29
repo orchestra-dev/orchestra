@@ -13,6 +13,19 @@
       "value": {
         "definition": "A record that reads one observation as supporting or contesting a claim.",
         "subtyping": "open",
+        "value": {
+          "type": "object",
+          "properties": {
+            "interpreted_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "interpreted_at"
+          ],
+          "additionalProperties": false
+        },
         "roles": {
           "claim": {
             "property": "claim.property",
@@ -36,6 +49,9 @@
           },
           "stance": {
             "property": "stance.property",
+            "targets": [
+              "stance.target"
+            ],
             "min": 1,
             "max": 1,
             "slots": "ordered",
@@ -43,6 +59,9 @@
           },
           "interpreter": {
             "property": "interpreter.property",
+            "targets": [
+              "interpreter.target"
+            ],
             "min": 1,
             "max": 1,
             "slots": "ordered",
@@ -57,6 +76,26 @@
             "max": 1,
             "slots": "ordered",
             "message": "An interpretation names exactly one access set."
+          },
+          "recorded_by": {
+            "property": "recorded_by.property",
+            "targets": [
+              "recorded_by.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An interpretation names exactly one actor that recorded it."
+          },
+          "delegation": {
+            "property": "delegation.property",
+            "targets": [
+              "delegation.target"
+            ],
+            "min": 0,
+            "max": 1,
+            "slots": "ordered",
+            "message": "An interpretation cites at most one delegation."
           }
         }
       },
@@ -66,9 +105,15 @@
         "observation.property": "system/properties/observation@1",
         "observation.target": "system/types/observation",
         "stance.property": "system/properties/stance@1",
+        "stance.target": "system/types/stance",
         "interpreter.property": "system/properties/interpreter@1",
+        "interpreter.target": "system/types/actor",
         "access.property": "system/properties/access@1",
-        "access.target": "system/types/access-set"
+        "access.target": "system/types/access-set",
+        "recorded_by.property": "system/properties/recorded_by@1",
+        "recorded_by.target": "system/types/actor",
+        "delegation.property": "system/properties/delegation@1",
+        "delegation.target": "system/types/delegation"
       }
     }
   ]

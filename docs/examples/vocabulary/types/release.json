@@ -1,0 +1,87 @@
+{
+  "stream": "system/types/release",
+  "records": [
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "name": "release"
+      },
+      "references": {}
+    },
+    {
+      "type": "system/types/type@1",
+      "value": {
+        "definition": "A prepared project configuration. It routes each work kind to a workflow revision, binds capabilities and references one vocabulary snapshot.",
+        "subtyping": "closed",
+        "value": {
+          "type": "object",
+          "additionalProperties": false
+        },
+        "roles": {
+          "route": {
+            "property": "route.property",
+            "targets": [
+              "route.target"
+            ],
+            "min": 1,
+            "max": null,
+            "slots": "distinct",
+            "message": "A release includes each route once."
+          },
+          "binding": {
+            "property": "binding.property",
+            "targets": [
+              "binding.target"
+            ],
+            "min": 0,
+            "max": null,
+            "slots": "distinct",
+            "message": "A release selects each binding once."
+          },
+          "snapshot": {
+            "property": "snapshot.property",
+            "targets": [
+              "snapshot.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A release references exactly one vocabulary snapshot."
+          },
+          "access": {
+            "property": "access.property",
+            "targets": [
+              "access.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A release names exactly one access set."
+          },
+          "recorded_by": {
+            "property": "recorded_by.property",
+            "targets": [
+              "recorded_by.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A release names exactly one actor that recorded it."
+          }
+        }
+      },
+      "references": {
+        "route.property": "system/properties/route@1",
+        "route.target": "system/types/route",
+        "binding.property": "system/properties/binding@1",
+        "binding.target": "system/types/binding",
+        "snapshot.property": "system/properties/snapshot@1",
+        "snapshot.target": "system/types/vocabulary-snapshot",
+        "access.property": "system/properties/access@1",
+        "access.target": "system/types/access-set",
+        "recorded_by.property": "system/properties/recorded_by@1",
+        "recorded_by.target": "system/types/actor"
+      }
+    }
+  ]
+}

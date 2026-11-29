@@ -1,0 +1,12 @@
+{
+  "stream": "system/properties/route",
+  "records": [
+    {
+      "type": "system/types/property@1",
+      "value": {
+        "definition": "A route that a release includes."
+      },
+      "references": {}
+    }
+  ]
+}

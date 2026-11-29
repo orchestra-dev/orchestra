@@ -22,7 +22,9 @@ Type, property and check are themselves types under the bootstrap type, which pi
 
 Each type revision carries a definition. Its `parent` reference names at most one parent declaration, so a vocabulary's types form one tree. A rule that names a type also admits records of its subtypes.
 
-A subtype inherits its parent's value schema and role rules. It may add fields and roles. It may only tighten what it inherits: fewer target types, a narrower count, fewer allowed values. A record of a subtype is therefore valid as its parent, and every core rule on the parent applies to it.
+A subtype inherits its parent's value schema and role rules. It may add fields and roles. It may only tighten what it inherits: fewer target types, a narrower count, fewer allowed values. The core checks a record against its own type's value schema with every object closed, so a field the type doesn't declare is refused. When a rule reads the record as an ancestor type, the core decodes the value against the ancestor's schema and drops the fields the ancestor doesn't declare. A record of a subtype is therefore valid as its parent, and every core rule on the parent applies to it. In Effect, the first check decodes with `onExcessProperty: "error"` and the second with `onExcessProperty: "ignore"`.
+
+A type revision holds its records' value schema as JSON Schema in its `value` field. Every object in it is closed with `additionalProperties: false`, and it uses only the keywords of the [schema profile](examples/workflow-authoring/schema-profile-v1.json), so the core translates it to Effect Schema and back without change. A type whose records set state has a `state` field, which names the state key's namespace and the value fields that form the key. A grant's key is its actor and role. [#7](https://github.com/JimLundin/orchestra/issues/7)
 
 ## Field guide
 
@@ -143,7 +145,7 @@ Corrections, revisions and revocations append new records. Views such as the rev
 
 ### Role rules
 
-A type revision declares a role rule for each of its roles. A role rule gives the property, the target types, the minimum and maximum count, whether slots are ordered or distinct, and a message. The property and the target types resolve through reference rows from the type revision, as a workflow revision resolves its capability roles. A record may use only the roles its type revision declares, including inherited ones.
+A type revision declares a role rule for each of its roles. A role rule gives the property, the target types, the minimum and maximum count, whether slots are ordered or distinct, and a message. The property and the target types resolve through reference rows from the type revision, as a workflow revision resolves its capability roles. A record may use only the roles its type revision declares, including inherited ones. Every role rule names at least one target type.
 
 For example, the value of the decision type revision holds:
 
@@ -151,6 +153,21 @@ For example, the value of the decision type revision holds:
 {
   "definition": "An answer to a visit's question, made under a grant.",
   "subtyping": "open",
+  "value": {
+    "type": "object",
+    "properties": {
+      "answer": {
+        "type": "string",
+        "minLength": 1
+      },
+      "rationale": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": ["answer", "rationale"],
+    "additionalProperties": false
+  },
   "roles": {
     "assessment": {
       "property": "assessment.property",
@@ -168,12 +185,64 @@ For example, the value of the decision type revision holds:
       "slots": "ordered",
       "checks": ["visit.check"],
       "message": "A decision answers exactly one open visit."
+    },
+    "subject": {
+      "property": "subject.property",
+      "targets": ["subject.target"],
+      "min": 1,
+      "max": 1,
+      "slots": "ordered",
+      "checks": ["subject.check"],
+      "message": "A decision is about exactly one subject, the one its visit expects."
+    },
+    "reviewer": {
+      "property": "reviewer.property",
+      "targets": ["reviewer.target"],
+      "min": 1,
+      "max": 1,
+      "slots": "ordered",
+      "message": "A decision names exactly one reviewer."
+    },
+    "grant": {
+      "property": "grant.property",
+      "targets": ["grant.target"],
+      "min": 1,
+      "max": 1,
+      "slots": "ordered",
+      "checks": ["grant.check"],
+      "message": "A decision is made under exactly one current grant."
+    },
+    "access": {
+      "property": "access.property",
+      "targets": ["access.target"],
+      "min": 1,
+      "max": 1,
+      "slots": "ordered",
+      "message": "A decision names exactly one access set."
+    },
+    "recorded_by": {
+      "property": "recorded_by.property",
+      "targets": ["recorded_by.target"],
+      "min": 1,
+      "max": 1,
+      "slots": "ordered",
+      "message": "A decision names exactly one actor that recorded it."
+    },
+    "delegation": {
+      "property": "delegation.property",
+      "targets": ["delegation.target"],
+      "min": 0,
+      "max": 1,
+      "slots": "ordered",
+      "message": "A decision cites at most one delegation."
     }
   }
 }
 ```
 
-Its reference rows include `parent` to the parent's declaration, `assessment.property` to a property revision, `assessment.target` to the assessment declaration and `visit.check` to a check revision.
+Its reference rows map `assessment.property` to a property revision, `assessment.target` to the assessment declaration, `reviewer.target` to the actor declaration and `visit.check` to a check revision. A subtype's revision also has a `parent` row to its parent's declaration. [Decision type](examples/vocabulary/types/decision.json)
+
+A role key that ends in `.*` names a role family. Its rule applies to every role whose key starts with the text before the asterisk, and it counts each matching role's slots separately. The workflow type declares the family `uses.*`, so an author names each capability, predicate or stance the workflow uses, such as `uses.publish`, and each such role has at most one target. [Workflow type](examples/vocabulary/types/workflow.json)
 
 A check is a named rule that depends on current state, such as a live visit or a current grant. A role rule names a check, and the core runs its logic. The logic stays in the core until [#7](https://github.com/JimLundin/orchestra/issues/7) settles how a reader finds current state.
 

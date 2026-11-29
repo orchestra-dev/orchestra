@@ -13,6 +13,24 @@
       "value": {
         "definition": "An answer to a visit's question, made under a grant.",
         "subtyping": "open",
+        "value": {
+          "type": "object",
+          "properties": {
+            "answer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "answer",
+            "rationale"
+          ],
+          "additionalProperties": false
+        },
         "roles": {
           "assessment": {
             "property": "assessment.property",
@@ -39,6 +57,9 @@
           },
           "subject": {
             "property": "subject.property",
+            "targets": [
+              "subject.target"
+            ],
             "min": 1,
             "max": 1,
             "slots": "ordered",
@@ -49,6 +70,9 @@
           },
           "reviewer": {
             "property": "reviewer.property",
+            "targets": [
+              "reviewer.target"
+            ],
             "min": 1,
             "max": 1,
             "slots": "ordered",
@@ -56,6 +80,9 @@
           },
           "grant": {
             "property": "grant.property",
+            "targets": [
+              "grant.target"
+            ],
             "min": 1,
             "max": 1,
             "slots": "ordered",
@@ -73,6 +100,26 @@
             "max": 1,
             "slots": "ordered",
             "message": "A decision names exactly one access set."
+          },
+          "recorded_by": {
+            "property": "recorded_by.property",
+            "targets": [
+              "recorded_by.target"
+            ],
+            "min": 1,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A decision names exactly one actor that recorded it."
+          },
+          "delegation": {
+            "property": "delegation.property",
+            "targets": [
+              "delegation.target"
+            ],
+            "min": 0,
+            "max": 1,
+            "slots": "ordered",
+            "message": "A decision cites at most one delegation."
           }
         }
       },
@@ -83,12 +130,19 @@
         "visit.target": "system/types/visit",
         "visit.check": "system/checks/live-visit@1",
         "subject.property": "system/properties/subject@1",
+        "subject.target": "system/types/source-capture",
         "subject.check": "system/checks/expected-subject@1",
         "reviewer.property": "system/properties/reviewer@1",
+        "reviewer.target": "system/types/actor",
         "grant.property": "system/properties/grant@1",
+        "grant.target": "system/types/grant",
         "grant.check": "system/checks/current-grant@1",
         "access.property": "system/properties/access@1",
-        "access.target": "system/types/access-set"
+        "access.target": "system/types/access-set",
+        "recorded_by.property": "system/properties/recorded_by@1",
+        "recorded_by.target": "system/types/actor",
+        "delegation.property": "system/properties/delegation@1",
+        "delegation.target": "system/types/delegation"
       }
     }
   ]

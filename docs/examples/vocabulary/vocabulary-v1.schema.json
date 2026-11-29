@@ -13,6 +13,7 @@
   "$defs": {
     "name": { "type": "string", "minLength": 1 },
     "names": { "type": "array", "items": { "$ref": "#/$defs/name" } },
+    "someNames": { "type": "array", "items": { "$ref": "#/$defs/name" }, "minItems": 1 },
     "references": {
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/name" },
@@ -72,30 +73,43 @@
       "properties": { "definition": { "$ref": "#/$defs/name" } }
     },
     "typeRevision": {
-      "description": "The value of a type revision.",
+      "description": "The value of a type revision. Its value field is the JSON Schema of a record's value, which conforms to the schema profile and closes every object with additionalProperties false. Its state field names the fields of a record's value that form its state key, for a type whose records set state.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["definition", "subtyping", "roles"],
+      "required": ["definition", "subtyping", "value", "roles"],
       "properties": {
         "definition": { "$ref": "#/$defs/name" },
         "subtyping": { "enum": ["open", "closed"] },
+        "value": { "type": "object" },
+        "state": { "$ref": "#/$defs/stateDeclaration" },
         "roles": {
+          "description": "The role rules by role key. A key that ends in .* names a role family, and its rule applies to every role whose key starts with the text before the asterisk.",
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/name" },
           "additionalProperties": { "$ref": "#/$defs/roleRule" }
         }
       }
     },
-    "roleRule": {
-      "description": "A role rule. Property, targets and checks hold keys of the type revision's reference rows. A role rule without targets admits a record of any type.",
+    "stateDeclaration": {
+      "description": "The namespace of a record's state key and the fields of its value that form the key.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["property", "min", "max", "slots", "message"],
+      "required": ["namespace", "fields"],
+      "properties": {
+        "namespace": { "$ref": "#/$defs/name" },
+        "fields": { "$ref": "#/$defs/someNames" }
+      }
+    },
+    "roleRule": {
+      "description": "A role rule. Property, targets and checks hold keys of the type revision's reference rows. Every role rule names at least one target type.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["property", "targets", "min", "max", "slots", "message"],
       "properties": {
         "property": { "$ref": "#/$defs/name" },
-        "targets": { "$ref": "#/$defs/names" },
-        "min": { "type": "integer" },
-        "max": { "type": ["integer", "null"] },
+        "targets": { "$ref": "#/$defs/someNames" },
+        "min": { "type": "integer", "minimum": 0 },
+        "max": { "type": ["integer", "null"], "minimum": 0 },
         "slots": { "enum": ["ordered", "distinct"] },
         "checks": { "$ref": "#/$defs/names" },
         "message": { "$ref": "#/$defs/name" }
