@@ -38,7 +38,7 @@ A Finance employee posts a Teams message. The Office 365 connector records it. L
 | Question | How the model answers it |
 | --- | --- |
 | Where did the evidence come from? | The observation identifies the source connection, the message and the captured revision. It records the source author when known. |
-| Who put it in the log? | At append, the core checks the connector's grant to write to the stream. The shell stamps a `recorded_by` reference to the authenticated connector's actor record. That reference survives a move of the connector to another machine. |
+| Who put it in the log? | At append, the core checks the connector's grant to write to the stream. The shell stamps a `recordedBy` reference to the authenticated connector's actor record. That reference survives a move of the connector to another machine. |
 | Who can use it now? | The observation's access set names the authority and protected resource whose current permissions apply. For this message, the access reference names the Office 365 connection and the source item's key. [Access sets](records.md#record) |
 
 Give consumers one set of evidence access queries. A consumer can search for evidence or read an exact record under an effective identity. The core checks both the run's grant and the effective identity's current access to the resource. For delegated work, that identity is the employee on whose behalf the run acts. A scheduled workflow can use a service identity with its own grant. The connector's collection grant alone authorizes neither reader. Reading the current grant from the append-only history is open. [#7](https://github.com/JimLundin/orchestra/issues/7)

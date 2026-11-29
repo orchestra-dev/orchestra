@@ -1,22 +1,12 @@
-Table Project {
-  Note: 'A named scope for workflow configuration. A run uses one project and can involve several teams. The kind is fixed at creation.'
-  id uuid [pk]
-  name text [not null]
-  kind text [not null]
-  checks { `kind in ('system', 'vocabulary', 'work')` }
-}
-
 Table Stream {
+  Note: 'The identity of one history and its append counter. Its project, its name and every other fact about it are records.'
   id uuid [pk]
-  project_id uuid [not null, ref: > Project.id]
-  name text [not null]
   last_position bigint [not null, default: 0]
-  indexes { (project_id, name) [unique] }
   checks { `last_position >= 0` }
 }
 
 Table Record {
-  Note: 'Storage finds a record by its ID. The API names it by its stream ID and record ID together.'
+  Note: 'Storage finds a record by its ID. The API names it by its stream ID and record ID together. Every foreign key to Record.id, here and in Reference and Hold, is DEFERRABLE INITIALLY DEFERRED, so the records of one append may reference each other in any order and the database checks the targets at commit.'
   id uuid [pk]
   stream_id uuid [not null, ref: > Stream.id]
   position bigint [not null]

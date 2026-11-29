@@ -1,5 +1,5 @@
 {
-  "stream": "system/properties/opened_by",
+  "stream": "system/properties/openedBy",
   "records": [
     {
       "type": "system/types/property@1",

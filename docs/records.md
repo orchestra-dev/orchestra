@@ -2,14 +2,14 @@
 
 Orchestra stores workflow definitions, execution history and evidence in one typed graph. A record identifies a particular revision or occurrence. A reference names its relation and pins an exact target. [Logical schema and single-primary keys](model.dbml)
 
-![A decision cites an exact interpretation. The five-table schema below shows how that citation and a retry are stored.](diagrams/core-erd.svg)
+![A decision cites an exact interpretation. The four-table schema below shows how that citation and a retry are stored.](diagrams/core-erd.svg)
 
 ## Record definitions
 
 | Record | Identity and invariant |
 | --- | --- |
-| `Project` | A named scope for workflow configuration. Its ID stays stable when its name changes. Its kind is fixed at creation. Each run uses the release selected in one project at admission. |
-| `Stream` | One named history. Its ID is stable and its full name is unique within the project. An authored definition, source object, work item or run can each have a stream. A project can use a shared journal for facts that need no history of their own. |
+| `Project` | A scope for workflow configuration. A project is the project declaration that opens its own stream, so it is a record and has no table of its own. Its kind is fixed in the declaration, and its display name is a record that a rename replaces. Each run uses the release selected in one project at admission. |
+| `Stream` | One history, with a stable ID and an append counter. It opens with a stream declaration that names its project. A name is an optional label that the project's stream binds to it. An authored definition, source object, work item or run can each have a stream. A project can use a shared journal for facts that need no history of their own. |
 | `Record` | One assertion, revision or occurrence in one stream, with a unique position within that stream. Storage finds it by its ID, and the API names it by its record address. It has a pinned type revision, an access set, a recording time and a typed value for local data. A source timestamp can differ from its recording time. |
 | `Reference` | One target under a named relation on an exact source record. Source, relation and zero-based ordinal are its primary key. Source and target each name a record by its ID. Two records can point to the same target. A type can give an ordered relation several slots, or declare an unordered set whose targets must be distinct. |
 | `Hold` | One record's exclusive use of a value in a namespace of its own stream. The primary key is the combination of stream, namespace and value. A record can have several holds. |
@@ -20,7 +20,7 @@ Code names a record `NewRecord` before an append and `StoredRecord` after it, wh
 
 Every record pins an exact type revision. A type is itself a stream of records. The stream opens with a type declaration, which gives the type an identity across its revisions. Each later record in the stream is a type revision, which code names `TypeRevision`. A parent link or a relation rule names a type by its declaration.
 
-Type, property and check are themselves types under the bootstrap type, which pins itself. The core reads the core vocabulary and a customer's vocabulary through this one mechanism, so the five tables need no columns for either. [Vocabulary](vocabulary.md)
+Type, property and check are themselves types under the bootstrap type, which pins itself. The core reads the core vocabulary and a customer's vocabulary through this one mechanism, so the four tables need no columns for either. [Vocabulary](vocabulary.md)
 
 Each type revision carries a definition. Its `parent` reference names at most one parent declaration, so a vocabulary's types form one tree. A rule that names a type also admits records of its subtypes.
 
@@ -30,29 +30,21 @@ A type revision holds its records' value schema as JSON Schema in its `value` fi
 
 ### State keys
 
-A state declaration names the state key's namespace, and the value fields and single-slot relations that form the key. It names at least one field or relation. For a relation, the key uses the target's record ID, so a record stores that ID once, as a reference.
+A state declaration names the state key's namespace, and the value fields and single-slot relations that form the key. The union requires at least one field or relation. For a relation, the key uses the target's record ID, so a record stores that ID once, as a reference.
 
 ```ts
-const StateDeclaration = Schema.Struct({
-  namespace: Schema.NonEmptyString,
-  fields: Schema.optionalKey(Schema.NonEmptyArray(Schema.NonEmptyString)),
-  relations: Schema.optionalKey(Schema.NonEmptyArray(Schema.NonEmptyString)),
-});
+const StateDeclaration = Schema.Union([
+  Schema.Struct({ namespace: Schema.NonEmptyString, fields: Schema.NonEmptyArray(Schema.NonEmptyString),
+                  relations: Schema.optionalKey(Schema.NonEmptyArray(Schema.NonEmptyString)) }),
+  Schema.Struct({ namespace: Schema.NonEmptyString, relations: Schema.NonEmptyArray(Schema.NonEmptyString) }),
+]);
 ```
 
 Publication refuses a declaration that names a relation whose rule doesn't have `min: 1` and `max: 1`. A completion command has the value `{}` and a `visit` reference to visit 5, so it sets the state key `complete-visit` for visit 5. [Types that set state](vocabulary.md#value-schemas-and-state) · [#7](https://github.com/JimLundin/orchestra/issues/7)
 
 ## Field guide
 
-The example reference in the diagram says that assessment 2 cites interpretation 4 as its first citation. The relation `cites` gives the reference its meaning. The source and target identify records. The ordinal distinguishes this citation from the next one. The examples below abbreviate UUIDs with names such as `assessment-2`. PK marks the column or combination of columns that uniquely identifies a row. FK marks a column that must point to an existing row. Database columns are snake_case, such as `stream_id`, and value fields are camelCase, such as `workKind`.
-
-### Project
-
-| Field | Example | What it tells you |
-| --- | --- | --- |
-| **Project.id** | `project-delivery` | The stable UUID for this configuration scope. Streams continue to refer to it if the display name changes. |
-| **Project.name** | `Delivery` | The display name. The schema allows projects with the same name. |
-| **Project.kind** | `work` | Whether the project holds the core vocabulary (`system`), a customer's vocabulary (`vocabulary`) or ordinary work (`work`). It is fixed at creation and decides whether the project may publish vocabulary. [Vocabulary projects](vocabulary.md#vocabulary-projects) |
+The example reference in the diagram says that assessment 2 cites interpretation 4 as its first citation. The relation `cites` gives the reference its meaning. The source and target identify records. The ordinal distinguishes this citation from the next one. The examples below abbreviate UUIDs with names such as `assessment-2`. PK marks the column or combination of columns that uniquely identifies a row. FK marks a column that must point to an existing row. Database columns are snake_case, such as `stream_id`, and value fields and relation keys are camelCase, such as `workKind` and `recordedBy`.
 
 ### Stream
 
@@ -61,13 +53,51 @@ A stream gives one history a stable address. The release workflow's revisions fo
 | Field | Example | What it tells you |
 | --- | --- | --- |
 | **Stream.id** | `run-42` | The stable UUID for this history. Every event recorded in this run refers to this ID. |
-| **Stream.project_id** | `project-delivery` | The project in which this stream is named. Run 42 uses Delivery's active configuration at admission. |
-| **Stream.name** | `runs/42` | The full lookup name within the project. The database enforces uniqueness on `(project_id, name)`. |
 | **Stream.last_position** | `7` | The position of the last committed append. It starts at 0 for an empty stream. The storage provider increments it in the same transaction that inserts the next record. |
 
-A name can be a single word or contain several segments, such as `workflows/security/release`. The shell looks up the whole string. Slashes are a naming convention. Access rules apply independently of prefixes.
+Stream keeps only what history can't hold: its identity and its append counter. Its project, its name and every other fact about it are records. Engineering preparing a change, Security approving it and Operations deploying it all produce records in the same run history. Its ID stays stable through those handoffs, and so does its name unless someone renames it.
 
-Engineering preparing a change, Security approving it and Operations deploying it all produce records in the same run history. Its ID and its lookup name remain stable through those handoffs.
+### Projects and streams
+
+A project is the project declaration that opens its own stream. The declaration's value is `{kind}`, where the kind is `system`, `vocabulary` or `work`. It is fixed in the declaration and decides whether the project may publish vocabulary. [Vocabulary projects](vocabulary.md#vocabulary-projects) The display name is a project-name record in the project's stream with a `project` relation to the declaration. Its state key is `project-name` for that project, so a rename appends a record and the newest one gives the name. Two projects can have the same name.
+
+Every other stream opens with a stream declaration, a record of the stream type with the value `{}` and a `project` relation to its project's declaration. That includes the streams of types, properties and checks, so a type stream's type declaration follows its stream declaration. The stream declaration is at position 1, and the same append adds the stream's first access set, which the declaration's `access` reference names. [Consistency at the write boundary](#consistency-at-the-write-boundary)
+
+These are the first records of Delivery's stream and of run 42's stream. Short IDs stand for record IDs. Each declaration's access set is at position 2 of its stream, and the relations column leaves out every record's `access` and `recordedBy` references.
+
+```text
+stream    position  record            type          value                relation
+delivery  1         project-delivery  project       {"kind":"work"}      none
+delivery  3         delivery-name-1   project-name  {"name":"Delivery"}  project → project-delivery
+run-42    1         run-42-stream     stream        {}                   project → project-delivery
+delivery  9         run-42-name       stream-name   {"name":"runs/42"}   stream → run-42-stream
+```
+
+### Stream names
+
+A stream's name is a label. A stream-name record in the project's stream binds a name to a stream through its `stream` relation, and a name-release record frees the name. Both have the value `{name}`, and both set the state key `stream-name` for that name, so the newest record under a name says whether a stream holds it. A name can be a single word or contain several segments, such as `workflows/security/release`. The shell looks up the whole string. Slashes are a naming convention, and access rules apply independently of prefixes.
+
+The project's stream serializes every name change in the project, because each one appends to that stream and an append waits for the one before it. The core refuses a stream-name record whose name the newest record under that key gives to another stream. A rename appends a name-release for the old name and a stream-name record for the new one in one append.
+
+A name-release also has a `stream` relation to the stream whose name it frees. A stream's current name is the newest stream-name or name-release record in the project's stream whose `stream` relation targets that stream's declaration. Storage reads it through the `(target_id, relation)` index of Reference, filtered to the project's stream. If the newest one is a name-release, the stream has no name.
+
+### Creating a stream
+
+Creating a stream takes two commits. The first appends the stream declaration and its access set to the new stream, under a stream ID the shell mints. The second appends the stream-name record to the project's stream. A name is an optional label, so a crash between the commits or a refused name leaves a stream that is valid but unnamed. The caller retries the binding or picks another name.
+
+A target stream holds the operations on one target of a capability. Its ID is `uuidv5(project, capability, target key)`, where project is the project's stream ID, so every run that names the same target reaches the same stream without a lookup. It has no name binding. The first append to a target stream declares it. When two runs declare the same target stream at once, `Stream.id`'s primary key refuses the second, and that run's retry finds the stream and appends to it. [Workflow runtime contract](#workflow-runtime-contract)
+
+### The bootstrap transaction
+
+One bootstrap transaction creates the system project. It appends:
+
+1. The bootstrap type, which pins itself.
+2. The types that its other records pin: type, stream, project, project-name, actor and access set.
+3. The system project's declaration and its project-name record.
+4. A system actor.
+5. The stream declaration and the first access set of each of the system project's streams.
+
+Every record the transaction appends, the system actor's included, has a `recordedBy` reference to the system actor, the same way the bootstrap type pins itself. Its records reference each other, and the database checks the targets at commit. The core vocabulary's other types, properties and checks, and the system streams' names, follow in later appends. [Vocabulary projects](vocabulary.md#vocabulary-projects)
 
 ### Record
 
@@ -146,7 +176,7 @@ decision-8         visit         visit-5
 observation-9      source        teams-message-v2
 ```
 
-Causality must survive forks, joins and repeated visits. For example, record `visit.opened_by` on each new visit and `transition.consumes` on a firing transition for each consumed visit. These references can be written without changing an earlier visit. Stream position orders writes within one history. It cannot establish causality across branches or streams. A stale reply remains an observation even when the expected snapshot or grant check fails.
+Causality must survive forks, joins and repeated visits. For example, record `visit.openedBy` on each new visit and `transition.consumes` on a firing transition for each consumed visit. These references can be written without changing an earlier visit. Stream position orders writes within one history. It cannot establish causality across branches or streams. A stale reply remains an observation even when the expected snapshot or grant check fails.
 
 ## Workflow runtime contract
 
@@ -156,11 +186,11 @@ The shell appends the accepted decision, its assessments, their citations, the c
 
 A visit can be authorized while still waiting. The completion command holds a key in the run's stream for completion of that visit. A competing command for the same visit cannot commit under that key. A reader derives pending, confirmed, obsolete or unresolved status from the command and correlated outcome records. How a reader gets that status from the append-only history is open. [#7](https://github.com/JimLundin/orchestra/issues/7)
 
-Before calling an external provider, the shell appends an operation record to the target's stream, and the operation record holds its operation key there. A target stream is named `targets/<capability>/<target-key>` in the project. The capability contract declares which invoke inputs form the target key, and the core derives the stream from them. The operation key combines the capability revision, the target key and the addresses of the exact input records, so two runs that publish the same revision to the same target reach the same operation. The first append to a target stream creates it. Then the run appends its attempt to its own stream in a second commit, citing the operation. If the shell stops between the two commits, a retry reaches the same hold and recovers the operation record. Retries write attempts referring to that operation. If the provider applied the effect but lost the reply, reconcile using its idempotency facility or receipt lookup. A hold in Orchestra cannot guarantee that a remote provider performed an effect once. If the outcome is ambiguous, preserve that state.
+Before calling an external provider, the shell appends an operation record to the target's stream, and the operation record holds its operation key there. A target stream's ID is `uuidv5(project, capability, target key)`. The capability contract declares which invoke inputs form the target key, and the core derives the stream from them. [Creating a stream](#creating-a-stream) The operation key combines the capability revision, the target key and the addresses of the exact input records, so two runs that publish the same revision to the same target reach the same operation. The first append to a target stream declares it. Then the run appends its attempt to its own stream in a second commit, citing the operation. If the shell stops between the two commits, a retry reaches the same hold and recovers the operation record. Retries write attempts referring to that operation. If the provider applied the effect but lost the reply, reconcile using its idempotency facility or receipt lookup. A hold in Orchestra cannot guarantee that a remote provider performed an effect once. If the outcome is ambiguous, preserve that state.
 
 ## Consistency at the write boundary
 
-The storage provider increments the stream's counter and inserts its records, outgoing references and applicable holds in one transaction. A failed append rolls back the counter. A concurrent append to the same stream waits for the committed position. Independent streams can append concurrently.
+The storage provider increments the stream's counter and inserts its records, outgoing references and applicable holds in one transaction. Records in one append may reference each other in any order. Every foreign key to Record is `DEFERRABLE INITIALLY DEFERRED`, so the database checks the targets at commit. A failed append rolls back the counter. A concurrent append to the same stream waits for the committed position. Independent streams can append concurrently.
 
 The pilot database enforces existing targets, unique stream positions, one target per numbered relation slot, and one holder per held value. The core enforces the relation rules and checks of each record's pinned type revision, actor authority and source access. A matching retry recovers the committed outcome. A conflicting request fails. [Scaling past one primary](scaling.md#3-check-constraints-across-writers) says how these rules hold as the store grows.
 
@@ -243,9 +273,9 @@ For example, the value of the decision type revision holds:
       "slots": "ordered",
       "message": "A decision names exactly one access set."
     },
-    "recorded_by": {
-      "property": "recorded_by.property",
-      "targets": ["recorded_by.target"],
+    "recordedBy": {
+      "property": "recordedBy.property",
+      "targets": ["recordedBy.target"],
       "min": 1,
       "max": 1,
       "slots": "ordered",
