@@ -1,0 +1,4 @@
+[[exception]]
+path = "deploy/bootstrap/src/index.ts"
+rule = "unused"
+reason = "Pulumi loads the bootstrap program from outside the project and reads its exports as the stack's outputs"

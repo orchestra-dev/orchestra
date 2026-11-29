@@ -1,0 +1,7 @@
+{
+  "workspaces": {
+    "deploy/bootstrap": {
+      "entry": ["src/index.ts!"]
+    }
+  }
+}

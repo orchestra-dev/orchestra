@@ -1,0 +1,14 @@
+{
+  "name": "@orchestra/bootstrap",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@pulumi/azure-native": "3.32.0",
+    "@pulumi/pulumi": "3.278.0",
+    "effect": "4.1.5"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}
