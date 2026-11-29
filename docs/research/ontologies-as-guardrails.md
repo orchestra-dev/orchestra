@@ -8,24 +8,24 @@ What does ontology practice for agents change in Orchestra's five-entity model b
 
 Frank Coyle (UC Berkeley) gave "Ontologies as Guardrails for Agents" at the AI Engineer Code Summit in San Francisco. The AI Engineer channel published the recording on 2026-11-29. [Video](https://www.youtube.com/watch?v=438fSpJ-FjE)
 
-YouTube refused every transcript and caption request from the devbox, so this digest has no transcript. It rests on the following sources:
+The Code Summit recording isn't on [ai.engineer](https://ai.engineer/talks) yet: its talk index (`/api/data/talks`, 1,530 talks on 2026-11-29) has no entry for that video. YouTube refused caption requests from the devbox. The digest rests on these sources:
 
-- The video description and chapter list, read 2026-11-29.
-- Coyle, [Guardrails to Keep Agents On-Track](https://dev.to/frank_coyle_969c2658e185c/guardrails-to-keep-agents-on-track-5deb), dev.to, 2026-11-05. He wrote it before the talk to preview it.
-- Coyle, [Your Agent Needs a Schema, Not a Better Prompt](https://dev.to/dailycontext/your-agent-needs-a-schema-not-a-better-prompt-53bm), dev.to, 2026-11-11. It is the written form of the talk's argument.
+- Coyle, [Why Agentic Systems Need Ontologies](https://ai.engineer/talks/Sir59K8ZDPU-ontologies-for-agentic-systems), AI Engineer World's Fair 2026, 21 minutes, with the edited transcript ai.engineer publishes. It is an earlier version of the same argument and covers most of the Code Summit chapters. Timestamps below link into this recording.
+- The Code Summit video's description and chapter list, read 2026-11-29.
+- Coyle, [Guardrails to Keep Agents On-Track](https://dev.to/frank_coyle_969c2658e185c/guardrails-to-keep-agents-on-track-5deb), dev.to, 2026-11-05, which previews the Code Summit talk.
+- Coyle, [Your Agent Needs a Schema, Not a Better Prompt](https://dev.to/dailycontext/your-agent-needs-a-schema-not-a-better-prompt-53bm), dev.to, 2026-11-11, the written form of the Code Summit argument.
 - W3C [SHACL](https://www.w3.org/TR/shacl/), [PROV-O](https://www.w3.org/TR/prov-o/), [JSON-LD 1.1](https://www.w3.org/TR/json-ld11/), [RDF 1.2 Concepts](https://www.w3.org/TR/rdf12-concepts/) and the [OWL 2 overview](https://www.w3.org/TR/owl2-overview/).
 
-The two posts confirm the points under "What the talk argues". For the chapters below, only the titles are confirmed. This digest doesn't report what Coyle said in them.
-
-| Chapter | Start | Content |
+| Code Summit chapter | Start | Covered by |
 | --- | --- | --- |
-| Why language models need guardrails | [3:23](https://www.youtube.com/watch?v=438fSpJ-FjE&t=203s) | Confirmed by the posts |
-| Inside an agent tool loop, where guardrails fit | [7:27](https://www.youtube.com/watch?v=438fSpJ-FjE&t=447s), [9:09](https://www.youtube.com/watch?v=438fSpJ-FjE&t=549s) | Confirmed by the posts and the description, which says checks go before and after tool execution |
+| Why language models need guardrails, loops and computability | [3:23](https://www.youtube.com/watch?v=438fSpJ-FjE&t=203s) | World's Fair transcript and both posts |
+| Inside an agent tool loop, where guardrails fit | [7:27](https://www.youtube.com/watch?v=438fSpJ-FjE&t=447s) | World's Fair transcript and both posts |
 | Claude Code hooks | [11:31](https://www.youtube.com/watch?v=438fSpJ-FjE&t=691s) | Title only |
-| Defining terms before building an ontology | [13:27](https://www.youtube.com/watch?v=438fSpJ-FjE&t=807s) | Title only |
-| Reusing existing ontologies, OntoExplorer | [16:21](https://www.youtube.com/watch?v=438fSpJ-FjE&t=981s), [18:33](https://www.youtube.com/watch?v=438fSpJ-FjE&t=1113s) | Title only |
-| RDFS and OWL reasoning | [20:28](https://www.youtube.com/watch?v=438fSpJ-FjE&t=1228s) | Title only |
-| Validation, policy and provenance | [24:16](https://www.youtube.com/watch?v=438fSpJ-FjE&t=1456s) | The description names Pydantic, SHACL and SPARQL. The details are title only. |
+| Defining terms before building an ontology | [13:27](https://www.youtube.com/watch?v=438fSpJ-FjE&t=807s) | World's Fair transcript (top-down and bottom-up modelling) |
+| Reusing existing ontologies | [16:21](https://www.youtube.com/watch?v=438fSpJ-FjE&t=981s) | World's Fair transcript |
+| OntoExplorer | [18:33](https://www.youtube.com/watch?v=438fSpJ-FjE&t=1113s) | Title only |
+| RDFS and OWL reasoning | [20:28](https://www.youtube.com/watch?v=438fSpJ-FjE&t=1228s) | World's Fair transcript |
+| Validation, policy and provenance | [24:16](https://www.youtube.com/watch?v=438fSpJ-FjE&t=1456s) | World's Fair transcript for Pydantic, the November post for SHACL. SPARQL appears only in the post's refund example. |
 
 ## What the talk argues
 
@@ -43,6 +43,16 @@ The guardrail sits between the agent's decision and the side effect:
 One artifact does three jobs. The ontology generates the agent's tool descriptions and entity definitions, so it supplies context. Its rules are declarative and versioned, so a rule change is a reviewed diff. Each rejection names a shape, a field and a time, so counting violations by shape across a test suite shows where the agent misunderstands the domain. (Post of 2026-11-11.)
 
 His example is a SHACL shape on `ex:Refund` with a property shape on `ex:forOrder`. It uses `sh:class ex:DeliveredOrder`, `sh:minCount 1`, `sh:maxCount 1` and `sh:message`. A SPARQL constraint inside the same shape checks that the amount is at most the order total. He advises starting with the agent action that would hurt most and writing three shapes for it. (Post of 2026-11-11.)
+
+The World's Fair transcript adds the material below.
+
+He defines an ontology with Gruber's phrase, "a formal specification of a shared conceptualization": entities, their properties and their relationships. Experts can model a domain top-down, and observed customer interactions can add entities bottom-up. He advises reusing vocabularies that already exist, naming schema.org, FOAF, Dublin Core and DBpedia. [3:49](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=229s), [5:23](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=323s), [8:03](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=483s)
+
+RDFS and OWL "sit on the side" of the graph and add inference and constraints. RDFS `domain` and `range` let a system infer from "Bob teaches Scooter" that Bob is a teacher and Scooter a student. An OWL transitive property derives ancestors. A functional property such as "has father" allows one value, so two stated fathers are inferred to be the same individual. [9:19](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=559s), [10:29](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=629s), [11:53](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=713s)
+
+In the agent loop the model only proposes a tool call. After the tool runs, a validator that knows the domain checks the result. A reasonable result continues the loop. An unreasonable one goes back to the model or to a person. His summary is "Pydantic at the door, ontology at the ledger": Pydantic checks parameter types, and the ontology checks business correctness. Agents should have no side effects until the ontology has checked their output, because loops can drift, run forever and burn tokens. [13:13](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=793s), [16:15](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=975s), [17:43](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=1063s)
+
+His examples of errors an ontology catches and a prompt doesn't are a second refund on the same order, a payout sent to the support desk instead of the buyer (caught by declaring customer and support rep disjoint), and an invented status such as "probably shipped" (caught by an enumeration of paid, shipped and refunded). [18:59](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=1139s)
 
 ## What it means for Orchestra
 
@@ -82,6 +92,18 @@ The core then has one checker for every type, and the workflow publication check
 
 Some constraints depend on state. Coyle's `DeliveredOrder` is a class that depends on the order's status. Orchestra has the same kind of constraint: a decision must reference a live visit, an expected snapshot and a current grant. A static shape can't express these. They need the current-state read that [#7](https://github.com/JimLundin/orchestra/issues/7) leaves open. Keep them as named core checks that report in the same format, and let a role shape name the check.
 
+### Door and ledger in Orchestra
+
+Coyle's split maps onto checks Orchestra already has. The door is the type revision's JSON Schema over `Record.value`. The ledger is the core's check of references against history before the shell commits. His three example errors each land on an existing entity:
+
+| Coyle's error | Orchestra's guard |
+| --- | --- |
+| Second refund on the same order | A `Reservation` in the order's stream under a `refund` namespace. The database refuses the second holder. This is the operation-key pattern in [the workflow runtime contract](../records.md#workflow-runtime-contract). |
+| Payout to the support desk instead of the buyer | A role shape whose `target_types` admits only the buyer's type, or a core check that the target is the order's customer |
+| Invented status | An `enum` in the type's JSON Schema |
+
+His rule that agents have no side effects until checked already holds. An agent submits records through the core's commands, and an external effect starts only as an operation after an accepted decision. [Working with an agent](../agents-and-evidence.md#working-with-an-agent-in-orchestra)
+
 ### Return refusals as reports
 
 Authoring already returns "the field that needs repair". [Authoring and publication](../workflow-domain-model.md#authoring-and-publication) Apply that rule to every core command. A refusal names the type revision, the role or value path, the offending target address, the check and the message. These fields match SHACL's `sh:sourceShape`, `sh:resultPath`, `sh:focusNode`, `sh:value` and `sh:resultMessage`. The agent runner returns the report to the model as the tool result.
@@ -100,7 +122,7 @@ The ontology view supports one composite address type in every layer: a composit
 
 ### Naming
 
-The talk has chapters on defining terms before building an ontology and on reusing existing ontologies. Only their titles are confirmed. [GLOSSARY.md](../../GLOSSARY.md) already defines terms first. Where a term means the same thing as a W3C term, the glossary can adopt it or cite it. These are options for #57 to shape, not decisions:
+Coyle advises reusing existing vocabularies over inventing terms. [GLOSSARY.md](../../GLOSSARY.md) already defines terms before the design uses them. Dublin Core terms such as `dcterms:creator` and `dcterms:format` fit the document store's revision manifest. Where a term means the same thing as a W3C term, the glossary can adopt it or cite it. These are options for #57 to shape, not decisions:
 
 | Current | Option | Reason |
 | --- | --- | --- |
@@ -111,17 +133,20 @@ The talk has chapters on defining terms before building an ontology and on reusi
 
 ### What not to adopt
 
-OWL reasoning infers facts the data doesn't state, and it doesn't treat a missing fact as false. Orchestra's checks need the opposite: a missing citation is a refusal. SHACL validates a data graph as it stands, and `sh:closed` rejects properties that a shape doesn't declare. Take SHACL's model of shapes and reports, and leave out OWL inference.
+Coyle presents RDFS and OWL inference as guardrails. Orchestra should take the constraints and leave out the inference. His own functional-property example shows why: with two stated fathers, OWL doesn't report an error. It infers that the two are one individual. [11:53](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=713s) OWL also doesn't treat a missing fact as false. Orchestra needs a closed reading, where a second target in a one-slot role or a missing citation is a refusal. SHACL validates the data as it stands, and `sh:closed` rejects properties a shape doesn't declare.
+
+Inference also writes facts no one recorded. In Orchestra, every fact a decision relies on is a record with a recorder and a citation. A derived classification such as "Bob is a teacher" would be a record an actor or the core appends, or a read model rebuilt from history under [#7](https://github.com/JimLundin/orchestra/issues/7).
 
 Keep PostgreSQL as the store. Orchestra needs no RDF store or SPARQL endpoint. JSON-LD and PROV-O exports are mappings over the five tables. A pySHACL check over an exported graph can be a test oracle for the core's checker if the two ever disagree.
 
 ## Answer
 
-The talk supports the five entities as they stand. A Reference is a typed edge, and a Claim is a reified statement. For [#57](https://github.com/JimLundin/orchestra/issues/57) it adds the following:
+The talks support the five entities as they stand. A Reference is a typed edge, and a Claim is a reified statement. For [#57](https://github.com/JimLundin/orchestra/issues/57) it adds the following:
 
 1. Make the record address one typed value whose string form is an IRI.
 2. Declare role shapes in type records, so the core runs one checker against data that people can read.
 3. Return every refusal as a report that names the shape, role, target and message.
-4. Name things after SHACL and PROV-O where the meaning matches.
+4. Name things after SHACL, PROV-O and Dublin Core where the meaning matches.
+5. Read the existing split as door and ledger: JSON Schema on the value, role shapes, reservations and core checks against history.
 
 State-dependent checks stay in the core and wait on [#7](https://github.com/JimLundin/orchestra/issues/7).
