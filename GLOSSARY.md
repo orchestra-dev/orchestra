@@ -84,3 +84,27 @@ The observations and interpretations a decision can cite. Evidence access is the
 
 A record that reads one observation as supporting or contesting a claim. It names the claim, the observation, the interpreter and the stance.
 _Avoid_: evidence record
+
+## Vocabulary
+
+The types, properties and checks that give records their meaning. Orchestra ships the core vocabulary. Each customer's vocabulary is proposed by an agent and published after review.
+
+## Type declaration
+
+The first record in a type's stream. It gives the type an identity that lasts across its revisions. Rules and parent links name a type by its declaration, and a record pins an exact type revision.
+
+## Subtype
+
+A type with one parent type. A rule that names a type also admits records of its subtypes.
+
+## Taxonomy
+
+A vocabulary's types, each with its definition and its parent, forming one tree.
+
+## Ontology
+
+What a vocabulary adds to its taxonomy: properties, the rules on each type's roles, and checks.
+
+## Vocabulary project
+
+The project that holds a customer's vocabulary. The customer's other projects reference its types. The core vocabulary lives in Orchestra's system project.
