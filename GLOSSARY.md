@@ -112,3 +112,19 @@ The project that holds a customer's vocabulary. The customer's other projects re
 ## Vocabulary snapshot
 
 A record that lists the exact revision of every type, property and check that a vocabulary publishes at once. A working project's release references a snapshot, and each run pins it at admission.
+
+## Property
+
+A record that defines what a role means. A reference's role resolves to a property through its source record's pinned type, and a claim names a property as its predicate.
+
+## Role rule
+
+A type revision's declaration for one of its roles: the property, the target types, the minimum and maximum count, whether slots are ordered or distinct, and a message. A subtype inherits its parent's role rules and may only tighten them.
+
+## Check
+
+A named rule that depends on current state, such as a live visit or a current grant. A role rule can name a check, and the core runs its logic.
+
+## Refusal report
+
+What the core returns when it refuses a command: the type revision, the role or value path, the offending target and the rule's message. An agent receives it as its tool result.
