@@ -6,7 +6,7 @@ The pilot runs one PostgreSQL primary with no replicas. [The stack](stack.md) de
 
 Use the stable stream UUID as the distribution key for stream history. A stream's append counter, records and outgoing references stay on the same writable shard. A record's address carries its stream UUID, so a citation routes to the shard that holds its target and needs no record directory. [Record address](records.md#record) Many streams share a shard, and one writer can own many shards. Two runs in the same project can append on different writers. Each run still commits its events in order.
 
-The project owns its stream names and release selection. A hold lives in the stream of the record that holds it, so it commits on that stream's writer and moves with its shard. An external operation that successor runs share is a record in its target's stream, and a run cites it from its own stream in a separate commit. No append spans two writers. [Workflow runtime contract](records.md#workflow-runtime-contract)
+The project owns its stream names and release selection. A stream-name record in the project's stream binds a name to a stream. The project's stream therefore serializes every name change in the project on one writer, and the core refuses a name that another stream holds. A hold lives in the stream of the record that holds it, so it commits on that stream's writer and moves with its shard. An external operation that successor runs share is a record in its target's stream, and a run cites it from its own stream in a separate commit. A target stream's ID is `uuidv5(project, capability, target key)`, so the ID follows from the target and the stream has no name binding. No append spans two writers. [Workflow runtime contract](records.md#workflow-runtime-contract)
 
 In the Citus trial, moving shard groups split 512 streams from one project across two writers. The stream's outgoing references followed its history. [Placement measurements](verification/README.md#capacity)
 
@@ -18,7 +18,7 @@ On one primary, a record is found by its ID, and only Record and Hold name a str
 2. Backfill both columns from Record, joining `source_id` and `target_id` to `Record.id`.
 3. Put the distribution column in every key. Record's primary key becomes `(stream_id, id)`, and Reference's becomes `(source_stream_id, source_id, relation, ordinal)`. The foreign keys that stay within a stream name the stream too. Reference's `(source_stream_id, source_id)` and Hold's `(stream_id, record_id)` both point at Record's `(stream_id, id)`.
 4. Drop the foreign keys from `Reference.target_id` and `Record.type_id`. A reference's target and a record's type can sit on another shard.
-5. Make Project a reference table. Distribute Stream by `id`, Record and Hold by `stream_id` and Reference by `source_stream_id`, all colocated with Stream.
+5. Distribute Stream by `id`, Record and Hold by `stream_id` and Reference by `source_stream_id`, all colocated with Stream. Projects are streams, so no table stays outside the distributed ones.
 
 Each step follows from a limit that #57's tests on PostgreSQL 18.4 with Citus 14.2 found:
 
@@ -27,12 +27,9 @@ Each step follows from a limit that #57's tests on PostgreSQL 18.4 with Citus 14
 - A foreign key between distributed tables needs colocation and the distribution column. Step 3 adds the stream to the foreign keys that stay on one shard, and step 4 drops the ones that can cross shards. [Constraints across writers](#3-check-constraints-across-writers) check those targets explicitly.
 - Colocated tables need the same distribution column type. Every distribution column in step 5 is a `uuid`.
 
-Stream's unique index on `(project_id, name)` leaves out `id`, so Citus refuses it once Stream is distributed. How a project keeps its stream names unique across writers is open.
-
-Steps 1 to 4 go through the typed query builder like the rest of storage. Step 5 calls Citus's distribution functions in handwritten SQL, the one exception that `AGENTS.md` allows. [Database access](../AGENTS.md)
+Steps 1 to 4 go through the typed query builder like the rest of storage. Step 5 calls Citus's `create_distributed_table` in handwritten SQL, the one exception that `AGENTS.md` allows. [Database access](../AGENTS.md)
 
 ```sql
-SELECT create_reference_table('project');
 SELECT create_distributed_table('stream', 'id');
 SELECT create_distributed_table('record', 'stream_id', colocate_with => 'stream');
 SELECT create_distributed_table('hold', 'stream_id', colocate_with => 'stream');
@@ -42,8 +39,7 @@ SELECT create_distributed_table('reference', 'source_stream_id', colocate_with =
 After the migration the schema is:
 
 ```dbml
-Table Project   { id uuid [pk]  name text [not null]  kind text [not null]  Note: 'reference table, copied to every writer' }
-Table Stream    { id uuid [pk, note: 'distribution column']  project_id uuid [not null, ref: > Project.id]  name text [not null]  last_position bigint [not null, default: 0] }
+Table Stream    { id uuid [pk, note: 'distribution column']  last_position bigint [not null, default: 0] }
 Table Record    { stream_id uuid [not null, ref: > Stream.id, note: 'distribution column']  id uuid [not null]  position bigint [not null]  type_id uuid [not null]
                   recorded_at timestamptz [not null]  state_key text  value jsonb [not null]
                   indexes { (stream_id, id) [pk]  (stream_id, position) [unique]  (stream_id, state_key, `position desc`) } }
