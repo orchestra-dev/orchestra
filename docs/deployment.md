@@ -10,6 +10,10 @@ Every part of an environment has a local default that runs in any Kubernetes clu
 
 A Helm chart holds the API and worker deployments, configuration, network policies, the PostgreSQL resource and the check job. Each deployment target has its own values file. The build generates the chart's `values.schema.json` from the Effect Schema of the deployment configuration, so the shell and the chart check the same type. The chart takes references to existing Secrets and never secret values. The chart's defaults are the local defaults, and each deployment target's values file swaps in its cloud's services. [#15](https://github.com/JimLundin/orchestra/issues/15)
 
+`deploy/chart` is the chart. `values.yaml` holds the local defaults, and `values-aks.yaml`, `values-eks.yaml` and `values-k3s.yaml` hold each deployment target's. `deploy/config` holds the Effect Schema of the values, with the deployment configuration that the shell reads from `/etc/orchestra/configuration.json`. `npm run generate -w @orchestra/config` writes `values.schema.json` from it as Draft 07, and a test fails while the committed file differs. The schema refuses any key it doesn't name, so a values file can't carry a secret value beside a Secret's name.
+
+One NetworkPolicy denies every pod in the release's namespace all traffic. The others let every pod look up names in the cluster's DNS, and let the gateway's namespace and the check job reach the API. The check job is a Helm test, so `helm test` runs it. Its program is `deploy/check`, which passes once the API answers healthy within its deadline. `deploy/tools/install.sh` installs the pinned Helm, kubectl and k3d that the chart's tests run.
+
 ## The Pulumi program
 
 A Pulumi program in TypeScript creates what lives outside the cluster. Each cloud sits behind one interface for the cluster, the object store, the registry, the secret store and workload identity. The program implements that interface for Azure and for AWS from the start. It also supports several database writers from the start, so growing past one primary changes values and adds no module. [Scaling past one primary](scaling.md)

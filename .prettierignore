@@ -1,0 +1,4 @@
+# Helm renders these Go templates into YAML, and oxfmt can't parse them.
+deploy/chart/templates/
+# deploy/config generates this file, and a test checks it byte for byte.
+deploy/chart/values.schema.json
