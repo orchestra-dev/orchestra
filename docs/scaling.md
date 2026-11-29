@@ -1,6 +1,6 @@
 # Scaling past one primary
 
-The pilot runs one PostgreSQL primary with no replicas. [The stack](stack.md) describes it. The shell and the agent runner scale independently of the database. This document collects the design and trials for more than one database writer. Citus distributes stream history across writers, StackGres manages the PostgreSQL groups and K3s schedules the pods. The steps below are in the order a deployment takes them. When to take each step is open. [#12](https://github.com/JimLundin/orchestra/issues/12) [Scaling results](verification/README.md#scaling-past-one-primary)
+The pilot runs one PostgreSQL primary with no replicas. [The stack](stack.md) describes it. The shell and the agent runner scale independently of the database. This document collects the design and trials for more than one database writer. Citus distributes stream history across writers. Document bytes stay in the object store, and only their manifests move with a stream. The steps below are in the order a deployment takes them. When to take each step is open. [#12](https://github.com/JimLundin/orchestra/issues/12) [Scaling results](verification/README.md#scaling-past-one-primary)
 
 ## 1. Key history by stream ID
 
@@ -29,15 +29,11 @@ When an approval on writer A cites a report on writer B, the shell loads the exa
 
 The rules the pilot database enforces must still hold when a cited target belongs to another writer. A Citus foreign key between distributed tables requires colocation and the distribution key. Cross-writer citation integrity and authorization therefore need explicit checks. Outgoing references move with their source stream, so an incoming lookup by target alone may query several writers. The tested approval writes its decision on the run writer and its Absurd wakeup on the coordinator within the same transaction. That trial predates the outbox. [Decision and wakeup](verification/README.md#pilot-on-one-primary) Queue delay and reverse-citation reads across shards are part of capacity qualification. [Consistency at the write boundary](records.md#consistency-at-the-write-boundary) · [Citus constraints](https://docs.citusdata.com/en/stable/develop/reference_ddl.html#adding-removing-constraints) · [Approval fixture](verification/approval-shard-move-trial.zip)
 
-## 4. Move document bytes with their stream
+## 4. Deploy and recover the cluster
 
-For bytes that must move with a Citus stream, the verified layout uses ordered PostgreSQL `bytea` chunks keyed by stream, artifact and ordinal. The chunks commit like any document store object. [Document store commit](records.md#document-store-commit) Packaging `pgs3` on StackGres and moving its own objects with a shard still need qualification. [Document trials](verification/README.md#scaling-past-one-primary) Where the bytes live at scale is open. [#14](https://github.com/JimLundin/orchestra/issues/14)
+Citus routes each stream to its current owner. Which operator or service runs Citus waits for the roadmap. StackGres's sharded cluster ran the trials, and Azure elastic clusters are the managed candidate, though they allow one database where Absurd needs its own. [#12](https://github.com/JimLundin/orchestra/issues/12) · [#16](https://github.com/JimLundin/orchestra/issues/16)
 
-## 5. Deploy and recover the cluster
-
-K3s schedules the application and database pods on self-hosted machines. StackGres manages the PostgreSQL groups, and Citus routes each stream to its current owner.
-
-StackGres archives base backups and the write-ahead log for the coordinator and its writers. Restore the groups to one coordinated recovery point so a decision, its citation and its wakeup agree. Before returning protected material from a restore, reconcile revocations against current authority. The tested recovery used fresh database volumes and a surviving archive on one physical host. [Restore observations](verification/stackgres-restore-trial.json)
+Archive base backups and the write-ahead log for the coordinator and its writers. Restore the groups to one coordinated recovery point so a decision, its citation and its wakeup agree. Before returning protected material from a restore, reconcile revocations against current authority. The tested recovery ran on StackGres, with fresh database volumes and a surviving archive on one physical host. [Restore observations](verification/stackgres-restore-trial.json)
 
 ## Remaining capacity check
 

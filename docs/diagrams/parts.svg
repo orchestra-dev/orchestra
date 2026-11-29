@@ -5,7 +5,7 @@
     then says what to commit or dispatch. The shell loads the core's inputs through ports,
     commits its decisions and dispatches attempts. The deployment configuration binds four
     deployment ports for every project: the agent runner on LangGraph.js, storage on PostgreSQL 18,
-    the workflow runtime on Absurd and the document store on pgs3. The shell dispatches attempts
+    the workflow runtime on Absurd and the document store on an object store. The shell dispatches attempts
     to the agent runner. It appends to storage, loads from it and reads the outbox from it. Storage is
     the only provider with a connection to Orchestra's database. The shell asks the workflow runtime
     to wake a run at or after a time, and the runtime delivers the wakeup to the shell. The shell
@@ -83,7 +83,7 @@
     <g id="document-store">
       <rect x="818" y="370" width="206" height="144" rx="4" class="provider"/>
       <text x="832" y="396" class="port blue">Document store port</text>
-      <text x="832" y="426" class="name">pgs3</text>
+      <text x="832" y="426" class="name">Object store</text>
       <text x="832" y="454" class="body">Primary sources</text>
       <text x="832" y="476" class="body">Orchestra cites</text>
     </g>
