@@ -59,6 +59,20 @@ A participant with a stable identity to whom Orchestra can grant authority and a
 
 Authority for an actor to perform a defined action on behalf of another actor. Orchestra records who acted and whose authority they exercised.
 
+## Project declaration
+
+The record that opens a project's stream and is the project. Its value holds the project's kind, `system`, `vocabulary` or `work`, which can't change. A project-name record in the same stream gives its display name.
+_Avoid_: Project table, project row
+
+## Stream declaration
+
+The record at position 1 of every stream except a project's, with a `project` relation to its project's declaration. A type stream's type declaration comes after it.
+
+## Stream name binding
+
+A stream-name record in a project's stream that gives one of the project's streams a name. The newest stream-name or name-release record under a name says whether a stream holds it. A stream without a binding is valid and unnamed.
+_Avoid_: stream name column
+
 ## Record address
 
 A record's stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>`. The API and the SDK name every record by its address, so a citation can reach the writer that holds its target once history is sharded. Storage names a record by its record ID, and the shell checks an incoming address against the record's stream.
@@ -66,7 +80,7 @@ _Avoid_: record UUID, as the name of a record's address
 
 ## Target stream
 
-The stream in a project that holds the external operations on one target of a capability, named `targets/<capability>/<target-key>`. Each operation holds its operation key there, so runs that request the same effect reach the same operation.
+The stream in a project that holds the external operations on one target of a capability. Its ID is `uuidv5(project, capability, target key)`, so runs that name the same target reach it without a name. Each operation holds its operation key there, so runs that request the same effect reach the same operation.
 
 ## Access set
 

@@ -6,7 +6,7 @@ A **Workflow** is a procedure with a continuing identity. A **WorkflowRevision**
 
 ## Placement in the five core entities
 
-Delivery is a `Project`. Its workflow and each run have distinct `Stream` identities. A `Record` is an immutable revision or occurrence in one stream. Its `type_id` pins the type revision that defines its schema. A `Reference` connects that record to an exact target record under a named relation. A `Hold` gives one record exclusive use of a key scoped to that record's stream. These are the five entities in the [core schema](model.dbml).
+Delivery is a `Project`, which is the project declaration that opens Delivery's own stream. Its workflow and each run have distinct `Stream` identities. A `Record` is an immutable revision or occurrence in one stream. Its `type_id` pins the type revision that defines its schema. A `Reference` connects that record to an exact target record under a named relation. A `Hold` gives one record exclusive use of a key scoped to that record's stream. These are the five entities. A project is a record, so the [core schema](model.dbml) has a table for each of the other four.
 
 ### What publication writes
 
