@@ -72,7 +72,7 @@ The evidence chain follows the PROV-O starting-point terms closely:
 | Delegation | `prov:actedOnBehalfOf` |
 | Attempt that read a source, attempt whose output is a record | `prov:used`, `prov:wasGeneratedBy` |
 
-The model needs no new entity for this. A PROV-O export of a decision's citation chain is a mapping from roles to these properties. It would let an auditor read provenance with standard tools. Add the mapping table to [records.md](../records.md) if the export is wanted.
+The model needs no new entity for this.
 
 ### Declare role shapes in the type record
 
@@ -116,20 +116,13 @@ An agent definition pins tool contracts. [Working with an agent](../agents-and-e
 
 ### Make the record address one typed value
 
-The second concern in [#57](https://github.com/JimLundin/orchestra/issues/57) is the stream and record UUID pair, which the model writes as two loose columns under five different names. The API already writes the address as a path, `streams/<stream-uuid>/records/<record-uuid>`. Under a deployment base URL that path is an IRI, and JSON-LD 1.1 uses IRIs as node identifiers. Each record becomes a node with an `@id`, each role a property and each reference an edge.
+The second concern in [#57](https://github.com/JimLundin/orchestra/issues/57) is the stream and record UUID pair, which the model writes as two loose columns under five different names. The API already writes the address as a path, `streams/<stream-uuid>/records/<record-uuid>`. Under a deployment base URL that path is a global identifier for the record, the way an IRI identifies a node in a graph. Each record is a node, and each reference is an edge named by its role.
 
-The ontology view supports one composite address type in every layer: a composite type or column pair with fixed suffixes in SQL, one branded type in TypeScript and one string form in the API. The columns would then read as `source`, `target`, `type` and `holder`, each an address. Role names can read as predicates from source to target, such as `cites`, `consumes` and `opened_by`, so that an exported triple reads as a sentence.
+The ontology view supports one composite address type in every layer: a composite type or column pair with fixed suffixes in SQL, one branded type in TypeScript and one string form in the API. The columns would then read as `source`, `target`, `type` and `holder`, each an address. Role names can read as predicates from source to target, such as `cites`, `consumes` and `opened_by`, so that each reference reads as a sentence.
 
-### Naming
+### Vocabulary
 
-Coyle advises reusing existing vocabularies over inventing terms. [GLOSSARY.md](../../GLOSSARY.md) already defines terms before the design uses them. Dublin Core terms such as `dcterms:creator` and `dcterms:format` fit the document store's revision manifest. Where a term means the same thing as a W3C term, the glossary can adopt it or cite it. These are options for #57 to shape, not decisions:
-
-| Current | Option | Reason |
-| --- | --- | --- |
-| type record schema plus core role checks | "shape" for the role declarations | SHACL's word for a declarative constraint on a node or property |
-| `Reference.role` | keep `role`, or "predicate" | `role` matches `prov:hadRole`. "Predicate" is the RDF word but clashes with workflow predicates. |
-| `recorded_by`, `interpreter` | `attributed_to` | Matches `prov:wasAttributedTo` |
-| `Record` | keep | "Entity" from PROV-O would clash with the five core entities |
+Coyle advises reusing existing vocabularies such as schema.org and Dublin Core. Orchestra doesn't follow that advice. It builds its vocabulary from scratch and doesn't import, vendor or map existing ontologies (Jim, 2026-11-29). Orchestra ships its own core vocabulary. After a customer sets up Orchestra, an agent proposes the customer's taxonomy and then their ontology, and a person reviews each proposal. The PROV-O table above only describes how the evidence chain is shaped. It isn't a mapping to export. [#63](https://github.com/JimLundin/orchestra/issues/63) shapes the vocabulary as records.
 
 ### What not to adopt
 
@@ -137,7 +130,7 @@ Coyle presents RDFS and OWL inference as guardrails. Orchestra should take the c
 
 Inference also writes facts no one recorded. In Orchestra, every fact a decision relies on is a record with a recorder and a citation. A derived classification such as "Bob is a teacher" would be a record an actor or the core appends, or a read model rebuilt from history under [#7](https://github.com/JimLundin/orchestra/issues/7).
 
-Keep PostgreSQL as the store. Orchestra needs no RDF store or SPARQL endpoint. JSON-LD and PROV-O exports are mappings over the five tables. A pySHACL check over an exported graph can be a test oracle for the core's checker if the two ever disagree.
+Keep PostgreSQL as the store. Orchestra needs no RDF store, SPARQL endpoint or RDF export.
 
 ## Answer
 
@@ -146,7 +139,7 @@ The talks support the five entities as they stand. A Reference is a typed edge, 
 1. Make the record address one typed value whose string form is an IRI.
 2. Declare role shapes in type records, so the core runs one checker against data that people can read.
 3. Return every refusal as a report that names the shape, role, target and message.
-4. Name things after SHACL, PROV-O and Dublin Core where the meaning matches.
+4. Build the vocabulary from scratch as records an agent proposes, under [#63](https://github.com/JimLundin/orchestra/issues/63).
 5. Read the existing split as door and ledger: JSON Schema on the value, role shapes, reservations and core checks against history.
 
 State-dependent checks stay in the core and wait on [#7](https://github.com/JimLundin/orchestra/issues/7).
