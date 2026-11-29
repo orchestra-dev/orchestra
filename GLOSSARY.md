@@ -1,6 +1,6 @@
 # Orchestra
 
-Orchestra runs project agents and the workflows in which people and agents participate. The field guide defines Project, Stream, Record, Reference and Reservation. The workflow model defines revisions, runs, visits and attempts. The vocabulary document defines types, properties and checks. [Core entities](docs/records.md#record-definitions) · [Workflow entities](docs/workflow-domain-model.md) · [Vocabulary](docs/vocabulary.md)
+Orchestra runs project agents and the workflows in which people and agents participate. The field guide defines Project, Stream, Record, Reference and Hold. The workflow model defines revisions, runs, visits and attempts. The vocabulary document defines types, properties and checks. [Core entities](docs/records.md#record-definitions) · [Workflow entities](docs/workflow-domain-model.md) · [Vocabulary](docs/vocabulary.md)
 
 ## Core
 
@@ -61,12 +61,12 @@ Authority for an actor to perform a defined action on behalf of another actor. O
 
 ## Record address
 
-A record's stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>`. Every citation, type pin and reservation names a record by its address. A record ID alone addresses nothing.
+A record's stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>`. The API and the SDK name every record by its address, so a citation can reach the writer that holds its target once history is sharded. Storage names a record by its record ID, and the shell checks an incoming address against the record's stream.
 _Avoid_: record UUID, as the name of a record's address
 
 ## Target stream
 
-The stream in a project that holds the external operations on one target of a capability, named `targets/<capability>/<target-key>`. Each operation reserves its operation key there, so runs that request the same effect reach the same operation.
+The stream in a project that holds the external operations on one target of a capability, named `targets/<capability>/<target-key>`. Each operation holds its operation key there, so runs that request the same effect reach the same operation.
 
 ## Access set
 
@@ -117,14 +117,24 @@ A record that lists the exact revision of every type, property and check that a 
 
 A record that defines what a role means. A reference's role resolves to a property through its source record's pinned type, and a claim names a property as its predicate.
 
-## Role rule
+## Relation
 
-A type revision's declaration for one of its roles: the property, the target types, the minimum and maximum count, whether slots are ordered or distinct, and a message. A subtype inherits its parent's role rules and may only tighten them.
+The name a reference gives the link from its source record to its target, such as `cites`. It resolves to a property through the source's type revision.
+_Avoid_: role, which names authority
+
+## Relation rule
+
+A type revision's declaration for one of its relations: the property, the target types, the minimum and maximum count, whether slots are ordered or distinct, and a message. A key ending in `.*` declares a relation family, whose rule applies to every relation with that prefix. A subtype inherits its parent's relation rules and may only tighten them.
 
 ## Check
 
-A named rule that depends on current state, such as a live visit or a current grant. A role rule can name a check, and the core runs its logic.
+A named rule that depends on current state, such as a live visit or a current grant. A relation rule can name a check, and the core runs its logic.
 
 ## Refusal report
 
-What the core returns when it refuses a command: the type revision, the role or value path, the offending target address, the role rule or check, and the rule's message. An agent receives it as its tool result, and the run's durable history records it.
+What the core returns when it refuses a command: the type revision, the role or value path, the offending target address, the relation rule or check, and the rule's message. An agent receives it as its tool result, and the run's durable history records it.
+
+## Hold
+
+One record's exclusive use of a value in a namespace of its stream, such as the completion command's hold on `complete-visit/visit-5` in run 42. A retry that names the same stream, namespace and value finds the holder.
+_Avoid_: reservation
