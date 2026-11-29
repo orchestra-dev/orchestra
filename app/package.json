@@ -6,11 +6,16 @@
     "./authority": "./src/authority/index.ts",
     "./evidence": "./src/evidence/index.ts",
     "./projection": "./src/projection/index.ts",
+    "./secrets": "./src/secrets/index.ts",
     "./status": "./src/status/index.ts",
     "./storage": "./src/storage/index.ts",
     "./storage/tables": "./src/storage/tables.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-secrets-manager": "3.1179.0",
+    "@azure/core-rest-pipeline": "1.25.1",
+    "@azure/identity": "4.14.1",
+    "@azure/keyvault-secrets": "4.12.0",
     "@effect/sql-pg": "4.1.5",
     "drizzle-orm": "1.0.0-rc.6",
     "effect": "4.1.5"

@@ -62,3 +62,13 @@ reason = "the evidence read's public entry, which the HTTP layer of #59 calls"
 path = "app/src/status/index.ts"
 rule = "unused"
 reason = "the public entry that derives a completion command's status, which the run and visit readers of spec #7 and later import"
+
+[[exception]]
+path = "app/src/secrets/*.ts"
+rule = "unused"
+reason = "the secret store's public entry and its three providers, which the deployment's wiring binds by deployment target and which no provider in the app calls yet"
+
+[[exception]]
+path = "app/test/secrets-key-vault.test.ts"
+rule = "lint/typescript/prefer-readonly-parameter-types"
+reason = "the Key Vault client's HttpClient hands the fake Azure each request as a mutable PipelineRequest, which no readonly type can narrow"
