@@ -6,7 +6,7 @@ Orchestra is a platform where people direct project agents and review their work
 
 **Start on one primary, with a planned path to petabyte scale.** The pilot keeps every stream and record on one database primary with no replicas. One transaction commits a decision, its citations and an outbox record for the wakeup that follows it. The [workflow runtime contract](docs/records.md#workflow-runtime-contract) says how the shell turns that record into a wakeup. [Scaling past one primary](docs/scaling.md) sets out the steps a deployment takes as the store grows, in the order it takes them.
 
-**Deploy on any container platform.** The shell, the agent runner and the database run wherever a container platform can schedule them. The deployment design is open. [#3](https://github.com/JimLundin/orchestra/issues/3)
+**Deploy on any Kubernetes.** The shell, the agent runner and the database run on any Kubernetes cluster, in a cloud or on a customer's premises. [Deploying Orchestra](docs/deployment.md) says how one definition deploys each environment.
 
 **Replace any provider on its own.** The core decides, and the shell reaches everything outside the core through ports the core owns. A provider implements one port. Any provider can be replaced without replacing the others, and a port's messages can be serialized, so a replacement can run in another process or be written in another language. The deployment binds storage, the document store, the workflow runtime and the agent runner for every project. A project release binds each capability that its workflows declare.
 
@@ -16,6 +16,6 @@ Orchestra is a platform where people direct project agents and review their work
 
 Start with [How Delivery releases candidate B](docs/release-example.md). It follows one review from the agent's question to the provider's receipt, and each step links to the design document that explains it. [Pilot results](docs/verification/README.md#pilot-on-one-primary) record the trials the pilot relies on.
 
-[Scaling past one primary](docs/scaling.md) describes what changes as the store grows. Deployment is open and has no document yet. [#3](https://github.com/JimLundin/orchestra/issues/3)
+[Scaling past one primary](docs/scaling.md) describes what changes as the store grows. [Deploying Orchestra](docs/deployment.md) describes how each environment is deployed and restored.
 
 The [glossary](GLOSSARY.md) defines each term the documents use.

@@ -21,12 +21,12 @@ A provider returns outcomes to the shell. Providers call into Orchestra only thr
 
 ## Recovery
 
-CloudNativePG runs the primary on every Kubernetes target and archives base backups and the write-ahead log to the target's object store. A managed service such as Azure Database for PostgreSQL flexible server takes its place where a target provides one. [#16](https://github.com/JimLundin/orchestra/issues/16) Any recovery point restores a decision and the outbox record for its wakeup together, because they share one transaction under the [workflow runtime contract](records.md#workflow-runtime-contract). Before returning protected material from a restore, reconcile revocations against current authority. A restored grant may predate a revocation. [Pilot results](verification/README.md#pilot-on-one-primary)
+[Backups and restore](deployment.md#backups-and-restore) says how an environment archives its database and restores it into a fresh cluster.
 
 ## Qualification
 
 The pilot still needs the full browser-to-agent recovery test. [#18](https://github.com/JimLundin/orchestra/issues/18) Interrupt a tool call after the provider acts, resume on a fresh runner process, and reopen the exact result from the browser. Exercise a revoked grant and a retry with a lost reply. The existing tests cover checkpoint recovery. The [pilot results](verification/README.md#pilot-on-one-primary) record what the decision and wakeup trial covers.
 
-The object store commit needs its own trial: a conditional write that never replaces an existing key, the SHA-256 check, and the collection of uncited objects only after the recovery window. [Document store commit](records.md#document-store-commit) A CloudNativePG restore into a fresh cluster must repeat the decision, citation and wakeup checks of the StackGres restore. [#16](https://github.com/JimLundin/orchestra/issues/16)
+The object store commit needs its own trial: a conditional write that never replaces an existing key, the SHA-256 check, and the collection of uncited objects only after the recovery window. [Document store commit](records.md#document-store-commit)
 
-How the pilot is deployed is open. [#3](https://github.com/JimLundin/orchestra/issues/3)
+[Deploying Orchestra](deployment.md) says how the pilot and every other environment are deployed.
