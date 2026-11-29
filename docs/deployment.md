@@ -24,6 +24,12 @@ The Pulumi program takes the cloud account and the identity it deploys with as i
 
 Each cloud organisation needs one bootstrap. Someone with billing and role rights runs it once. The bootstrap creates the deploy identity, its trust in GitHub's OIDC issuer and its role. The deploy workflow runs every later step.
 
+`deploy/bootstrap` is the bootstrap's Pulumi program. Its stack configuration names the repository, the protected GitHub environments and, on Azure, the management group that holds the environments' subscriptions. On Azure it creates a user-assigned managed identity as the deploy identity, with one federated credential for each protected environment. Each credential trusts GitHub's OIDC issuer for the subject `repo:<owner>/<name>:environment:<environment>`, so a job outside those environments can't sign in. The deploy identity gets Contributor and Role Based Access Control Administrator on the management group, Storage Blob Data Contributor on the state container and Key Vault Crypto User on the key that encrypts Pulumi's secrets. The storage account accepts no shared key and no public blob access.
+
+The program writes nothing to GitHub. Its one output, `variables`, holds the client, tenant and subscription IDs, the state backend URL and the secrets provider URL, none of them secret. Whoever runs the bootstrap sets them as each protected environment's GitHub variables. The `sign-in` workflow then signs in through OIDC from a protected environment and previews an empty stack in the state backend.
+
+The bootstrap's own state starts in a local backend, since the storage it creates doesn't exist yet. After the first run, the operator moves the stack into the new container with `pulumi stack export` and `pulumi stack import`.
+
 ## Delivery
 
 A GitHub Actions workflow runs Pulumi. It signs in to the cloud with GitHub's OIDC token and holds no stored cloud credential. Each environment is a protected GitHub environment, so a workflow run against it waits for the owner's approval. The deploy, destroy and restore workflows all run this way.
