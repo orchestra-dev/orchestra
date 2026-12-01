@@ -2,7 +2,7 @@
 
 Orchestra stores workflow definitions, execution history and evidence in one typed graph. A record identifies a particular revision or occurrence. A reference names its relation and pins an exact target. [Logical schema and single-primary keys](model.dbml)
 
-![A decision cites an exact interpretation. The four-table schema below shows how that citation and a retry are stored.](diagrams/core-erd.svg)
+![A decision cites an exact interpretation. The schema below shows how that citation and a retry are stored, with the lease and outbox of the durable runtime. Every key starts with the stream.](diagrams/core-erd.svg)
 
 ## Record definitions
 

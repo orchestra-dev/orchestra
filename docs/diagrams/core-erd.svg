@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 978" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1010" role="img" aria-labelledby="title desc">
   <title id="title">A citation in the Orchestra data model</title>
-  <desc id="desc">A decision cites an interpretation of an exact message revision. The four tables store that path and the hold for completing a visit.</desc>
-  <rect x="0" y="0" width="1440" height="978" fill="#FFFFFF" stroke="none" stroke-width="1" />
+  <desc id="desc">A decision cites an interpretation of an exact message revision. Six tables store that path, the hold for completing a visit, and the lease and outbox of the durable runtime. Every key starts with the stream.</desc>
+  <rect x="0" y="0" width="1440" height="1010" fill="#FFFFFF" stroke="none" stroke-width="1" />
   <text x="44" y="62" font-family="Source Serif 4, Georgia, serif" font-weight="600" font-size="44" text-anchor="start" fill="#153140">A citation in the Orchestra data model</text>
   <text x="46" y="98" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="21" text-anchor="start" fill="#475D68">A review cites an exact Teams reply through the references below.</text>
   <rect x="44" y="120" width="1352" height="132" fill="#F4F7F7" stroke="none" stroke-width="1" />
@@ -36,141 +36,169 @@
   <polyline points="1209.00,204.00 1218.00,200.00 1209.00,196.00" fill="none" stroke="#475D68" stroke-width="1.6" />
   <text x="1170.0" y="190" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="17" text-anchor="middle" fill="#475D68">SOURCE</text>
   <text x="46" y="281" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="20" text-anchor="start" fill="#194F71">Relational ERD</text>
-  <text x="80" y="323" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">A project is the record that opens its own</text>
-  <text x="80" y="345" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">stream. A stream's project and its name</text>
-  <text x="80" y="367" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">are records too.</text>
+  <text x="222" y="281" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#475D68">Every key starts with the stream, so one stream's rows can move to another writer together.</text>
   <g id="table-Stream">
-    <rect x="79" y="499" width="276" height="128" fill="#FFFFFF" stroke="#435A67" stroke-width="1.1" />
-    <rect x="79.7" y="499.7" width="274.6" height="65" fill="#F0F4F5" stroke="none" stroke-width="1" />
-    <text x="93" y="529" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="27" text-anchor="start" fill="#435A67">Stream</text>
-    <text x="93" y="553" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="17" text-anchor="start" fill="#435A67">A history and its append counter.</text>
-    <polyline points="79.00,565.00 355.00,565.00" fill="none" stroke="#CEDDDF" stroke-width="1" />
-    <text x="91" y="589" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#435A67">PK</text>
-    <text x="134" y="589" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">id</text>
-    <text x="341" y="589" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">uuid</text>
-    <text x="91" y="613" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#435A67" />
-    <text x="134" y="613" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">last_position</text>
-    <text x="341" y="613" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">bigint</text>
+    <rect x="60" y="330" width="290" height="128" fill="#FFFFFF" stroke="#435A67" stroke-width="1.1" />
+    <rect x="60.7" y="330.7" width="288.6" height="65" fill="#F0F4F5" stroke="none" />
+  <text x="74" y="360" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="27" text-anchor="start" fill="#435A67">Stream</text>
+  <text x="74" y="384" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="17" text-anchor="start" fill="#435A67">A history and its append counter.</text>
+    <polyline points="60,396 350,396" fill="none" stroke="#CEDDDF" stroke-width="1" />
+  <text x="72" y="420" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#435A67">PK</text>
+  <text x="122" y="420" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">id</text>
+  <text x="336" y="420" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">uuid</text>
+  <text x="72" y="444" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#435A67"></text>
+  <text x="122" y="444" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">last_position</text>
+  <text x="336" y="444" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">bigint</text>
+  </g>
+  <g id="table-Lease">
+    <rect x="60" y="590" width="290" height="176" fill="#FFFFFF" stroke="#5B4A8A" stroke-width="1.1" />
+    <rect x="60.7" y="590.7" width="288.6" height="65" fill="#F1EEF8" stroke="none" />
+  <text x="74" y="620" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="27" text-anchor="start" fill="#5B4A8A">Lease</text>
+  <text x="74" y="644" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="17" text-anchor="start" fill="#5B4A8A">One worker's claim on a stream.</text>
+    <polyline points="60,656 350,656" fill="none" stroke="#CEDDDF" stroke-width="1" />
+  <text x="72" y="680" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#5B4A8A">PK FK</text>
+  <text x="122" y="680" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">stream_id</text>
+  <text x="336" y="680" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">uuid</text>
+  <text x="72" y="704" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#5B4A8A"></text>
+  <text x="122" y="704" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">holder</text>
+  <text x="336" y="704" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">text</text>
+  <text x="72" y="728" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#5B4A8A"></text>
+  <text x="122" y="728" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">fence</text>
+  <text x="336" y="728" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">bigint</text>
+  <text x="72" y="752" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#5B4A8A"></text>
+  <text x="122" y="752" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">expires_at</text>
+  <text x="336" y="752" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">timestamptz</text>
   </g>
   <g id="table-Record">
-    <rect x="519" y="293" width="346" height="248" fill="#FFFFFF" stroke="#194F71" stroke-width="1.1" />
-    <rect x="519.7" y="293.7" width="344.6" height="65" fill="#ECF4FA" stroke="none" stroke-width="1" />
-    <text x="533" y="323" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="27" text-anchor="start" fill="#194F71">Record</text>
-    <text x="533" y="347" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="17" text-anchor="start" fill="#194F71">One node for an exact revision or event.</text>
-    <polyline points="519.00,359.00 865.00,359.00" fill="none" stroke="#CEDDDF" stroke-width="1" />
-    <text x="531" y="383" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71">PK</text>
-    <text x="574" y="383" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">id</text>
-    <text x="851" y="383" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">uuid</text>
-    <text x="531" y="407" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71">FK</text>
-    <text x="574" y="407" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">stream_id</text>
-    <text x="851" y="407" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">uuid</text>
-    <text x="531" y="431" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71">FK</text>
-    <text x="574" y="431" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">type_id</text>
-    <text x="851" y="431" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">uuid</text>
-    <text x="531" y="455" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71" />
-    <text x="574" y="455" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">position</text>
-    <text x="851" y="455" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">bigint</text>
-    <text x="531" y="479" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71" />
-    <text x="574" y="479" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">recorded_at</text>
-    <text x="851" y="479" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">timestamptz</text>
-    <text x="531" y="503" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71" />
-    <text x="574" y="503" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">state_key</text>
-    <text x="851" y="503" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">text</text>
-    <text x="531" y="527" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71" />
-    <text x="574" y="527" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">value</text>
-    <text x="851" y="527" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">jsonb</text>
+    <rect x="470" y="310" width="370" height="272" fill="#FFFFFF" stroke="#194F71" stroke-width="1.1" />
+    <rect x="470.7" y="310.7" width="368.6" height="65" fill="#ECF4FA" stroke="none" />
+  <text x="484" y="340" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="27" text-anchor="start" fill="#194F71">Record</text>
+  <text x="484" y="364" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="17" text-anchor="start" fill="#194F71">One exact revision or event.</text>
+    <polyline points="470,376 840,376" fill="none" stroke="#CEDDDF" stroke-width="1" />
+  <text x="482" y="400" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71">PK FK</text>
+  <text x="532" y="400" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">stream_id</text>
+  <text x="826" y="400" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">uuid</text>
+  <text x="482" y="424" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71">PK</text>
+  <text x="532" y="424" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">id</text>
+  <text x="826" y="424" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">uuid</text>
+  <text x="482" y="448" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71"></text>
+  <text x="532" y="448" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">position</text>
+  <text x="826" y="448" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">bigint</text>
+  <text x="482" y="472" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71">FK</text>
+  <text x="532" y="472" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">type_stream_id</text>
+  <text x="826" y="472" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">uuid</text>
+  <text x="482" y="496" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71">FK</text>
+  <text x="532" y="496" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">type_id</text>
+  <text x="826" y="496" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">uuid</text>
+  <text x="482" y="520" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71"></text>
+  <text x="532" y="520" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">recorded_at</text>
+  <text x="826" y="520" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">timestamptz</text>
+  <text x="482" y="544" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71"></text>
+  <text x="532" y="544" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">state_key</text>
+  <text x="826" y="544" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">text</text>
+  <text x="482" y="568" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#194F71"></text>
+  <text x="532" y="568" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">value</text>
+  <text x="826" y="568" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">jsonb</text>
   </g>
   <g id="table-Reference">
-    <rect x="1031" y="293" width="364" height="176" fill="#FFFFFF" stroke="#146154" stroke-width="1.1" />
-    <rect x="1031.7" y="293.7" width="362.6" height="65" fill="#E8F4ED" stroke="none" stroke-width="1" />
-    <text x="1045" y="323" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="27" text-anchor="start" fill="#146154">Reference</text>
-    <text x="1045" y="347" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="17" text-anchor="start" fill="#146154">One edge. Values shown for the cites edge.</text>
-    <polyline points="1031.00,359.00 1395.00,359.00" fill="none" stroke="#CEDDDF" stroke-width="1" />
-    <text x="1043" y="383" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#146154">PK FK</text>
-    <text x="1086" y="383" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">source_id</text>
-    <text x="1236" y="383" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">uuid</text>
-    <text x="1276" y="383" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#146154">assessment-2</text>
-    <text x="1043" y="407" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#146154">PK</text>
-    <text x="1086" y="407" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">relation</text>
-    <text x="1236" y="407" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">text</text>
-    <text x="1276" y="407" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#146154">cites</text>
-    <text x="1043" y="431" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#146154">PK</text>
-    <text x="1086" y="431" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">ordinal</text>
-    <text x="1236" y="431" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">int</text>
-    <text x="1276" y="431" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#146154">0</text>
-    <text x="1043" y="455" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#146154">FK</text>
-    <text x="1086" y="455" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">target_id</text>
-    <text x="1236" y="455" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">uuid</text>
-    <text x="1276" y="455" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#146154">interpretation-4</text>
+    <rect x="970" y="310" width="426" height="224" fill="#FFFFFF" stroke="#146154" stroke-width="1.1" />
+    <rect x="970.7" y="310.7" width="424.6" height="65" fill="#E8F4ED" stroke="none" />
+  <text x="984" y="340" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="27" text-anchor="start" fill="#146154">Reference</text>
+  <text x="984" y="364" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="17" text-anchor="start" fill="#146154">One edge. Values shown for the cites edge.</text>
+    <polyline points="970,376 1396,376" fill="none" stroke="#CEDDDF" stroke-width="1" />
+  <text x="982" y="400" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#146154">PK FK</text>
+  <text x="1032" y="400" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">source_stream_id</text>
+  <text x="1182" y="400" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">uuid</text>
+  <text x="1274" y="400" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#146154">run-42</text>
+  <text x="982" y="424" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#146154">PK FK</text>
+  <text x="1032" y="424" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">source_id</text>
+  <text x="1182" y="424" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">uuid</text>
+  <text x="1274" y="424" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#146154">assessment-2</text>
+  <text x="982" y="448" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#146154">PK</text>
+  <text x="1032" y="448" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">relation</text>
+  <text x="1182" y="448" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">text</text>
+  <text x="1274" y="448" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#146154">cites</text>
+  <text x="982" y="472" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#146154">PK</text>
+  <text x="1032" y="472" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">ordinal</text>
+  <text x="1182" y="472" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">int</text>
+  <text x="1274" y="472" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#146154">0</text>
+  <text x="982" y="496" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#146154">FK</text>
+  <text x="1032" y="496" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">target_stream_id</text>
+  <text x="1182" y="496" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">uuid</text>
+  <text x="1274" y="496" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#146154">run-42</text>
+  <text x="982" y="520" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#146154">FK</text>
+  <text x="1032" y="520" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">target_id</text>
+  <text x="1182" y="520" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">uuid</text>
+  <text x="1274" y="520" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#146154">interpretation-4</text>
   </g>
   <g id="table-Hold">
-    <rect x="519" y="645" width="366" height="176" fill="#FFFFFF" stroke="#855124" stroke-width="1.1" />
-    <rect x="519.7" y="645.7" width="364.6" height="65" fill="#FBF2E7" stroke="none" stroke-width="1" />
-    <text x="533" y="675" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="27" text-anchor="start" fill="#855124">Hold</text>
-    <text x="533" y="699" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="17" text-anchor="start" fill="#855124">Holds a value in its record's stream.</text>
-    <polyline points="519.00,711.00 885.00,711.00" fill="none" stroke="#CEDDDF" stroke-width="1" />
-    <text x="531" y="735" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#855124">PK FK</text>
-    <text x="574" y="735" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">stream_id</text>
-    <text x="724" y="735" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">uuid</text>
-    <text x="768" y="735" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#855124">run-42</text>
-    <text x="531" y="759" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#855124">PK</text>
-    <text x="574" y="759" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">namespace</text>
-    <text x="724" y="759" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">text</text>
-    <text x="768" y="759" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#855124">complete-visit</text>
-    <text x="531" y="783" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#855124">PK</text>
-    <text x="574" y="783" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">value</text>
-    <text x="724" y="783" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">text</text>
-    <text x="768" y="783" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#855124">visit-5</text>
-    <text x="531" y="807" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#855124">FK</text>
-    <text x="574" y="807" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">record_id</text>
-    <text x="724" y="807" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">uuid</text>
-    <text x="768" y="807" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#855124">command-9</text>
+    <rect x="470" y="650" width="370" height="176" fill="#FFFFFF" stroke="#855124" stroke-width="1.1" />
+    <rect x="470.7" y="650.7" width="368.6" height="65" fill="#FBF2E7" stroke="none" />
+  <text x="484" y="680" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="27" text-anchor="start" fill="#855124">Hold</text>
+  <text x="484" y="704" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="17" text-anchor="start" fill="#855124">Holds a value in its record's stream.</text>
+    <polyline points="470,716 840,716" fill="none" stroke="#CEDDDF" stroke-width="1" />
+  <text x="482" y="740" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#855124">PK FK</text>
+  <text x="532" y="740" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">stream_id</text>
+  <text x="640" y="740" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">uuid</text>
+  <text x="732" y="740" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#855124">run-42</text>
+  <text x="482" y="764" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#855124">PK</text>
+  <text x="532" y="764" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">namespace</text>
+  <text x="640" y="764" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">text</text>
+  <text x="732" y="764" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#855124">complete-visit</text>
+  <text x="482" y="788" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#855124">PK</text>
+  <text x="532" y="788" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">value</text>
+  <text x="640" y="788" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">text</text>
+  <text x="732" y="788" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#855124">visit-5</text>
+  <text x="482" y="812" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#855124">FK</text>
+  <text x="532" y="812" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">record_id</text>
+  <text x="640" y="812" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="start" fill="#475D68">uuid</text>
+  <text x="732" y="812" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#855124">command-9</text>
   </g>
-  <g data-parent="Stream" id="fk-Record-stream_id">
-    <polyline points="519.00,401.00 425.00,401.00 425.00,583.00 355.00,583.00" fill="none" stroke="#435A67" stroke-width="1.8" />
-    <polyline points="364.00,587.00 355.00,583.00 364.00,579.00" fill="none" stroke="#435A67" stroke-width="1.8" />
+  <g id="table-Outbox">
+    <rect x="970" y="650" width="426" height="152" fill="#FFFFFF" stroke="#7A3B4E" stroke-width="1.1" />
+    <rect x="970.7" y="650.7" width="424.6" height="65" fill="#F8ECEF" stroke="none" />
+  <text x="984" y="680" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="27" text-anchor="start" fill="#7A3B4E">Outbox</text>
+  <text x="984" y="704" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="17" text-anchor="start" fill="#7A3B4E">Work due after a commit, such as a wakeup.</text>
+    <polyline points="970,716 1396,716" fill="none" stroke="#CEDDDF" stroke-width="1" />
+  <text x="982" y="740" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#7A3B4E">PK FK</text>
+  <text x="1032" y="740" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">stream_id</text>
+  <text x="1382" y="740" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">uuid</text>
+  <text x="982" y="764" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#7A3B4E">PK FK</text>
+  <text x="1032" y="764" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">record_id</text>
+  <text x="1382" y="764" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">uuid</text>
+  <text x="982" y="788" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="start" fill="#7A3B4E"></text>
+  <text x="1032" y="788" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">due_at</text>
+  <text x="1382" y="788" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="15" text-anchor="end" fill="#475D68">timestamptz</text>
   </g>
-  <g data-parent="Record" id="fk-Record-type_id">
-    <polyline points="519.00,425.00 475.00,425.00 475.00,377.00 519.00,377.00" fill="none" stroke="#194F71" stroke-width="1.8" />
-    <polyline points="510.00,381.00 519.00,377.00 510.00,373.00" fill="none" stroke="#194F71" stroke-width="1.8" />
-  </g>
-  <g data-parent="Record" id="fk-Reference-source_id">
-    <polyline points="1031.00,377.00 1005.00,377.00 1005.00,380.00 865.00,380.00" fill="none" stroke="#146154" stroke-width="1.8" />
-    <polyline points="874.00,384.00 865.00,380.00 874.00,376.00" fill="none" stroke="#146154" stroke-width="1.8" />
-    <text x="937" y="370" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="middle" fill="#146154">source node</text>
-  </g>
-  <g data-parent="Record" id="fk-Reference-target_id">
-    <polyline points="1031.00,449.00 925.00,449.00 925.00,389.00 865.00,389.00" fill="none" stroke="#146154" stroke-width="1.8" />
-    <polyline points="874.00,393.00 865.00,389.00 874.00,385.00" fill="none" stroke="#146154" stroke-width="1.8" />
-    <text x="978" y="438" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="middle" fill="#146154">target node</text>
-  </g>
-  <g data-parent="Stream" id="fk-Hold-stream_id">
-    <polyline points="519.00,729.00 455.00,729.00 455.00,590.00 355.00,590.00" fill="none" stroke="#855124" stroke-width="1.8" />
-    <polyline points="364.00,594.00 355.00,590.00 364.00,586.00" fill="none" stroke="#855124" stroke-width="1.8" />
-  </g>
-  <g data-parent="Record" id="fk-Hold-record_id">
-    <polyline points="885.00,801.00 908.00,801.00 908.00,398.00 865.00,398.00" fill="none" stroke="#855124" stroke-width="1.8" />
-    <polyline points="874.00,402.00 865.00,398.00 874.00,394.00" fill="none" stroke="#855124" stroke-width="1.8" />
-  </g>
-  <text x="471" y="365" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="middle" fill="#194F71">pins its type</text>
-  <text x="80" y="450" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">Run 42 uses Delivery's configuration.</text>
-  <text x="80" y="472" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">Engineering, Security and Operations</text>
-  <text x="80" y="492" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">can act in that same run.</text>
-  <text x="1032" y="565" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="22" text-anchor="start" fill="#146154">The same citation</text>
-  <text x="1032" y="595" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">Above, CITES labels an arrow.</text>
-  <text x="1032" y="619" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">Here, cites is the relation in a Reference row.</text>
-  <text x="1032" y="643" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">Both link assessment-2 to interpretation-4.</text>
-  <text x="1032" y="712" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="22" text-anchor="start" fill="#855124">A retry finds its command</text>
-  <text x="1032" y="742" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">The run holds visit-5 under complete-visit.</text>
-  <text x="1032" y="766" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">The same request recovers command-9.</text>
-  <text x="1032" y="790" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">A conflicting request fails.</text>
-  <polyline points="46.00,875.00 1394.00,875.00" fill="none" stroke="#CEDDDF" stroke-width="1" />
-  <text x="46" y="907" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="21" text-anchor="start" fill="#153140">Reading the ERD</text>
-  <text x="222" y="907" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">Each arrow starts at an FK and points to one row by its primary key. A parent row can have zero or many referring rows.</text>
-  <text x="46" y="946" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#475D68">PK   Primary key</text>
-  <text x="216" y="946" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#475D68">FK   Foreign key</text>
-  <text x="385" y="946" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">Fields marked PK together form the key.</text>
+  <polyline points="470.00,394.00 350.00,394.00" fill="none" stroke="#435A67" stroke-width="1.8" />
+  <polyline points="359.00,398.00 350.00,394.00 359.00,390.00" fill="none" stroke="#435A67" stroke-width="1.8" />
+  <polyline points="205.00,590.00 205.00,458.00" fill="none" stroke="#5B4A8A" stroke-width="1.8" />
+  <polyline points="201.00,467.00 205.00,458.00 209.00,467.00" fill="none" stroke="#5B4A8A" stroke-width="1.8" />
+  <polyline points="470.00,734.00 410.00,734.00 410.00,440.00 350.00,440.00" fill="none" stroke="#855124" stroke-width="1.8" />
+  <polyline points="359.00,444.00 350.00,440.00 359.00,436.00" fill="none" stroke="#855124" stroke-width="1.8" />
+  <polyline points="470.00,478.00 440.00,478.00 440.00,418.00 470.00,418.00" fill="none" stroke="#194F71" stroke-width="1.8" stroke-dasharray="7 5" />
+  <polyline points="461.00,422.00 470.00,418.00 461.00,414.00" fill="none" stroke="#194F71" stroke-width="1.8" />
+  <text x="400" y="512.0" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="end" fill="#194F71">pins its type</text>
+  <polyline points="970.00,406.00 840.00,406.00" fill="none" stroke="#146154" stroke-width="1.8" />
+  <polyline points="849.00,410.00 840.00,406.00 849.00,402.00" fill="none" stroke="#146154" stroke-width="1.8" />
+  <text x="905" y="396.0" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="middle" fill="#146154">source</text>
+  <polyline points="970.00,502.00 905.00,502.00 905.00,436.00 840.00,436.00" fill="none" stroke="#146154" stroke-width="1.8" stroke-dasharray="7 5" />
+  <polyline points="849.00,440.00 840.00,436.00 849.00,432.00" fill="none" stroke="#146154" stroke-width="1.8" />
+  <text x="962" y="528.0" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="end" fill="#146154">target</text>
+  <polyline points="655.00,650.00 655.00,582.00" fill="none" stroke="#855124" stroke-width="1.8" />
+  <polyline points="651.00,591.00 655.00,582.00 659.00,591.00" fill="none" stroke="#855124" stroke-width="1.8" />
+  <text x="667" y="625" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#855124">holder</text>
+  <polyline points="970.00,758.00 905.00,758.00 905.00,612.00 770.00,612.00 770.00,582.00" fill="none" stroke="#7A3B4E" stroke-width="1.8" />
+  <polyline points="766.00,591.00 770.00,582.00 774.00,591.00" fill="none" stroke="#7A3B4E" stroke-width="1.8" />
+  <text x="60" y="880" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="18" text-anchor="start" fill="#153140">Solid arrows stay inside one stream.</text>
+  <text x="60" y="904" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">They survive distribution by stream.</text>
+  <text x="470" y="880" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="18" text-anchor="start" fill="#153140">Dashed arrows can cross streams.</text>
+  <text x="470" y="904" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">One primary enforces them. Scaling step 1 drops them, and the core checks the target at append.</text>
+  <polyline points="46.00,930.00 1394.00,930.00" fill="none" stroke="#CEDDDF" stroke-width="1" />
+  <text x="46" y="966" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#475D68">PK   Primary key</text>
+  <text x="216" y="966" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#475D68">FK   Foreign key</text>
+  <text x="385" y="966" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="16" text-anchor="start" fill="#475D68">Fields marked PK together form the key. A record's address is its stream ID and record ID.</text>
   <a href="../model.dbml">
-    <text x="1394" y="946" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="17" text-anchor="end" fill="#146154">Open full schema</text>
+  <text x="1394" y="966" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="17" text-anchor="end" fill="#146154">Open full schema</text>
   </a>
 </svg>

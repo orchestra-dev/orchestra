@@ -35,7 +35,7 @@ SELECT create_distributed_table('outbox', 'stream_id', colocate_with => 'stream'
 SELECT create_distributed_table('reference', 'source_stream_id', colocate_with => 'stream');
 ```
 
-After step 1 the database no longer checks that a reference's target or a record's type exists, and the core checks both at append. Records are never deleted, so a target that existed at append still exists. `Reference.target_stream_id` routes a citation to its target's shard. Storage's code doesn't branch on whether a deployment is sharded. [#87](https://github.com/JimLundin/orchestra/issues/87) tests the migration on a populated Citus 14.2 database and measures how long distributing a populated table blocks writes. Until it does, [#93](https://github.com/JimLundin/orchestra/issues/93) stays open. [Citus constraints](https://docs.citusdata.com/en/stable/develop/reference_ddl.html#adding-removing-constraints)
+After step 1 the database no longer checks that a reference's target or a record's type exists, and the core checks both at append. Records are never deleted, so a target that existed at append still exists. `Reference.target_stream_id` routes a citation to its target's shard. Storage's code doesn't branch on whether a deployment is sharded. [#87](https://github.com/JimLundin/orchestra/issues/87) tests the migration on a populated Citus 14.2 database and measures how long distributing a populated table blocks writes. [#93](https://github.com/JimLundin/orchestra/issues/93) chose this schema for the pilot. [Citus constraints](https://docs.citusdata.com/en/stable/develop/reference_ddl.html#adding-removing-constraints)
 
 ## 2. Add writers
 
