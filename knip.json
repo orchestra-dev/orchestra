@@ -1,0 +1,14 @@
+{
+  "workspaces": {
+    "app": {
+      "entry": [
+        "src/authority/index.ts!",
+        "src/evidence/index.ts!",
+        "src/projection/index.ts!",
+        "src/secrets/index.ts!",
+        "src/status/index.ts!",
+        "src/storage/index.ts!"
+      ]
+    }
+  }
+}

@@ -19,15 +19,9 @@
         },
         {
           "name": "two HTTP writes and exact read",
-          "lengths": [
-            2097152,
-            65536
-          ],
+          "lengths": [2097152, 65536],
           "originalDigest": "2e88d9c2d4a4a075427b51c8c4a191d3bc2ba13171c825c09f7f20356643a016",
-          "versions": [
-            "1",
-            "2"
-          ]
+          "versions": ["1", "2"]
         },
         {
           "name": "SQL object version and citation share one transaction",
@@ -80,13 +74,7 @@
       "postgres": "18.7",
       "sample": "one VM, PostgreSQL on a private Unix socket, loopback HTTP, shared VM resources",
       "measuredWaves": 120,
-      "order": [
-        "warmup",
-        "small",
-        "binary",
-        "binary",
-        "small"
-      ],
+      "order": ["warmup", "small", "binary", "binary", "small"],
       "streams": 50,
       "entryBytes": 8192,
       "entriesExcludingWarmup": 6000,
@@ -131,13 +119,7 @@
       "postgres": "18.7",
       "sample": "one VM, PostgreSQL on a private Unix socket, loopback HTTP, shared VM resources",
       "measuredWaves": 120,
-      "order": [
-        "warmup",
-        "small",
-        "binary",
-        "binary",
-        "small"
-      ],
+      "order": ["warmup", "small", "binary", "binary", "small"],
       "streams": 50,
       "entryBytes": 8192,
       "entriesExcludingWarmup": 6000,
@@ -182,13 +164,7 @@
       "postgres": "18.7",
       "sample": "one VM, PostgreSQL on a private Unix socket, loopback HTTP, shared VM resources",
       "measuredWaves": 120,
-      "order": [
-        "warmup",
-        "small",
-        "binary",
-        "binary",
-        "small"
-      ],
+      "order": ["warmup", "small", "binary", "binary", "small"],
       "streams": 50,
       "entryBytes": 8192,
       "entriesExcludingWarmup": 6000,

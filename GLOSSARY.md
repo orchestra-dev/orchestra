@@ -88,6 +88,10 @@ _Avoid_: stream name column
 A record's stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>`. The API and the SDK name every record by its address, so a citation can reach the writer that holds its target once history is sharded. Storage names a record by its address too, and every table carries the stream in its keys, so an address that names the wrong stream finds no record.
 _Avoid_: record UUID, as the name of a record's address
 
+## State key
+
+The key of the state a record sets, built from the value fields and single-slot relations that its type declares, such as a grant's role and actor. The current state for a key is the stream's newest record under it. [Current state](docs/records.md#current-state)
+
 ## Target stream
 
 The stream in a project that holds the external operations on one target of a capability. Its ID is `uuidv5(project, capability, target key)`, so runs that name the same target reach it without a name. Each operation holds its operation key there, so runs that request the same effect reach the same operation.

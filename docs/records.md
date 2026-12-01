@@ -40,7 +40,17 @@ const StateDeclaration = Schema.Union([
 ]);
 ```
 
-Publication refuses a declaration that names a relation whose rule doesn't have `min: 1` and `max: 1`. A completion command has the value `{}` and a `visit` reference to visit 5, so it sets the state key `complete-visit` for visit 5. [Types that set state](vocabulary.md#value-schemas-and-state) · [#7](https://github.com/JimLundin/orchestra/issues/7)
+Publication refuses a declaration that names a relation whose rule doesn't have `min: 1` and `max: 1`. A completion command has the value `{}` and a `visit` reference to visit 5, so it sets the state key `complete-visit` for visit 5. [Types that set state](vocabulary.md#value-schemas-and-state) · [Current state](#current-state)
+
+## Current state
+
+The current state for a state key is the stream's newest record under that key. The storage provider finds it with one lookup on the index over `(stream_id, state_key, position desc)`. Orchestra keeps no separate current-state table, so the history stays the only store and nothing needs rebuilding. A correction or revocation is an ordinary append of a newer record under the same key, so the next read after its commit sees it. The index starts with the stream ID, the distribution column, so each lookup reaches one shard. A grant held in another writer's stream is one routed read. [State keys](#state-keys)
+
+When the storage provider appends a record, it writes the state key into the record's `state_key` column from what the record's type declares. A writer can't choose a key the type doesn't declare, and a record whose type sets no state has no state key.
+
+A reader derives pending, confirmed, obsolete and unresolved status from the newest command and outcome records under their state keys. No record stores a status.
+
+A view across many streams, such as the review inbox or search, is a projection updated after commit. A projection may lag, and it can be rebuilt from the history. Authorization, source access and the durable runtime never read a projection.
 
 ## Field guide
 
@@ -190,7 +200,7 @@ The durable runtime is part of Orchestra. A run is `effect/workflow` code on an 
 
 The shell appends the accepted decision, its assessments, their citations, the completion command and an outbox record for the wakeup in one transaction. A wakeup is due at a time, and a timer, such as a reminder's deadline, is a wakeup due later. A worker claims the lease on a stream that has a due wakeup, or whose lease expired without a release. Each lease has a fence, a counter that grows with every claim. Every append the engine makes carries the holder and the fence, and storage checks both inside the append transaction, so a worker that lost its lease can't write. A claim appends a record, so a takeover shows in the run's history. Activities run at least once. After a crash the next worker repeats a step that has no stored result, so a run can wake more than once. Each wakeup goes through the core again, which decides from the visits the shell loads. A run stays pinned to the release it started on until it ends. [#59](https://github.com/JimLundin/orchestra/issues/59)
 
-A visit can be authorized while still waiting. The completion command holds a key in the run's stream for completion of that visit. A competing command for the same visit cannot commit under that key. A reader derives pending, confirmed, obsolete or unresolved status from the command and correlated outcome records. How a reader gets that status from the append-only history is open. [#7](https://github.com/JimLundin/orchestra/issues/7)
+A visit can be authorized while still waiting. The completion command holds a key in the run's stream for completion of that visit. A competing command for the same visit cannot commit under that key. A reader derives pending, confirmed, obsolete or unresolved status from the command and correlated outcome records. It reads the newest of each under their state keys. [Current state](#current-state)
 
 Before calling an external provider, the shell appends an operation record to the target's stream, and the operation record holds its operation key there. A target stream's ID is `uuidv5(project, capability, target key)`. The capability contract declares which invoke inputs form the target key, and the core derives the stream from them. [Creating a stream](#creating-a-stream) The operation key combines the capability revision, the target key and the addresses of the exact input records, so two runs that publish the same revision to the same target reach the same operation. The first append to a target stream declares it. Then the run appends its attempt to its own stream in a second commit, citing the operation. If the shell stops between the two commits, a retry reaches the same hold and recovers the operation record. Retries write attempts referring to that operation. If the provider applied the effect but lost the reply, reconcile using its idempotency facility or receipt lookup. A hold in Orchestra cannot guarantee that a remote provider performed an effect once. If the outcome is ambiguous, preserve that state.
 
@@ -200,7 +210,7 @@ The storage provider increments the stream's counter and inserts its records, ou
 
 The pilot database enforces unique stream positions, one target per numbered relation slot, one holder per held value, and that a reference's source and a hold's record are in their own stream. The core enforces that a reference's target and a record's type exist, which the database can't once they can sit on another shard. Records are never deleted, so a target that existed at append still exists. The core also enforces the relation rules and checks of each record's pinned type revision, actor authority and source access. A matching retry recovers the committed outcome. A conflicting request fails. [Scaling past one primary](scaling.md#3-check-constraints-across-writers) says how these rules hold as the store grows.
 
-Corrections, revisions and revocations append new records. Views such as the review inbox can be rebuilt from the history. Reading current state, such as the current grant or the newest activation, is open. [#7](https://github.com/JimLundin/orchestra/issues/7) A reader's permission to view a decision is checked separately from permission to view its source. [Evidence access](agents-and-evidence.md#evidence-access)
+Corrections, revisions and revocations append new records. A reader finds current state, such as the current grant or the newest activation, by its state key. [Current state](#current-state) A reader's permission to view a decision is checked separately from permission to view its source. [Evidence access](agents-and-evidence.md#evidence-access)
 
 ### Relation rules
 

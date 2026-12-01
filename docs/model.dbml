@@ -13,12 +13,12 @@ Table Record {
   type_stream_id uuid [not null]
   type_id uuid [not null]
   recorded_at timestamptz [not null]
-  state_key text
+  state_key text [note: 'Written by the storage provider from what the type declares. Null when the type sets no state.']
   value jsonb [not null]
   indexes {
     (stream_id, id) [pk]
     (stream_id, position) [unique]
-    (stream_id, state_key, `position desc`)
+    (stream_id, state_key, `position desc`) [note: 'Finds the newest record under a state key, which is its current state.']
   }
   checks { `position >= 1` }
 }
