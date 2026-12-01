@@ -6,7 +6,7 @@ Table Stream {
 }
 
 Table Record {
-  Note: 'A record is named by its address, its stream ID and record ID together, in storage as in the API. Every foreign key to Record, here and in Reference, Hold and Outbox, is DEFERRABLE INITIALLY DEFERRED, so the records of one append may reference each other in any order and the database checks the targets at commit.'
+  Note: 'A record is named by its address, its stream ID and record ID together, in storage as in the API. Every foreign key to Record, in Reference, Hold and Outbox, is DEFERRABLE INITIALLY DEFERRED, so the records of one append may reference each other in any order and the database checks the targets at commit.'
   stream_id uuid [not null, ref: > Stream.id]
   id uuid [not null]
   position bigint [not null]
@@ -67,11 +67,10 @@ Table Outbox {
   }
 }
 
-// These foreign keys stay within one stream, so they survive distribution by stream.
+// Every foreign key stays within one stream, so each holds on one shard.
 Ref: Reference.(source_stream_id, source_id) > Record.(stream_id, id)
 Ref: Hold.(stream_id, record_id) > Record.(stream_id, id)
 Ref: Outbox.(stream_id, record_id) > Record.(stream_id, id)
 
-// These two can cross streams. One primary enforces them, and scaling step 1 drops them.
-Ref: Reference.(target_stream_id, target_id) > Record.(stream_id, id)
-Ref: Record.(type_stream_id, type_id) > Record.(stream_id, id)
+// A reference's target and a record's type can sit in another stream, on another shard.
+// Citus allows no foreign key there, so the core checks both at append.

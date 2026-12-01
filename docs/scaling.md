@@ -12,19 +12,9 @@ In the Citus trial, moving shard groups split 512 streams from one project acros
 
 ### Migration
 
-The pilot's tables already carry the stream in every key. [Logical schema](model.dbml) Citus needs that of every distributed row, so the migration changes no key and backfills no row. It runs two steps:
+The pilot is a single Citus node, and its first migration distributes the tables. [#37](https://github.com/JimLundin/orchestra/issues/37) [Logical schema](model.dbml) Every table already carries the stream in its keys, so the pilot's schema is the schema of every later step. Adding writers changes no key, backfills no row and drops no constraint.
 
-1. Drop the foreign keys from a reference's target and from a record's type. A reference's target and a record's type can sit on another shard.
-2. Distribute Stream by `id`, Record, Hold, Lease and Outbox by `stream_id` and Reference by `source_stream_id`, all colocated with Stream. Projects are streams, so no table stays outside the distributed ones.
-
-The pilot's keys follow from limits that #57's tests on PostgreSQL 18.4 with Citus 14.2 found:
-
-- Citus refuses a generated column as the distribution column. The stream columns of Reference are plain columns, and storage writes them.
-- Every unique constraint must include the distribution column. Every primary key starts with the stream.
-- A foreign key between distributed tables needs colocation and the distribution column. The foreign keys that stay within a stream name the stream, and step 1 drops the two that can cross streams. [Constraints across writers](#3-check-constraints-across-writers) check those targets explicitly.
-- Colocated tables need the same distribution column type. Every distribution column is a `uuid`.
-
-Step 1 goes through the typed query builder like the rest of storage. Step 2 calls Citus's `create_distributed_table` in handwritten SQL, the one exception that `AGENTS.md` allows. [Database access](../AGENTS.md)
+The migration creates the tables through the typed query builder like the rest of storage. Then it distributes Stream by `id`, Record, Hold, Lease and Outbox by `stream_id` and Reference by `source_stream_id`, all colocated with Stream. Projects are streams, so no table stays outside the distributed ones. That step calls Citus's `create_distributed_table` in handwritten SQL, the one exception that `AGENTS.md` allows. [Database access](../AGENTS.md)
 
 ```sql
 SELECT create_distributed_table('stream', 'id');
@@ -35,7 +25,14 @@ SELECT create_distributed_table('outbox', 'stream_id', colocate_with => 'stream'
 SELECT create_distributed_table('reference', 'source_stream_id', colocate_with => 'stream');
 ```
 
-After step 1 the database no longer checks that a reference's target or a record's type exists, and the core checks both at append. Records are never deleted, so a target that existed at append still exists. `Reference.target_stream_id` routes a citation to its target's shard. Storage's code doesn't branch on whether a deployment is sharded. [#87](https://github.com/JimLundin/orchestra/issues/87) tests the migration on a populated Citus 14.2 database and measures how long distributing a populated table blocks writes. [#93](https://github.com/JimLundin/orchestra/issues/93) chose this schema for the pilot. [Citus constraints](https://docs.citusdata.com/en/stable/develop/reference_ddl.html#adding-removing-constraints)
+The schema follows from limits that #57's tests on PostgreSQL 18.4 with Citus 14.2 found:
+
+- Citus refuses a generated column as the distribution column. The stream columns of Reference are plain columns, and storage writes them.
+- Every unique constraint must include the distribution column. Every primary key starts with the stream.
+- A foreign key between distributed tables needs colocation and the distribution column. Every foreign key in the schema stays within one stream and names the stream. A reference's target and a record's type can sit on another shard, so they have no foreign key, and the core checks both at append. [Constraints across writers](#3-check-constraints-across-writers)
+- Colocated tables need the same distribution column type. Every distribution column is a `uuid`.
+
+`Reference.target_stream_id` routes a citation to its target's shard, and `Record.type_stream_id` routes a type lookup. Storage's code is the same with one node and with several. [Citus constraints](https://docs.citusdata.com/en/stable/develop/reference_ddl.html#adding-removing-constraints)
 
 ## 2. Add writers
 
@@ -58,7 +55,7 @@ The rules the pilot database enforces must still hold when a cited target belong
 
 ## 4. Deploy and recover the cluster
 
-Citus routes each stream to its current owner. Which operator or service runs Citus waits for the roadmap. StackGres's sharded cluster ran the trials. Azure elastic clusters are the managed candidate. They allow one database, which ruled them out while Absurd needed its own, and [#61](https://github.com/JimLundin/orchestra/issues/61) removed that need. [#2](https://github.com/JimLundin/orchestra/issues/2) · [#16](https://github.com/JimLundin/orchestra/issues/16)
+Citus routes each stream to its current owner. Each Citus node is its own CloudNativePG cluster, and StackGres's sharded cluster is the fallback. [#37](https://github.com/JimLundin/orchestra/issues/37) StackGres ran the trials. Azure elastic clusters are the managed candidate. They allow one database, which ruled them out while Absurd needed its own, and [#61](https://github.com/JimLundin/orchestra/issues/61) removed that need. [#2](https://github.com/JimLundin/orchestra/issues/2) · [#16](https://github.com/JimLundin/orchestra/issues/16)
 
 Archive base backups and the write-ahead log for the coordinator and its writers. Restore the groups to one coordinated recovery point so a decision, its citation and its wakeup agree. Before returning protected material from a restore, reconcile revocations against current authority. The tested recovery ran on StackGres, with fresh database volumes and a surviving archive on one physical host. [Restore observations](verification/stackgres-restore-trial.json)
 

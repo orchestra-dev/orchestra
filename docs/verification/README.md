@@ -4,7 +4,7 @@ The pilot runs one PostgreSQL primary, and the pilot section covers the trials i
 
 ## Pilot on one primary
 
-The first two trials below ran on LangGraph.js and Absurd. [#61](https://github.com/JimLundin/orchestra/issues/61) replaced both with `effect/workflow` on Orchestra's records, and its prototype repeated the crash and resume on that runtime. [#94](https://github.com/JimLundin/orchestra/issues/94) repeats them end to end.
+The first two trials below ran on LangGraph.js and Absurd. [#61](https://github.com/JimLundin/orchestra/issues/61) replaced both with `effect/workflow` on Orchestra's records, and its prototype repeated the crash and resume on that runtime. [#17](https://github.com/JimLundin/orchestra/issues/17) repeats them end to end.
 
 | Property | Observed in the fixture |
 | --- | --- |

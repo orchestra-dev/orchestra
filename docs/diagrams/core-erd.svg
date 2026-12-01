@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1010" role="img" aria-labelledby="title desc">
   <title id="title">A citation in the Orchestra data model</title>
-  <desc id="desc">A decision cites an interpretation of an exact message revision. Six tables store that path, the hold for completing a visit, and the lease and outbox of the durable runtime. Every key starts with the stream.</desc>
+  <desc id="desc">A decision cites an interpretation of an exact message revision. Six tables store that path, the hold for completing a visit, and the lease and outbox of the durable runtime. Every key starts with the stream, and the tables are distributed by stream from the first migration.</desc>
   <rect x="0" y="0" width="1440" height="1010" fill="#FFFFFF" stroke="none" stroke-width="1" />
   <text x="44" y="62" font-family="Source Serif 4, Georgia, serif" font-weight="600" font-size="44" text-anchor="start" fill="#153140">A citation in the Orchestra data model</text>
   <text x="46" y="98" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="21" text-anchor="start" fill="#475D68">A review cites an exact Teams reply through the references below.</text>
@@ -193,7 +193,7 @@
   <text x="60" y="880" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="18" text-anchor="start" fill="#153140">Solid arrows stay inside one stream.</text>
   <text x="60" y="904" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">They survive distribution by stream.</text>
   <text x="470" y="880" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="18" text-anchor="start" fill="#153140">Dashed arrows can cross streams.</text>
-  <text x="470" y="904" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">One primary enforces them. Scaling step 1 drops them, and the core checks the target at append.</text>
+  <text x="470" y="904" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="400" font-size="18" text-anchor="start" fill="#153140">They are not foreign keys, because the target can sit on another shard. The core checks it at append.</text>
   <polyline points="46.00,930.00 1394.00,930.00" fill="none" stroke="#CEDDDF" stroke-width="1" />
   <text x="46" y="966" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#475D68">PK   Primary key</text>
   <text x="216" y="966" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-weight="600" font-size="16" text-anchor="start" fill="#475D68">FK   Foreign key</text>

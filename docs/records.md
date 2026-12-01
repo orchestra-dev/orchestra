@@ -2,7 +2,7 @@
 
 Orchestra stores workflow definitions, execution history and evidence in one typed graph. A record identifies a particular revision or occurrence. A reference names its relation and pins an exact target. [Logical schema and single-primary keys](model.dbml)
 
-![A decision cites an exact interpretation. The schema below shows how that citation and a retry are stored, with the lease and outbox of the durable runtime. Every key starts with the stream.](diagrams/core-erd.svg)
+![A decision cites an exact interpretation. The schema below shows how that citation and a retry are stored, with the lease and outbox of the durable runtime. Every key starts with the stream, and the dashed arrows are links the core checks.](diagrams/core-erd.svg)
 
 ## Record definitions
 
@@ -111,7 +111,7 @@ Every record the transaction appends, the system actor's included, has a `record
 | **Record.value** | `{"outcome":"met"}` | The local properties of this assessment, stored as `jsonb` and validated against its type. A project can define an assessment with a different outcome vocabulary. The citation points to another record and lives in a Reference row. |
 | **Record.state_key** | empty | The key that its type's state declaration builds. An assessment sets no state, so it has none. [State keys](#state-keys) |
 
-A record's address is its stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>` in the API, the SDK, browser links and exports. The API and the SDK name every record by its address and return every record with it. No API or link accepts a record ID alone, because routing needs the stream once history is sharded. The storage port names a record by its address too. Every table carries the stream in its keys, so an address that names the wrong stream finds no record, and a reference or a hold that names one is refused by a foreign key. [Scaling past one primary](scaling.md#1-key-history-by-stream-id)
+A record's address is its stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>` in the API, the SDK, browser links and exports. The API and the SDK name every record by its address and return every record with it. No API or link accepts a record ID alone, because routing needs the stream once history is sharded. The storage port names a record by its address too. Every table carries the stream in its keys, so an address that names the wrong stream finds no record, and a hold that names one is refused by a foreign key. [Scaling past one primary](scaling.md#1-key-history-by-stream-id)
 
 ```ts
 const StreamId = Schema.UUID.pipe(Schema.brand("StreamId"));
@@ -130,7 +130,7 @@ A reader bookmarks a committed position. Timestamps alone can miss an event stam
 | **Reference.source_stream_id**, **source_id** | `run-42`, `assessment-2` | The source record where the arrow starts. The reference lives with its source's history. |
 | **Reference.relation** | `cites` | A short key that the source record's pinned type revision declares. The assessment type's relation rule for `cites` resolves the key to the property that defines what the source says about the target. |
 | **Reference.ordinal** | `0` | Which slot this target occupies among this assessment's `cites` links. A second citation uses slot 1. The type determines whether their order has meaning. |
-| **Reference.target_stream_id**, **target_id** | `run-42`, `interpretation-4` | The exact record the arrow reaches, here the interpretation the assessment used. On one primary the database refuses a target address that names no record. With several writers the core makes that check at append. [Scaling step 1](scaling.md#migration) |
+| **Reference.target_stream_id**, **target_id** | `run-42`, `interpretation-4` | The exact record the arrow reaches, here the interpretation the assessment used. The core refuses a target address that names no record. The target can sit in another stream, on another shard, so no foreign key covers it. [Scaling step 1](scaling.md#migration) |
 
 A stream position orders records in a history. An ordinal distinguishes links on one record. Assessment 2 can occupy position 7 in run 42 and have two citations at ordinals 0 and 1.
 
@@ -198,7 +198,7 @@ Before calling an external provider, the shell appends an operation record to th
 
 The storage provider increments the stream's counter and inserts its records, outgoing references and applicable holds in one transaction. Records in one append may reference each other in any order. Every foreign key to Record is `DEFERRABLE INITIALLY DEFERRED`, so the database checks the targets at commit. A failed append rolls back the counter. A concurrent append to the same stream waits for the committed position. Independent streams can append concurrently.
 
-The pilot database enforces existing targets, unique stream positions, one target per numbered relation slot, one holder per held value, and that a hold's record is in the hold's stream. The core enforces the relation rules and checks of each record's pinned type revision, actor authority and source access. A matching retry recovers the committed outcome. A conflicting request fails. [Scaling past one primary](scaling.md#3-check-constraints-across-writers) says how these rules hold as the store grows.
+The pilot database enforces unique stream positions, one target per numbered relation slot, one holder per held value, and that a reference's source and a hold's record are in their own stream. The core enforces that a reference's target and a record's type exist, which the database can't once they can sit on another shard. Records are never deleted, so a target that existed at append still exists. The core also enforces the relation rules and checks of each record's pinned type revision, actor authority and source access. A matching retry recovers the committed outcome. A conflicting request fails. [Scaling past one primary](scaling.md#3-check-constraints-across-writers) says how these rules hold as the store grows.
 
 Corrections, revisions and revocations append new records. Views such as the review inbox can be rebuilt from the history. Reading current state, such as the current grant or the newest activation, is open. [#7](https://github.com/JimLundin/orchestra/issues/7) A reader's permission to view a decision is checked separately from permission to view its source. [Evidence access](agents-and-evidence.md#evidence-access)
 
