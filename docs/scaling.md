@@ -59,6 +59,8 @@ Citus routes each stream to its current owner. Each Citus node is its own CloudN
 
 Archive base backups and the write-ahead log for the coordinator and its writers. Restore the groups to one coordinated recovery point so a decision, its citation and its wakeup agree. Before returning protected material from a restore, reconcile revocations against current authority. The tested recovery ran on StackGres, with fresh database volumes and a surviving archive on one physical host. [Restore observations](verification/stackgres-restore-trial.json)
 
+[Deploying Orchestra](deployment.md) says how an environment is deployed and restored.
+
 ## Remaining capacity check
 
 The trials so far ran one and two writers on a single VM. The remaining check compares 1, 2 and 4 same-sized writer hosts at the same durability level. [Writer measurements and the remaining check](verification/README.md#capacity)

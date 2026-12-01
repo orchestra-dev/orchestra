@@ -1,0 +1,3 @@
+name: orchestra-sign-in
+description: An empty program whose preview proves that a protected environment's run reaches the state backend
+runtime: yaml

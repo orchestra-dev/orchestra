@@ -9,6 +9,15 @@
         "src/status/index.ts!",
         "src/storage/index.ts!"
       ]
+    },
+    "deploy/bootstrap": {
+      "entry": ["src/index.ts!"]
+    },
+    "deploy/check": {
+      "entry": ["src/main.ts!"]
+    },
+    "deploy/config": {
+      "entry": ["src/generate.ts!"]
     }
   }
 }

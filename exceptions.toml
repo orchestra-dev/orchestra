@@ -72,3 +72,8 @@ reason = "the secret store's public entry and its three providers, which the dep
 path = "app/test/secrets-key-vault.test.ts"
 rule = "lint/typescript/prefer-readonly-parameter-types"
 reason = "the Key Vault client's HttpClient hands the fake Azure each request as a mutable PipelineRequest, which no readonly type can narrow"
+
+[[exception]]
+path = "deploy/bootstrap/src/index.ts"
+rule = "unused"
+reason = "Pulumi loads the bootstrap program from outside the project and reads its exports as the stack's outputs"

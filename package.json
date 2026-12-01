@@ -2,7 +2,10 @@
   "name": "orchestra",
   "private": true,
   "workspaces": [
-    "app"
+    "app",
+    "deploy/bootstrap",
+    "deploy/check",
+    "deploy/config"
   ],
   "type": "module",
   "scripts": {

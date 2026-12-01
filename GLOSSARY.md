@@ -27,6 +27,23 @@ A port that a workflow declares and a project release binds to a provider and co
 
 A port that the deployment configuration binds for every project: storage, the document store and the secret store.
 
+## Secret store
+
+The deployment port that gives a provider a secret when it uses it, such as a model API key, for a provider that can't use federated identity. A cloud's secret service is its provider on that cloud, and a Kubernetes Secret is the local default.
+
+## Environment
+
+One isolated deployment of Orchestra, such as the pilot or one customer's. It has its own cloud account or premises, cluster, database, object store and secret store, and shares no data with another environment.
+
+## Deployment target
+
+The kind of place an environment runs, such as AKS on Azure or K3s on a customer's premises. Each deployment target has its own values file for the chart.
+_Avoid_: target, which names the external operations on one capability in a target stream
+
+## Management plane
+
+The service we run that creates, upgrades and tears down environments. It holds no customer data.
+
 ## Plugin
 
 A versioned package that supplies one or more providers.
