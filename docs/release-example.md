@@ -2,7 +2,7 @@
 
 Jim wants to ship candidate B. Delivery requires a reviewer to cite the owner's approval of the exact candidate being released. When Jim opens the work item, the only approval anyone has found is for A.
 
-![Run 42 pins Delivery's workflow revision. Its open review visit and the agent's claim both point to candidate B. The reviewer's decision cites the agent's reading of the owner's Teams reply. The workflow runtime wakes the run, the shell records the transition, and the provider bound to publish@2 returns a receipt.](diagrams/candidate-b-review.svg)
+![Run 42 pins Delivery's workflow revision. Its open review visit and the agent's claim both point to candidate B. The reviewer's decision cites the agent's reading of the owner's Teams reply. A worker claims the run's wakeup, the shell records the transition, and the provider bound to publish@2 returns a receipt.](diagrams/candidate-b-review.svg)
 
 [Download the narrated map and open it in a browser](diagrams/candidate-b-review.html) · [Full-size diagram](diagrams/candidate-b-review.svg)
 
@@ -14,7 +14,7 @@ Admission writes run 42's first record and start command together. Then the shel
 
 ## The agent finds an approval. The visit stays open.
 
-Jim asks the project review agent to find the owner's approval. Its search tool calls Orchestra, which checks the run's grant and the effective reader's current source access. The earlier approval is readable, but its claim identifies A. The visit expects B. The agent asks for B's approval. Its agent runner appends the question to the session log through the session port, so Jim can reopen it even if the runner process stops. [Working with an agent](agents-and-evidence.md#working-with-an-agent-in-orchestra) · [What a visit records](workflow-domain-model.md#what-execution-writes)
+Jim asks the project review agent to find the owner's approval. Its search tool calls Orchestra, which checks the run's grant and the effective reader's current source access. The earlier approval is readable, but its claim identifies A. The visit expects B. The agent asks for B's approval. The question is a durable step of run 42, stored in the run's stream, so Jim can reopen it even if the worker stops. [Working with an agent](agents-and-evidence.md#working-with-an-agent-in-orchestra) · [What a visit records](workflow-domain-model.md#what-execution-writes)
 
 ## The owner supplies the missing evidence
 
@@ -28,6 +28,6 @@ The reviewer, a person or a named agent with the required grant, submits the dec
 
 ## Publication has an outcome of its own
 
-The shell reads the outbox and asks the workflow runtime to wake run 42. The core decides the transition, and the shell records it, closing the review visit and opening a visit to `release`. Only then does the shell dispatch B to the provider the release bound to `publish@2`. If the response is lost, the attempt stays unresolved while the shell uses the same operation key to reconcile with the provider. A confirmed receipt lets the workspace show the external publication result. [Workflow runtime and the outbox](records.md#workflow-runtime-contract) · [Operations and attempts](workflow-domain-model.md#lifecycle)
+A worker claims run 42 for the wakeup that the decision's append wrote. The core decides the transition, and the shell records it, closing the review visit and opening a visit to `release`. Only then does the shell dispatch B to the provider the release bound to `publish@2`. If the response is lost, the attempt stays unresolved while the shell uses the same operation key to reconcile with the provider. A confirmed receipt lets the workspace show the external publication result. [Workflow runtime and the outbox](records.md#workflow-runtime-contract) · [Operations and attempts](workflow-domain-model.md#lifecycle)
 
 When Jim reopens B, Orchestra starts at run 42. Its pinned definition supplies the possible steps. Its visits and transitions mark the path taken. Selecting the decision follows a citation into the evidence stream. Selecting the publication attempt opens the provider's receipt. Those links work after the agent runner and the providers stop, because definitions, occurrences and interpretations share one representation in storage. Each is a typed record in a stream, with named references to exact records that the reader can inspect under current permissions. [Records, references and write rules](records.md) · [Lifecycle](workflow-domain-model.md#lifecycle)

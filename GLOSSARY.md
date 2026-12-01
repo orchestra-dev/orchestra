@@ -25,23 +25,29 @@ A port that a workflow declares and a project release binds to a provider and co
 
 ## Deployment port
 
-A port that the deployment configuration binds for every project: storage, the document store, the workflow runtime and the agent runner.
+A port that the deployment configuration binds for every project: storage, the document store and the secret store.
 
 ## Plugin
 
 A versioned package that supplies one or more providers.
 
-## Workflow runtime
+## Durable runtime
 
-The deployment port that wakes a run at or after a time. The shell calls it, and it delivers each wakeup and timer to the shell at least once. It never reads storage and keeps no copy of run state.
+The part of Orchestra that runs workflow runs and agent turns as `effect/workflow` code. Its engine stores every step as a record in the run's stream and keeps no state outside the records. A worker holds a lease on a run while it works, and the fence on every append refuses a worker that lost the lease.
+_Avoid_: workflow runtime port
 
 ## Outbox
 
-The records an append writes for work that happens after commit, such as a wakeup. The shell reads them through the storage port and calls the workflow runtime, so the commit needs no transaction shared with the runtime.
+The records an append writes for work that happens after commit, such as a wakeup. A worker claims a run that has a due wakeup, so the commit needs no transaction shared with anything outside storage.
 
-## Session port
+## Agent runner
 
-The core's commands that an agent runner uses to append its session log. The session port is the authoritative session log, and a runner's checkpoints are the provider's own state.
+What runs an agent's turns. The built-in agent runner calls a model through `effect/ai`, and each model call and tool call is a durable step of the run. A plugin can host another agent runtime, which reaches every tool through Orchestra and writes its session log through the typed API.
+
+## Session log
+
+The records of an agent's turns in its run's stream: inputs, model responses, tool calls, results, errors and refusals. It is the authoritative log, and an agent runtime's own checkpoints are its private state.
+_Avoid_: session port
 
 ## Agent definition
 

@@ -1,6 +1,6 @@
 # Scaling past one primary
 
-The pilot runs one PostgreSQL primary with no replicas. [The stack](stack.md) describes it. The shell and the agent runner scale independently of the database. This document collects the design and trials for more than one database writer. Citus distributes stream history across writers. Document bytes stay in the object store, and only their manifests move with a stream. The steps below are in the order a deployment takes them. When to take each step is open. [#12](https://github.com/JimLundin/orchestra/issues/12) [Scaling results](verification/README.md#scaling-past-one-primary)
+The pilot runs one PostgreSQL primary with no replicas. [The stack](stack.md) describes it. The shell and the agent runner scale independently of the database. This document collects the design and trials for more than one database writer. Citus distributes stream history across writers. Document bytes stay in the object store, and only their manifests move with a stream. The steps below are in the order a deployment takes them. When to take each step is open. [#2](https://github.com/JimLundin/orchestra/issues/2) [Scaling results](verification/README.md#scaling-past-one-primary)
 
 ## 1. Key history by stream ID
 
@@ -12,7 +12,7 @@ In the Citus trial, moving shard groups split 512 streams from one project acros
 
 ### Migration
 
-On one primary, a record is found by its ID, and only Record and Hold name a stream. Citus needs every distributed row to carry its stream, so the migration runs five steps:
+Whether the pilot runs this schema from its first migration, runs single-node Citus, or migrates later as described here is open. [#93](https://github.com/JimLundin/orchestra/issues/93) On one primary, a record is found by its ID, and only Record and Hold name a stream. Citus needs every distributed row to carry its stream, so the migration runs five steps:
 
 1. Add `source_stream_id` and `target_stream_id` to Reference.
 2. Backfill both columns from Record, joining `source_id` and `target_id` to `Record.id`.
@@ -71,11 +71,11 @@ When an approval on writer A cites a report on writer B, the shell loads the exa
 
 ## 3. Check constraints across writers
 
-The rules the pilot database enforces must still hold when a cited target belongs to another writer. A Citus foreign key between distributed tables requires colocation and the distribution key. Cross-writer citation integrity and authorization therefore need explicit checks. Outgoing references move with their source stream, so an incoming lookup by target alone may query several writers. The tested approval writes its decision on the run writer and its Absurd wakeup on the coordinator within the same transaction. That trial predates the outbox. [Decision and wakeup](verification/README.md#pilot-on-one-primary) Queue delay and reverse-citation reads across shards are part of capacity qualification. [Consistency at the write boundary](records.md#consistency-at-the-write-boundary) · [Citus constraints](https://docs.citusdata.com/en/stable/develop/reference_ddl.html#adding-removing-constraints) · [Approval fixture](verification/approval-shard-move-trial.zip)
+The rules the pilot database enforces must still hold when a cited target belongs to another writer. A Citus foreign key between distributed tables requires colocation and the distribution key. Cross-writer citation integrity and authorization therefore need explicit checks. Outgoing references move with their source stream, so an incoming lookup by target alone may query several writers. The tested approval wrote its decision on the run writer and a wakeup in Absurd's database on the coordinator within the same transaction. That trial predates the outbox and the durable runtime of [#61](https://github.com/JimLundin/orchestra/issues/61), which writes the wakeup in the run's own stream, so a decision and its wakeup commit on one writer. [Decision and wakeup](verification/README.md#pilot-on-one-primary) Queue delay and reverse-citation reads across shards are part of capacity qualification. [Consistency at the write boundary](records.md#consistency-at-the-write-boundary) · [Citus constraints](https://docs.citusdata.com/en/stable/develop/reference_ddl.html#adding-removing-constraints) · [Approval fixture](verification/approval-shard-move-trial.zip)
 
 ## 4. Deploy and recover the cluster
 
-Citus routes each stream to its current owner. Which operator or service runs Citus waits for the roadmap. StackGres's sharded cluster ran the trials, and Azure elastic clusters are the managed candidate, though they allow one database where Absurd needs its own. [#12](https://github.com/JimLundin/orchestra/issues/12) · [#16](https://github.com/JimLundin/orchestra/issues/16)
+Citus routes each stream to its current owner. Which operator or service runs Citus waits for the roadmap. StackGres's sharded cluster ran the trials. Azure elastic clusters are the managed candidate. They allow one database, which ruled them out while Absurd needed its own, and [#61](https://github.com/JimLundin/orchestra/issues/61) removed that need. [#2](https://github.com/JimLundin/orchestra/issues/2) · [#16](https://github.com/JimLundin/orchestra/issues/16)
 
 Archive base backups and the write-ahead log for the coordinator and its writers. Restore the groups to one coordinated recovery point so a decision, its citation and its wakeup agree. Before returning protected material from a restore, reconcile revocations against current authority. The tested recovery ran on StackGres, with fresh database volumes and a surviving archive on one physical host. [Restore observations](verification/stackgres-restore-trial.json)
 
