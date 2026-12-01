@@ -4,6 +4,8 @@ The pilot runs one PostgreSQL primary, and the pilot section covers the trials i
 
 ## Pilot on one primary
 
+The first two trials below ran on LangGraph.js and Absurd. [#61](https://github.com/JimLundin/orchestra/issues/61) replaced both with `effect/workflow` on Orchestra's records, and its prototype repeated the crash and resume on that runtime. [#94](https://github.com/JimLundin/orchestra/issues/94) repeats them end to end.
+
 | Property | Observed in the fixture |
 | --- | --- |
 | Agent session recovery | A replacement LangGraph.js process resumed the same PostgreSQL-backed thread after a clean interrupt. An independent reader recovered five messages and four checkpoints after both processes exited. Recovery of a tool side effect across a hard crash and enforcement of live grants still need an end-to-end test. [PostgreSQL saver used in the trial](https://github.com/langchain-ai/langgraphjs/blob/e58f0c6d21882af337bf4b7a652208e5c619b705/libs/checkpoint-postgres/src/index.ts#L696-L830) |
