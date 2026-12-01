@@ -6,15 +6,17 @@ Table Stream {
 }
 
 Table Record {
-  Note: 'Storage finds a record by its ID. The API names it by its stream ID and record ID together. Every foreign key to Record.id, here and in Reference and Hold, is DEFERRABLE INITIALLY DEFERRED, so the records of one append may reference each other in any order and the database checks the targets at commit.'
-  id uuid [pk]
+  Note: 'A record is named by its address, its stream ID and record ID together, in storage as in the API. Every foreign key to Record, here and in Reference, Hold and Outbox, is DEFERRABLE INITIALLY DEFERRED, so the records of one append may reference each other in any order and the database checks the targets at commit.'
   stream_id uuid [not null, ref: > Stream.id]
+  id uuid [not null]
   position bigint [not null]
-  type_id uuid [not null, ref: > Record.id]
+  type_stream_id uuid [not null]
+  type_id uuid [not null]
   recorded_at timestamptz [not null]
   state_key text
   value jsonb [not null]
   indexes {
+    (stream_id, id) [pk]
     (stream_id, position) [unique]
     (stream_id, state_key, `position desc`)
   }
@@ -22,23 +24,54 @@ Table Record {
 }
 
 Table Reference {
-  Note: 'One row per outgoing relation slot.'
-  source_id uuid [not null, ref: > Record.id]
+  Note: 'One row per outgoing relation slot. It lives with its source record and names its target by address.'
+  source_stream_id uuid [not null]
+  source_id uuid [not null]
   relation text [not null]
   ordinal int [not null]
-  target_id uuid [not null, ref: > Record.id]
+  target_stream_id uuid [not null]
+  target_id uuid [not null]
   indexes {
-    (source_id, relation, ordinal) [pk]
-    (target_id, relation)
+    (source_stream_id, source_id, relation, ordinal) [pk]
+    (target_stream_id, target_id, relation)
   }
   checks { `ordinal >= 0` }
 }
 
 Table Hold {
-  Note: 'A hold is scoped to the stream of the record that holds it. The core checks that the record belongs to that stream.'
+  Note: 'A hold is scoped to the stream of the record that holds it. Its foreign key names the stream, so the database refuses a hold whose record is in another stream.'
   stream_id uuid [not null, ref: > Stream.id]
   namespace text [not null]
   value text [not null]
-  record_id uuid [not null, ref: > Record.id]
+  record_id uuid [not null]
   indexes { (stream_id, namespace, value) [pk] }
 }
+
+Table Lease {
+  Note: 'One worker\'s claim on a stream. The fence grows with every claim and is kept after a release. Proposed from the prototype of #61, whose table this must be checked against.'
+  stream_id uuid [pk, ref: > Stream.id]
+  holder text
+  fence bigint [not null, default: 0]
+  expires_at timestamptz
+  checks { `fence >= 0` }
+}
+
+Table Outbox {
+  Note: 'Work that follows a commit, such as a wakeup due at a time. The append that writes a record writes its outbox row, and the worker that handles it removes the row. Proposed from the prototype of #61, whose table this must be checked against.'
+  stream_id uuid [not null]
+  record_id uuid [not null]
+  due_at timestamptz [not null]
+  indexes {
+    (stream_id, record_id) [pk]
+    due_at
+  }
+}
+
+// These foreign keys stay within one stream, so they survive distribution by stream.
+Ref: Reference.(source_stream_id, source_id) > Record.(stream_id, id)
+Ref: Hold.(stream_id, record_id) > Record.(stream_id, id)
+Ref: Outbox.(stream_id, record_id) > Record.(stream_id, id)
+
+// These two can cross streams. One primary enforces them, and scaling step 1 drops them.
+Ref: Reference.(target_stream_id, target_id) > Record.(stream_id, id)
+Ref: Record.(type_stream_id, type_id) > Record.(stream_id, id)

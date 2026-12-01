@@ -10,8 +10,8 @@ Orchestra stores workflow definitions, execution history and evidence in one typ
 | --- | --- |
 | `Project` | A scope for workflow configuration. A project is the project declaration that opens its own stream, so it is a record and has no table of its own. Its kind is fixed in the declaration, and its display name is a record that a rename replaces. Each run uses the release selected in one project at admission. |
 | `Stream` | One history, with a stable ID and an append counter. It opens with a stream declaration that names its project. A name is an optional label that the project's stream binds to it. An authored definition, source object, work item or run can each have a stream. A project can use a shared journal for facts that need no history of their own. |
-| `Record` | One assertion, revision or occurrence in one stream, with a unique position within that stream. Storage finds it by its ID, and the API names it by its record address. It has a pinned type revision, an access set, a recording time and a typed value for local data. A source timestamp can differ from its recording time. |
-| `Reference` | One target under a named relation on an exact source record. Source, relation and zero-based ordinal are its primary key. Source and target each name a record by its ID. Two records can point to the same target. A type can give an ordered relation several slots, or declare an unordered set whose targets must be distinct. |
+| `Record` | One assertion, revision or occurrence in one stream, with a unique position within that stream. Storage, the API and the SDK name it by its record address, its stream ID and record ID together. It has a pinned type revision, an access set, a recording time and a typed value for local data. A source timestamp can differ from its recording time. |
+| `Reference` | One target under a named relation on an exact source record. Source, relation and zero-based ordinal are its primary key. Source and target each name a record by its address. Two records can point to the same target. A type can give an ordered relation several slots, or declare an unordered set whose targets must be distinct. |
 | `Hold` | One record's exclusive use of a value in a namespace of its own stream. The primary key is the combination of stream, namespace and value. A record can have several holds. |
 
 Code names a record `NewRecord` before an append and `StoredRecord` after it, which avoids TypeScript's `Record` type.
@@ -103,15 +103,15 @@ Every record the transaction appends, the system actor's included, has a `record
 
 | Field | Example | What it tells you |
 | --- | --- | --- |
-| **Record.id** | `assessment-2` | The identity of this exact assessment. Storage finds the record by this ID alone, and every reference, type pin and hold names a record by it. The storage provider mints it as a UUIDv7. |
+| **Record.id** | `assessment-2` | The identity of this exact assessment. With the stream ID it forms the record's primary key. Every reference, type pin and hold names a record by both. The storage provider mints it as a UUIDv7. |
 | **Record.stream_id** | `run-42` | The history to which the assessment belongs. With the record ID, it forms the record's address. |
 | **Record.position** | `7` | The number the storage provider assigned to this record when it incremented the stream counter. Its position stays fixed as the counter advances. Causal references explain which earlier events it depends on. |
-| **Record.type_id** | `assessment-type-v1` | The type revision that defines this version of an assessment. Its schema tells the core which value fields and outgoing relations to accept, including `outcome` and `cites`. |
+| **Record.type_stream_id**, **type_id** | `assessment-type`, `assessment-type-v1` | The address of the type revision that defines this version of an assessment. Its schema tells the core which value fields and outgoing relations to accept, including `outcome` and `cites`. |
 | **Record.recorded_at** | `2026-11-26 14:06 UTC` | When the shell committed the assessment. An observation can separately preserve the time the source sent a message. |
 | **Record.value** | `{"outcome":"met"}` | The local properties of this assessment, stored as `jsonb` and validated against its type. A project can define an assessment with a different outcome vocabulary. The citation points to another record and lives in a Reference row. |
 | **Record.state_key** | empty | The key that its type's state declaration builds. An assessment sets no state, so it has none. [State keys](#state-keys) |
 
-A record's address is its stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>` in the API, the SDK, browser links and exports. The API and the SDK name every record by its address and return every record with it. No API or link accepts a record ID alone, because routing needs the stream once history is sharded. The storage port names a record by its record ID. The shell resolves an incoming address through Record and refuses it when the record isn't in the named stream. [Scaling past one primary](scaling.md#1-key-history-by-stream-id)
+A record's address is its stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>` in the API, the SDK, browser links and exports. The API and the SDK name every record by its address and return every record with it. No API or link accepts a record ID alone, because routing needs the stream once history is sharded. The storage port names a record by its address too. Every table carries the stream in its keys, so an address that names the wrong stream finds no record, and a reference or a hold that names one is refused by a foreign key. [Scaling past one primary](scaling.md#1-key-history-by-stream-id)
 
 ```ts
 const StreamId = Schema.UUID.pipe(Schema.brand("StreamId"));
@@ -127,10 +127,10 @@ A reader bookmarks a committed position. Timestamps alone can miss an event stam
 
 | Field | Example | What it tells you |
 | --- | --- | --- |
-| **Reference.source_id** | `assessment-2` | The source record where the arrow starts. The reference lives with its source's history. |
+| **Reference.source_stream_id**, **source_id** | `run-42`, `assessment-2` | The source record where the arrow starts. The reference lives with its source's history. |
 | **Reference.relation** | `cites` | A short key that the source record's pinned type revision declares. The assessment type's relation rule for `cites` resolves the key to the property that defines what the source says about the target. |
 | **Reference.ordinal** | `0` | Which slot this target occupies among this assessment's `cites` links. A second citation uses slot 1. The type determines whether their order has meaning. |
-| **Reference.target_id** | `interpretation-4` | The exact record the arrow reaches, here the interpretation the assessment used. The database refuses a target ID that names no record. |
+| **Reference.target_stream_id**, **target_id** | `run-42`, `interpretation-4` | The exact record the arrow reaches, here the interpretation the assessment used. On one primary the database refuses a target address that names no record. With several writers the core makes that check at append. [Scaling step 1](scaling.md#migration) |
 
 A stream position orders records in a history. An ordinal distinguishes links on one record. Assessment 2 can occupy position 7 in run 42 and have two citations at ordinals 0 and 1.
 
@@ -140,12 +140,18 @@ A property is a record that defines what a relation means. The core resolves a r
 
 | Field | Example | What it tells you |
 | --- | --- | --- |
-| **Hold.stream_id** | `run-42` | The stream within which the hold applies, which is always the stream of the record that holds it. The core refuses a hold whose record is in another stream. A run's stream is the scope for completing one of its visits. A target stream is the scope for a publication that spans runs. |
+| **Hold.stream_id** | `run-42` | The stream within which the hold applies, which is always the stream of the record that holds it. The database refuses a hold whose record is in another stream. A run's stream is the scope for completing one of its visits. A target stream is the scope for a publication that spans runs. |
 | **Hold.namespace** | `complete-visit` | The name of the uniqueness rule. A first reminder for the same visit uses its own namespace, `first-reminder`. |
 | **Hold.value** | `visit-5` | The value held under this rule. A completion command holds the ID of the visit it completes. |
 | **Hold.record_id** | `command-9` | The record in that stream that holds the value. A matching retry retrieves the same command. |
 
 A retry can supply `run-42`, `complete-visit` and `visit-5` even if it never received the command ID. That tuple retrieves `command-9`, and the database refuses a second hold on that tuple. The command can have additional identifiers. The provider's receipt establishes what happened when a command requested an external action.
+
+### Lease and outbox
+
+Two more tables serve the durable runtime. Neither is history, and neither is one of the five entities. Like `Stream.last_position`, they hold what an append-only history can't.
+
+A lease is one worker's claim on a stream. It has a holder, an expiry and a fence, a counter that grows with every claim and is kept after a release. Storage checks the holder and the fence inside every append the engine makes. An outbox row names a record and the time its follow-up work is due. The append that writes the record writes the row, and the worker that handles it removes the row in its own append. Both tables are keyed by stream, so they move with their stream's shard. Their columns follow the prototype of [#61](https://github.com/JimLundin/orchestra/issues/61) and must be checked against it. [Workflow runtime contract](#workflow-runtime-contract)
 
 ## From message to decision
 
@@ -192,7 +198,7 @@ Before calling an external provider, the shell appends an operation record to th
 
 The storage provider increments the stream's counter and inserts its records, outgoing references and applicable holds in one transaction. Records in one append may reference each other in any order. Every foreign key to Record is `DEFERRABLE INITIALLY DEFERRED`, so the database checks the targets at commit. A failed append rolls back the counter. A concurrent append to the same stream waits for the committed position. Independent streams can append concurrently.
 
-The pilot database enforces existing targets, unique stream positions, one target per numbered relation slot, and one holder per held value. The core enforces the relation rules and checks of each record's pinned type revision, actor authority and source access. A matching retry recovers the committed outcome. A conflicting request fails. [Scaling past one primary](scaling.md#3-check-constraints-across-writers) says how these rules hold as the store grows.
+The pilot database enforces existing targets, unique stream positions, one target per numbered relation slot, one holder per held value, and that a hold's record is in the hold's stream. The core enforces the relation rules and checks of each record's pinned type revision, actor authority and source access. A matching retry recovers the committed outcome. A conflicting request fails. [Scaling past one primary](scaling.md#3-check-constraints-across-writers) says how these rules hold as the store grows.
 
 Corrections, revisions and revocations append new records. Views such as the review inbox can be rebuilt from the history. Reading current state, such as the current grant or the newest activation, is open. [#7](https://github.com/JimLundin/orchestra/issues/7) A reader's permission to view a decision is checked separately from permission to view its source. [Evidence access](agents-and-evidence.md#evidence-access)
 

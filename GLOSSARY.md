@@ -36,6 +36,10 @@ A versioned package that supplies one or more providers.
 The part of Orchestra that runs workflow runs and agent turns as `effect/workflow` code. Its engine stores every step as a record in the run's stream and keeps no state outside the records. A worker holds a lease on a run while it works, and the fence on every append refuses a worker that lost the lease.
 _Avoid_: workflow runtime port
 
+## Lease
+
+One worker's claim on a stream while it works on it. Each claim raises the lease's fence, and storage refuses an append that carries an older fence.
+
 ## Outbox
 
 The records an append writes for work that happens after commit, such as a wakeup. A worker claims a run that has a due wakeup, so the commit needs no transaction shared with anything outside storage.
@@ -81,7 +85,7 @@ _Avoid_: stream name column
 
 ## Record address
 
-A record's stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>`. The API and the SDK name every record by its address, so a citation can reach the writer that holds its target once history is sharded. Storage names a record by its record ID, and the shell checks an incoming address against the record's stream.
+A record's stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>`. The API and the SDK name every record by its address, so a citation can reach the writer that holds its target once history is sharded. Storage names a record by its address too, and every table carries the stream in its keys, so an address that names the wrong stream finds no record.
 _Avoid_: record UUID, as the name of a record's address
 
 ## Target stream
