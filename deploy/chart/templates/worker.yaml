@@ -1,0 +1,1 @@
+{{ include "orchestra.workload" (dict "root" . "component" "worker") }}

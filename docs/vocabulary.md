@@ -76,7 +76,7 @@ Each type revision holds the JSON Schema of its records' values. The core vocabu
 
 A stream-name record and a name-release record share the `stream-name` namespace, so the newest record under a name says whether a stream holds it. Both have a `stream` relation to the stream's declaration. [Stream names](records.md#stream-names)
 
-[State keys](records.md#state-keys) · [Current state](https://github.com/JimLundin/orchestra/issues/7)
+[State keys](records.md#state-keys) · [Current state](records.md#current-state)
 
 ## Vocabulary projects
 

@@ -27,6 +27,23 @@ A port that a workflow declares and a project release binds to a provider and co
 
 A port that the deployment configuration binds for every project: storage, the document store and the secret store.
 
+## Secret store
+
+The deployment port that gives a provider a secret when it uses it, such as a model API key, for a provider that can't use federated identity. A cloud's secret service is its provider on that cloud, and a Kubernetes Secret is the local default.
+
+## Environment
+
+One isolated deployment of Orchestra, such as the pilot or one customer's. It has its own cloud account or premises, cluster, database, object store and secret store, and shares no data with another environment.
+
+## Deployment target
+
+The kind of place an environment runs, such as AKS on Azure or K3s on a customer's premises. Each deployment target has its own values file for the chart.
+_Avoid_: target, which names the external operations on one capability in a target stream
+
+## Management plane
+
+The service we run that creates, upgrades and tears down environments. It holds no customer data.
+
 ## Plugin
 
 A versioned package that supplies one or more providers.
@@ -35,6 +52,10 @@ A versioned package that supplies one or more providers.
 
 The part of Orchestra that runs workflow runs and agent turns as `effect/workflow` code. Its engine stores every step as a record in the run's stream and keeps no state outside the records. A worker holds a lease on a run while it works, and the fence on every append refuses a worker that lost the lease.
 _Avoid_: workflow runtime port
+
+## Lease
+
+One worker's claim on a stream while it works on it. Each claim raises the lease's fence, and storage refuses an append that carries an older fence.
 
 ## Outbox
 
@@ -81,8 +102,12 @@ _Avoid_: stream name column
 
 ## Record address
 
-A record's stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>`. The API and the SDK name every record by its address, so a citation can reach the writer that holds its target once history is sharded. Storage names a record by its record ID, and the shell checks an incoming address against the record's stream.
+A record's stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>`. The API and the SDK name every record by its address, so a citation can reach the writer that holds its target once history is sharded. Storage names a record by its address too, and every table carries the stream in its keys, so an address that names the wrong stream finds no record.
 _Avoid_: record UUID, as the name of a record's address
+
+## State key
+
+The key of the state a record sets, built from the value fields and single-slot relations that its type declares, such as a grant's role and actor. The current state for a key is the stream's newest record under it. [Current state](docs/records.md#current-state)
 
 ## Target stream
 
