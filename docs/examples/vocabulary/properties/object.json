@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "The record that a claim relates its subject to."
+        "definition": "The record an interpretation's claim relates its subject to."
       },
       "references": {}
     }

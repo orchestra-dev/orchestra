@@ -4,39 +4,24 @@
     {
       "type": "system/types/type@1",
       "value": {
-        "name": "interpretation"
-      },
-      "references": {}
-    },
-    {
-      "type": "system/types/type@1",
-      "value": {
-        "definition": "A record that reads one observation as supporting or contesting a claim.",
-        "subtyping": "open",
+        "definition": "A reading of one observation as supporting or contesting a claim: a predicate about a subject.",
         "value": {
           "type": "object",
           "properties": {
-            "interpretedAt": {
+            "stance": {
               "type": "string",
-              "format": "date-time"
+              "enum": [
+                "supports",
+                "contests"
+              ]
             }
           },
           "required": [
-            "interpretedAt"
+            "stance"
           ],
           "additionalProperties": false
         },
         "relations": {
-          "claim": {
-            "property": "claim.property",
-            "targets": [
-              "claim.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "An interpretation reads exactly one claim."
-          },
           "observation": {
             "property": "observation.property",
             "targets": [
@@ -44,76 +29,38 @@
             ],
             "min": 1,
             "max": 1,
-            "slots": "ordered",
             "message": "An interpretation reads exactly one observation."
           },
-          "stance": {
-            "property": "stance.property",
+          "subject": {
+            "property": "subject.property",
+            "min": 1,
+            "max": 1,
+            "message": "An interpretation is about exactly one subject."
+          },
+          "predicate": {
+            "property": "predicate.property",
             "targets": [
-              "stance.target"
+              "predicate.target"
             ],
             "min": 1,
             "max": 1,
-            "slots": "ordered",
-            "message": "An interpretation takes exactly one stance."
+            "message": "An interpretation claims exactly one predicate."
           },
-          "interpreter": {
-            "property": "interpreter.property",
-            "targets": [
-              "interpreter.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "An interpretation names exactly one interpreter."
-          },
-          "access": {
-            "property": "access.property",
-            "targets": [
-              "access.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "An interpretation names exactly one access set."
-          },
-          "recordedBy": {
-            "property": "recordedBy.property",
-            "targets": [
-              "recordedBy.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "An interpretation names exactly one actor that recorded it."
-          },
-          "delegation": {
-            "property": "delegation.property",
-            "targets": [
-              "delegation.target"
-            ],
+          "object": {
+            "property": "object.property",
             "min": 0,
             "max": 1,
-            "slots": "ordered",
-            "message": "An interpretation cites at most one delegation."
+            "message": "An interpretation has at most one object."
           }
         }
       },
       "references": {
-        "claim.property": "system/properties/claim@1",
-        "claim.target": "system/types/claim",
         "observation.property": "system/properties/observation@1",
-        "observation.target": "system/types/observation",
-        "stance.property": "system/properties/stance@1",
-        "stance.target": "system/types/stance",
-        "interpreter.property": "system/properties/interpreter@1",
-        "interpreter.target": "system/types/actor",
-        "access.property": "system/properties/access@1",
-        "access.target": "system/types/access-set",
-        "recordedBy.property": "system/properties/recordedBy@1",
-        "recordedBy.target": "system/types/actor",
-        "delegation.property": "system/properties/delegation@1",
-        "delegation.target": "system/types/delegation"
+        "observation.target": "system/types/observation@1",
+        "subject.property": "system/properties/subject@1",
+        "predicate.property": "system/properties/predicate@1",
+        "predicate.target": "system/types/property@1",
+        "object.property": "system/properties/object@1"
       }
     }
   ]

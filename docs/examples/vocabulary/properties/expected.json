@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "The exact subject that a visit expects a decision on."
+        "definition": "The subject a decision on a visit must be about."
       },
       "references": {}
     }

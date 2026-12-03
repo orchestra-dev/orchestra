@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "The operation that an attempt calls a provider for."
+        "definition": "The operation an attempt calls the provider for."
       },
       "references": {}
     }

@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "The grant under which an actor made a decision."
+        "definition": "The grant a decision was made under."
       },
       "references": {}
     }

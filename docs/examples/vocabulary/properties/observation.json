@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "The observation that an interpretation reads."
+        "definition": "The observation an interpretation reads."
       },
       "references": {}
     }

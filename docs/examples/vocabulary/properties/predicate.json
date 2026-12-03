@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "The property that a claim says holds."
+        "definition": "What an interpretation claims about its subject."
       },
       "references": {}
     }

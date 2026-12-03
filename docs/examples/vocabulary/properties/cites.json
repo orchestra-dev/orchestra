@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "Evidence that an assessment used."
+        "definition": "Evidence a decision relied on."
       },
       "references": {}
     }

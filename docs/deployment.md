@@ -68,7 +68,7 @@ PostgreSQL runs a single primary as one Citus node that holds every shard, so gr
 
 No deployment target needs `pg_cron`.
 
-Document bytes go to the cloud's object store under the [document store commit](records.md#document-store-commit).
+Document bytes go to the cloud's object store once the document protocol is designed. [Documents](records.md#documents)
 
 ## Backups and restore
 

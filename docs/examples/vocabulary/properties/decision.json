@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "The decision that authorized the source record."
+        "definition": "The decision that authorized a transition."
       },
       "references": {}
     }

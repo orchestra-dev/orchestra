@@ -4,72 +4,139 @@
   "title": "Orchestra workflow definition v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["type", "value", "references"],
+  "required": [
+    "type",
+    "value",
+    "references"
+  ],
   "properties": {
-    "type": { "const": "workflow" },
+    "type": {
+      "const": "workflow"
+    },
     "value": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["steps", "rules"],
+      "required": [
+        "steps",
+        "rules"
+      ],
       "properties": {
         "steps": {
           "type": "object",
-          "propertyNames": { "$ref": "#/$defs/name" },
-          "additionalProperties": { "$ref": "#/$defs/step" }
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/step"
+          }
         },
         "rules": {
           "type": "object",
-          "propertyNames": { "$ref": "#/$defs/name" },
-          "additionalProperties": { "$ref": "#/$defs/rule" }
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/rule"
+          }
         }
       }
     },
     "references": {
       "type": "object",
-      "propertyNames": { "$ref": "#/$defs/name" },
-      "additionalProperties": { "type": "string", "minLength": 1 }
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   },
   "$defs": {
-    "name": { "type": "string", "minLength": 1 },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
     "step": {
       "oneOf": [
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["operation"],
-          "properties": { "operation": { "const": "wait" } }
+          "required": [
+            "operation"
+          ],
+          "properties": {
+            "operation": {
+              "const": "wait"
+            }
+          }
         },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["operation", "contractRelation"],
+          "required": [
+            "operation",
+            "capability"
+          ],
           "properties": {
-            "operation": { "const": "invoke" },
-            "contractRelation": { "$ref": "#/$defs/name" }
+            "operation": {
+              "const": "invoke"
+            },
+            "capability": {
+              "$ref": "#/$defs/name"
+            }
           }
         }
       ]
     },
-    "endpoints": { "type": "array", "items": { "$ref": "#/$defs/name" } },
+    "endpoints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/name"
+      }
+    },
     "rule": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["inputs", "outputs", "when", "requiredAction"],
+      "required": [
+        "inputs",
+        "outputs",
+        "role",
+        "when"
+      ],
       "properties": {
-        "inputs": { "$ref": "#/$defs/endpoints" },
-        "outputs": { "$ref": "#/$defs/endpoints" },
+        "inputs": {
+          "$ref": "#/$defs/endpoints"
+        },
+        "outputs": {
+          "$ref": "#/$defs/endpoints"
+        },
+        "role": {
+          "$ref": "#/$defs/name"
+        },
         "when": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["predicateRelation", "stanceRelation", "subject"],
+          "required": [
+            "predicate",
+            "stance",
+            "subject"
+          ],
           "properties": {
-            "predicateRelation": { "$ref": "#/$defs/name" },
-            "stanceRelation": { "$ref": "#/$defs/name" },
-            "subject": { "const": "expected" }
+            "predicate": {
+              "$ref": "#/$defs/name"
+            },
+            "stance": {
+              "enum": [
+                "supports",
+                "contests"
+              ]
+            },
+            "subject": {
+              "const": "expected"
+            }
           }
-        },
-        "requiredAction": { "$ref": "#/$defs/name" }
+        }
       }
     }
   }

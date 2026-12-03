@@ -4,9 +4,9 @@ The pilot runs one PostgreSQL primary with no replicas. [The stack](stack.md) de
 
 ## 1. Key history by stream ID
 
-Use the stable stream UUID as the distribution key for stream history. A stream's append counter, records and outgoing references stay on the same writable shard. A record's address carries its stream UUID, so a citation routes to the shard that holds its target and needs no record directory. [Record address](records.md#record) Many streams share a shard, and one writer can own many shards. Two runs in the same project can append on different writers. Each run still commits its events in order.
+Use the stable stream UUID as the distribution key for stream history. A stream's append counter, records and outgoing references stay on the same writable shard. A record's address carries its stream UUID, so a citation routes to the shard that holds its target and needs no record directory. [Record address](records.md#record-address) Many streams share a shard, and one writer can own many shards. Two runs in the same project can append on different writers. Each run still commits its events in order.
 
-The project owns its stream names and release selection. A stream-name record in the project's stream binds a name to a stream. The project's stream therefore serializes every name change in the project on one writer, and the core refuses a name that another stream holds. A hold lives in the stream of the record that holds it, so it commits on that stream's writer and moves with its shard. An external operation that successor runs share is a record in its target's stream, and a run cites it from its own stream in a separate commit. A target stream's ID is `uuidv5(project, capability, target key)`, so the ID follows from the target and the stream has no name binding. No append spans two writers. [Workflow runtime contract](records.md#workflow-runtime-contract)
+A project's configuration and grants live in the project's stream. Every record names its access set in its own stream, so they commit on the same writer. An append names the position its caller read in one stream, so no append spans two writers. [Appending](records.md#appending)
 
 In the Citus trial, moving shard groups split 512 streams from one project across two writers. The stream's outgoing references followed its history. [Placement measurements](verification/README.md#capacity)
 
@@ -14,12 +14,11 @@ In the Citus trial, moving shard groups split 512 streams from one project acros
 
 The pilot is a single Citus node, and its first migration distributes the tables. [#37](https://github.com/JimLundin/orchestra/issues/37) [Logical schema](model.dbml) Every table already carries the stream in its keys, so the pilot's schema is the schema of every later step. Adding writers changes no key, backfills no row and drops no constraint.
 
-The migration creates the tables through the typed query builder like the rest of storage. Then it distributes Stream by `id`, Record, Hold, Lease and Outbox by `stream_id` and Reference by `source_stream_id`, all colocated with Stream. Projects are streams, so no table stays outside the distributed ones. That step calls Citus's `create_distributed_table` in handwritten SQL, the one exception that `AGENTS.md` allows. [Database access](../AGENTS.md)
+The migration creates the tables through the typed query builder like the rest of storage. Then it distributes Stream by `id`, Record, Lease and Outbox by `stream_id` and Reference by `source_stream_id`, all colocated with Stream. Projects are streams, so no table stays outside the distributed ones. That step calls Citus's `create_distributed_table` in handwritten SQL, the one exception that `AGENTS.md` allows. [Database access](../AGENTS.md)
 
 ```sql
 SELECT create_distributed_table('stream', 'id');
 SELECT create_distributed_table('record', 'stream_id', colocate_with => 'stream');
-SELECT create_distributed_table('hold', 'stream_id', colocate_with => 'stream');
 SELECT create_distributed_table('lease', 'stream_id', colocate_with => 'stream');
 SELECT create_distributed_table('outbox', 'stream_id', colocate_with => 'stream');
 SELECT create_distributed_table('reference', 'source_stream_id', colocate_with => 'stream');
@@ -29,7 +28,7 @@ The schema follows from limits that #57's tests on PostgreSQL 18.4 with Citus 14
 
 - Citus refuses a generated column as the distribution column. The stream columns of Reference are plain columns, and storage writes them.
 - Every unique constraint must include the distribution column. Every primary key starts with the stream.
-- A foreign key between distributed tables needs colocation and the distribution column. Every foreign key in the schema stays within one stream and names the stream. A reference's target and a record's type can sit on another shard, so they have no foreign key, and the core checks both at append. [Constraints across writers](#3-check-constraints-across-writers)
+- A foreign key between distributed tables needs colocation and the distribution column. Every foreign key in the schema stays within one stream and names the stream. A reference's target, a record's type and its recorder can sit on another shard, so they have no foreign key, and the core checks them at append. [Constraints across writers](#3-check-constraints-across-writers)
 - Colocated tables need the same distribution column type. Every distribution column is a `uuid`.
 
 `Reference.target_stream_id` routes a citation to its target's shard, and `Record.type_stream_id` routes a type lookup. Storage's code is the same with one node and with several. [Citus constraints](https://docs.citusdata.com/en/stable/develop/reference_ddl.html#adding-removing-constraints)
@@ -51,7 +50,7 @@ When an approval on writer A cites a report on writer B, the shell loads the exa
 
 ## 3. Check constraints across writers
 
-The rules the pilot database enforces must still hold when a cited target belongs to another writer. A Citus foreign key between distributed tables requires colocation and the distribution key. Cross-writer citation integrity and authorization therefore need explicit checks. Outgoing references move with their source stream, so an incoming lookup by target alone may query several writers. The tested approval wrote its decision on the run writer and a wakeup in Absurd's database on the coordinator within the same transaction. That trial predates the outbox and the durable runtime of [#61](https://github.com/JimLundin/orchestra/issues/61), which writes the wakeup in the run's own stream, so a decision and its wakeup commit on one writer. [Decision and wakeup](verification/README.md#pilot-on-one-primary) Queue delay and reverse-citation reads across shards are part of capacity qualification. [Consistency at the write boundary](records.md#consistency-at-the-write-boundary) · [Citus constraints](https://docs.citusdata.com/en/stable/develop/reference_ddl.html#adding-removing-constraints) · [Approval fixture](verification/approval-shard-move-trial.zip)
+The rules the pilot database enforces must still hold when a cited target belongs to another writer. A Citus foreign key between distributed tables requires colocation and the distribution key. Cross-writer citation integrity and authorization therefore need explicit checks. Outgoing references move with their source stream, so an incoming lookup by target alone may query several writers. The tested approval wrote its decision on the run writer and a wakeup in Absurd's database on the coordinator within the same transaction. That trial predates the outbox and the durable runtime of [#61](https://github.com/JimLundin/orchestra/issues/61), which writes the wakeup in the run's own stream, so a decision and its wakeup commit on one writer. [Decision and wakeup](verification/README.md#pilot-on-one-primary) Queue delay and reverse-citation reads across shards are part of capacity qualification. [Consistency at the write boundary](records.md#appending) · [Citus constraints](https://docs.citusdata.com/en/stable/develop/reference_ddl.html#adding-removing-constraints) · [Approval fixture](verification/approval-shard-move-trial.zip)
 
 ## 4. Deploy and recover the cluster
 

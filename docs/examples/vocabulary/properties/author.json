@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "The actor who wrote the observed message or passage."
+        "definition": "Who wrote the source passage of an observation."
       },
       "references": {}
     }

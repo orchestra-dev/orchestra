@@ -3,24 +3,23 @@
   "value": {
     "steps": {
       "review": { "operation": "wait" },
-      "release": { "operation": "invoke", "contractRelation": "uses.publish" }
+      "release": { "operation": "invoke", "capability": "uses.publish" }
     },
     "rules": {
       "approved": {
         "inputs": ["review"],
         "outputs": ["release"],
+        "role": "approver",
         "when": {
-          "predicateRelation": "uses.approval",
-          "stanceRelation": "uses.support",
+          "predicate": "uses.approval",
+          "stance": "supports",
           "subject": "expected"
-        },
-        "requiredAction": "approve"
+        }
       }
     }
   },
   "references": {
     "uses.publish": "engineering/capabilities/publish@2",
-    "uses.approval": "engineering/predicates/owner-approved@1",
-    "uses.support": "shared/stances/supports@1"
+    "uses.approval": "delivery/properties/owner-approved@1"
   }
 }

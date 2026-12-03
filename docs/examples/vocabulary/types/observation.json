@@ -4,15 +4,7 @@
     {
       "type": "system/types/type@1",
       "value": {
-        "name": "observation"
-      },
-      "references": {}
-    },
-    {
-      "type": "system/types/type@1",
-      "value": {
-        "definition": "What a source said or did, as a connector or an agent collected it.",
-        "subtyping": "open",
+        "definition": "A captured source passage. The newest observation of a source revision says it was already captured.",
         "value": {
           "type": "object",
           "properties": {
@@ -20,11 +12,25 @@
               "type": "string",
               "minLength": 1
             },
-            "sentAt": {
+            "sourceTime": {
               "type": "string",
-              "format": "date-time"
+              "minLength": 1
+            },
+            "sourceRevision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "locator": {
+              "type": "string",
+              "minLength": 1
             }
           },
+          "required": [
+            "passage",
+            "sourceTime",
+            "sourceRevision",
+            "locator"
+          ],
           "additionalProperties": false
         },
         "relations": {
@@ -35,8 +41,7 @@
             ],
             "min": 1,
             "max": 1,
-            "slots": "ordered",
-            "message": "An observation names exactly one source capture."
+            "message": "An observation names exactly one source connection."
           },
           "author": {
             "property": "author.property",
@@ -45,18 +50,7 @@
             ],
             "min": 0,
             "max": 1,
-            "slots": "ordered",
-            "message": "An observation names at most one author."
-          },
-          "subject": {
-            "property": "subject.property",
-            "targets": [
-              "subject.target"
-            ],
-            "min": 0,
-            "max": 1,
-            "slots": "ordered",
-            "message": "An observation is about at most one subject."
+            "message": "An observation names at most one source author."
           },
           "attempt": {
             "property": "attempt.property",
@@ -65,44 +59,23 @@
             ],
             "min": 0,
             "max": 1,
-            "slots": "ordered",
-            "message": "An observation records at most one provider attempt."
-          },
-          "access": {
-            "property": "access.property",
-            "targets": [
-              "access.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "An observation names exactly one access set."
-          },
-          "recordedBy": {
-            "property": "recordedBy.property",
-            "targets": [
-              "recordedBy.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "An observation names exactly one actor that recorded it."
+            "message": "An observation names at most one attempt that produced it."
           }
+        },
+        "state": {
+          "namespace": "observation",
+          "fields": [
+            "sourceRevision"
+          ]
         }
       },
       "references": {
         "source.property": "system/properties/source@1",
-        "source.target": "system/types/source-capture",
+        "source.target": "system/types/authority@1",
         "author.property": "system/properties/author@1",
-        "author.target": "system/types/actor",
-        "subject.property": "system/properties/subject@1",
-        "subject.target": "system/types/source-capture",
+        "author.target": "system/types/actor@1",
         "attempt.property": "system/properties/attempt@1",
-        "attempt.target": "system/types/attempt",
-        "access.property": "system/properties/access@1",
-        "access.target": "system/types/access-set",
-        "recordedBy.property": "system/properties/recordedBy@1",
-        "recordedBy.target": "system/types/actor"
+        "attempt.target": "system/types/attempt@1"
       }
     }
   ]

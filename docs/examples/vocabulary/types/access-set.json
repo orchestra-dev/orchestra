@@ -4,30 +4,21 @@
     {
       "type": "system/types/type@1",
       "value": {
-        "name": "access set"
-      },
-      "references": {}
-    },
-    {
-      "type": "system/types/type@1",
-      "value": {
-        "definition": "The access references a reader must all pass before Orchestra discloses a record. It carries no access of its own.",
-        "subtyping": "closed",
+        "definition": "The access references a reader must all pass to read the records that name this set. Each resource key pairs with the authority at the same ordinal.",
         "value": {
           "type": "object",
           "properties": {
-            "resourceKeys": {
+            "resources": {
               "type": "array",
               "items": {
                 "type": "string",
                 "minLength": 1
               },
-              "minItems": 1,
-              "description": "The resource key for each authority slot, in slot order."
+              "minItems": 1
             }
           },
           "required": [
-            "resourceKeys"
+            "resources"
           ],
           "additionalProperties": false
         },
@@ -35,30 +26,19 @@
           "authority": {
             "property": "authority.property",
             "targets": [
-              "authority.target"
+              "authority.authority",
+              "authority.project"
             ],
             "min": 1,
             "max": null,
-            "slots": "ordered",
-            "message": "An access set names at least one authority, in the order of its resource keys."
-          },
-          "recordedBy": {
-            "property": "recordedBy.property",
-            "targets": [
-              "recordedBy.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "An access set names exactly one actor that recorded it."
+            "message": "An access set names an authority for each resource."
           }
         }
       },
       "references": {
         "authority.property": "system/properties/authority@1",
-        "authority.target": "system/types/authority",
-        "recordedBy.property": "system/properties/recordedBy@1",
-        "recordedBy.target": "system/types/actor"
+        "authority.authority": "system/types/authority@1",
+        "authority.project": "system/types/project@1"
       }
     }
   ]

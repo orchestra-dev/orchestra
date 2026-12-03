@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "The visit that the source record answers, acts for or gives the state of."
+        "definition": "The visit a decision answers, or a step or operation belongs to."
       },
       "references": {}
     }

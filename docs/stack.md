@@ -1,24 +1,36 @@
 # Orchestra stack
 
-![The core decides. The shell loads its inputs through ports, commits its decisions and dispatches attempts. Storage runs on PostgreSQL, the document store on an object store, and the secret store on the target's secret service. The durable runtime is effect/workflow on Orchestra's records, and the built-in agent runner uses effect/ai. A worker claims a run that has a due wakeup and resumes it. A release binds each capability, such as publish@2, to a provider.](diagrams/parts.svg)
+```mermaid
+flowchart LR
+    browser["Browser"] --> api
+    agent["Agent runner"] --> api
+    connector["Connector"] --> api
+    subgraph shell["Shell"]
+        api["Typed API"] --> core["Core · decides"]
+        engine["Engine · runs and steps"] --> core
+    end
+    shell --> storage[("Storage · PostgreSQL")]
+    shell --> secrets["Secret store"]
+    shell --> access["Source access"]
+    engine --> capability["Capability provider · publish@2"]
+```
 
-Orchestra has a pure core and a shell around it. The core decides. It checks authority, citations and published workflows, then says what to commit or dispatch. The shell loads the core's inputs through ports, commits its decisions and dispatches attempts to providers. The deployment configuration binds three deployment ports for every project: storage, the document store and the secret store. The durable runtime is part of Orchestra and runs on its records, so the stack has one language, one database, one object store and one server image. A project release binds each capability that a workflow declares, such as `publish@2`. A port's messages can be serialized, so a provider can later run in another process or language. The wire protocol waits until a provider needs it. [Glossary](../GLOSSARY.md)
+Orchestra has a pure core and a shell around it. The core decides: it checks authority, citations, records against their types, and published workflows, then says what to commit or dispatch. The shell loads the core's inputs through ports, commits what the core accepts and dispatches work to providers. One typed API is the only way in, for the browser, agents and connectors alike. [#59](https://github.com/JimLundin/orchestra/issues/59)
+
+A port is a contract the core owns, and a provider implements it. The deployment binds storage, the secret store and source access for every project. A project's configuration binds each capability its workflows use, such as `publish@2`. Providers are TypeScript modules wired in at startup.
 
 | Part | Pilot provider | Responsibility in the pilot |
 | --- | --- | --- |
-| Browser | React, TypeScript and Vite | The browser lets a person build a workflow, direct an agent and review the candidate and its evidence together. On reconnect, it reads the committed history after its saved position. |
-| Shell | Node.js, TypeScript and Effect | The API authenticates each actor. The shell loads the pinned workflow, open visit, grants and evidence for the pure core. The core returns a decision. The shell commits it or dispatches an attempt to the bound provider. The append that commits a decision also writes the wakeup that follows it. A worker claims the run and resumes it. [Workflow runtime contract](records.md#workflow-runtime-contract) |
-| Storage | PostgreSQL 18 through Drizzle | The pilot runs one PostgreSQL 18 primary with no replicas, as a single Citus node that holds every shard. [#37](https://github.com/JimLundin/orchestra/issues/37) It holds workflow revisions, run and agent histories, evidence, holds, leases and the outbox. Storage is the only provider with a connection to Orchestra's database. Orchestra code uses a typed ORM or query builder for database access. PostgreSQL extensions sit behind ports the core owns. Evaluate PostgreSQL's built-in features and extensions first for a new storage requirement. [Consistency at the write boundary](records.md#consistency-at-the-write-boundary) · [Scaling past one primary](scaling.md) |
-| Document store | S3 or Azure Blob Storage | The object store holds each document's bytes once, under a key built from the project and the SHA-256 digest. The revision record in PostgreSQL keeps the manifest. An object and its revision record commit without a shared transaction. The shell serves every download and range read under the current source-access check. [Document store commit](records.md#document-store-commit) |
+| Browser | React, TypeScript and Vite | Lets a person build a workflow, direct an agent and review a candidate with its evidence. On reconnect, it reads the committed history after its saved position. |
+| Shell | Node.js, TypeScript and Effect | The API authenticates each actor. The shell loads the pinned workflow, open visits, grants and evidence for the core and appends what it accepts. [Appending](records.md#appending) |
+| Storage | PostgreSQL 18 through Drizzle | One PostgreSQL 18 primary with no replicas, as a single Citus node that holds every shard. [#37](https://github.com/JimLundin/orchestra/issues/37) It holds every stream, the lease and the outbox, and is the only provider with a connection to Orchestra's database. Orchestra code uses a typed ORM or query builder for database access. [Scaling past one primary](scaling.md) |
 | Secret store | The target's secret service, or a Kubernetes Secret | The shell reads a provider's secret, such as a model API key, at use. [#44](https://github.com/JimLundin/orchestra/issues/44) |
-| Durable runtime | `effect/workflow` on an Orchestra engine | A run is `effect/workflow` code. The engine stores each activity, timer and awaited signal as a record in the run's stream, and a worker holds a lease on the run while it works. The runtime keeps no tables of its own. [#61](https://github.com/JimLundin/orchestra/issues/61) · [Workflow runtime contract](records.md#workflow-runtime-contract) |
-| Agent runner | `effect/ai`, built in | Orchestra starts a session with the project's instructions, model and tool bindings. Each model call and each tool call is a durable step of the run, so the run's stream is the authoritative session log of committed inputs, model responses, tool calls, results and failures. A project needs only a model API. A plugin can host another agent runtime, whose checkpoints are its own state. [#59](https://github.com/JimLundin/orchestra/issues/59) |
+| Durable runtime | `effect/workflow` on an Orchestra engine | One engine drives a run from its pinned workflow revision and stores each durable step as a record in the run's stream. It keeps no tables of its own beyond the lease and outbox. [#61](https://github.com/JimLundin/orchestra/issues/61) · [Workflow runtime contract](records.md#workflow-runtime-contract) |
+| Agent runner | `effect/ai`, built in | Runs a session with the agent's instructions, model and tools. Each model call and tool call is a step record of the run. |
 
-## Capabilities and plugins
+## Capabilities
 
-A workflow declares the versioned capabilities its steps require. Plugins supply providers, and each project release binds every capability to a provider and configuration. A team can add an integration in a new release while an existing workflow and its history keep their meaning. At startup a provider registers its revision, the capabilities it supports, its configuration schema and its dependencies. If a binding is missing, the previous release stays active. A paused run keeps the providers its release bound.
-
-A provider returns outcomes to the shell. Providers call into Orchestra only through the core's commands and queries. Connectors submit observations through the core's intake command, and each connector's plugin supplies the source access provider for its authority. [Evidence access](agents-and-evidence.md#evidence-access) Search and tool providers open evidence through its authorized queries. An agent's turns are durable steps of its run. A plugin that hosts another agent runtime reaches every tool through Orchestra and writes its session log through the same typed API. A tool or connector provider in another process speaks the Model Context Protocol first, and Orchestra defines no wire protocol of its own until a provider needs one. [#59](https://github.com/JimLundin/orchestra/issues/59) Model and external tool calls run outside database transactions. [Release walkthrough](release-example.md)
+A workflow references the versioned capabilities its steps invoke. A project's configuration binds each one to a provider and its settings, and a run keeps the configuration it was admitted under. A provider returns outcomes to the shell and reaches Orchestra only through the typed API. A connector submits observations through it, and its plugin supplies the source access provider for its authority. [Evidence access](agents-and-evidence.md#evidence-access) Model and tool calls run outside database transactions.
 
 ## Recovery
 
@@ -26,8 +38,6 @@ A provider returns outcomes to the shell. Providers call into Orchestra only thr
 
 ## Qualification
 
-The pilot still needs the full browser-to-agent recovery test. [#17](https://github.com/JimLundin/orchestra/issues/17) Interrupt a tool call after the provider acts, resume on a fresh runner process, and reopen the exact result from the browser. Exercise a revoked grant and a retry with a lost reply. The #61 prototype killed a worker mid-turn, and a second worker resumed the run with one decision and one operation. The [pilot results](verification/README.md#pilot-on-one-primary) record what the decision and wakeup trial covers.
-
-The object store commit needs its own trial: a conditional write that never replaces an existing key, the SHA-256 check, and the collection of uncited objects only after the recovery window. [Document store commit](records.md#document-store-commit)
+The pilot still needs the browser-to-agent recovery test. [#17](https://github.com/JimLundin/orchestra/issues/17) Interrupt a tool call after the provider acts, resume on a fresh worker, and reopen the exact result from the browser. Exercise a revoked grant and a retry with a lost reply. The [pilot results](verification/README.md#pilot-on-one-primary) record what the earlier trials covered.
 
 [Deploying Orchestra](deployment.md) says how the pilot and every other environment are deployed.

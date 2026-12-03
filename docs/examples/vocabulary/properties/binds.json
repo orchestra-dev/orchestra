@@ -1,10 +1,10 @@
 {
-  "stream": "system/properties/brief",
+  "stream": "system/properties/binds",
   "records": [
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "The brief that a run executes."
+        "definition": "A capability a configuration binds to a provider."
       },
       "references": {}
     }

@@ -4,15 +4,7 @@
     {
       "type": "system/types/type@1",
       "value": {
-        "name": "decision"
-      },
-      "references": {}
-    },
-    {
-      "type": "system/types/type@1",
-      "value": {
-        "definition": "An answer to a visit's question, made under a grant.",
-        "subtyping": "open",
+        "definition": "An answer to a visit's question, made under a grant and citing its evidence.",
         "value": {
           "type": "object",
           "properties": {
@@ -32,16 +24,6 @@
           "additionalProperties": false
         },
         "relations": {
-          "assessment": {
-            "property": "assessment.property",
-            "targets": [
-              "assessment.target"
-            ],
-            "min": 1,
-            "max": null,
-            "slots": "distinct",
-            "message": "A decision cites at least one assessment."
-          },
           "visit": {
             "property": "visit.property",
             "targets": [
@@ -49,34 +31,19 @@
             ],
             "min": 1,
             "max": 1,
-            "slots": "ordered",
             "checks": [
-              "visit.check"
+              "live-visit"
             ],
             "message": "A decision answers exactly one open visit."
           },
           "subject": {
             "property": "subject.property",
-            "targets": [
-              "subject.target"
-            ],
             "min": 1,
             "max": 1,
-            "slots": "ordered",
             "checks": [
-              "subject.check"
+              "expected-subject"
             ],
-            "message": "A decision is about exactly one subject, the one its visit expects."
-          },
-          "reviewer": {
-            "property": "reviewer.property",
-            "targets": [
-              "reviewer.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "A decision names exactly one reviewer."
+            "message": "A decision is about the subject its visit expects."
           },
           "grant": {
             "property": "grant.property",
@@ -85,64 +52,32 @@
             ],
             "min": 1,
             "max": 1,
-            "slots": "ordered",
             "checks": [
-              "grant.check"
+              "current-grant"
             ],
             "message": "A decision is made under exactly one current grant."
           },
-          "access": {
-            "property": "access.property",
+          "cites": {
+            "property": "cites.property",
             "targets": [
-              "access.target"
+              "cites.interpretation",
+              "cites.observation"
             ],
             "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "A decision names exactly one access set."
-          },
-          "recordedBy": {
-            "property": "recordedBy.property",
-            "targets": [
-              "recordedBy.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "A decision names exactly one actor that recorded it."
-          },
-          "delegation": {
-            "property": "delegation.property",
-            "targets": [
-              "delegation.target"
-            ],
-            "min": 0,
-            "max": 1,
-            "slots": "ordered",
-            "message": "A decision cites at most one delegation."
+            "max": null,
+            "message": "A decision cites at least one piece of evidence."
           }
         }
       },
       "references": {
-        "assessment.property": "system/properties/assessment@1",
-        "assessment.target": "system/types/assessment",
         "visit.property": "system/properties/visit@1",
-        "visit.target": "system/types/visit",
-        "visit.check": "system/checks/live-visit@1",
+        "visit.target": "system/types/visit@1",
         "subject.property": "system/properties/subject@1",
-        "subject.target": "system/types/source-capture",
-        "subject.check": "system/checks/expected-subject@1",
-        "reviewer.property": "system/properties/reviewer@1",
-        "reviewer.target": "system/types/actor",
         "grant.property": "system/properties/grant@1",
-        "grant.target": "system/types/grant",
-        "grant.check": "system/checks/current-grant@1",
-        "access.property": "system/properties/access@1",
-        "access.target": "system/types/access-set",
-        "recordedBy.property": "system/properties/recordedBy@1",
-        "recordedBy.target": "system/types/actor",
-        "delegation.property": "system/properties/delegation@1",
-        "delegation.target": "system/types/delegation"
+        "grant.target": "system/types/grant@1",
+        "cites.property": "system/properties/cites@1",
+        "cites.interpretation": "system/types/interpretation@1",
+        "cites.observation": "system/types/observation@1"
       }
     }
   ]

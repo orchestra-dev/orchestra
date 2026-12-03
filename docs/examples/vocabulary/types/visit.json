@@ -4,15 +4,7 @@
     {
       "type": "system/types/type@1",
       "value": {
-        "name": "visit"
-      },
-      "references": {}
-    },
-    {
-      "type": "system/types/type@1",
-      "value": {
-        "definition": "One arrival of a run at a step.",
-        "subtyping": "closed",
+        "definition": "One arrival at a step of the run's workflow revision. It is open until a transition consumes it.",
         "value": {
           "type": "object",
           "properties": {
@@ -30,56 +22,26 @@
           "openedBy": {
             "property": "openedBy.property",
             "targets": [
-              "openedBy.target.admission",
-              "openedBy.target.transition"
+              "openedBy.admission",
+              "openedBy.transition"
             ],
             "min": 1,
             "max": 1,
-            "slots": "ordered",
-            "message": "An admission or a transition opens each visit."
+            "message": "A visit names the admission or transition that opened it."
           },
           "expected": {
             "property": "expected.property",
-            "targets": [
-              "expected.target"
-            ],
             "min": 0,
             "max": 1,
-            "slots": "ordered",
             "message": "A visit expects at most one subject."
-          },
-          "access": {
-            "property": "access.property",
-            "targets": [
-              "access.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "A visit names exactly one access set."
-          },
-          "recordedBy": {
-            "property": "recordedBy.property",
-            "targets": [
-              "recordedBy.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "A visit names exactly one actor that recorded it."
           }
         }
       },
       "references": {
         "openedBy.property": "system/properties/openedBy@1",
-        "openedBy.target.admission": "system/types/admission",
-        "openedBy.target.transition": "system/types/transition",
-        "expected.property": "system/properties/expected@1",
-        "expected.target": "system/types/source-capture",
-        "access.property": "system/properties/access@1",
-        "access.target": "system/types/access-set",
-        "recordedBy.property": "system/properties/recordedBy@1",
-        "recordedBy.target": "system/types/actor"
+        "openedBy.admission": "system/types/admission@1",
+        "openedBy.transition": "system/types/transition@1",
+        "expected.property": "system/properties/expected@1"
       }
     }
   ]

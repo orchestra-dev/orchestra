@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "The provider attempt whose result an observation records."
+        "definition": "The attempt whose result an observation captured."
       },
       "references": {}
     }

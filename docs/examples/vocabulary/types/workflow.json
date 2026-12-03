@@ -4,125 +4,15 @@
     {
       "type": "system/types/type@1",
       "value": {
-        "name": "workflow"
-      },
-      "references": {}
-    },
-    {
-      "type": "system/types/type@1",
-      "value": {
-        "definition": "One authored revision of a workflow: its steps and the rules that connect them.",
-        "subtyping": "closed",
+        "definition": "A published workflow revision: its steps and the rules between them. Each capability and predicate it uses is a uses relation.",
         "value": {
           "type": "object",
           "properties": {
             "steps": {
-              "type": "object",
-              "additionalProperties": {
-                "oneOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "operation": {
-                        "type": "string",
-                        "enum": [
-                          "wait"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "operation"
-                    ],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "operation": {
-                        "type": "string",
-                        "enum": [
-                          "invoke"
-                        ]
-                      },
-                      "contractRelation": {
-                        "type": "string",
-                        "minLength": 1
-                      }
-                    },
-                    "required": [
-                      "operation",
-                      "contractRelation"
-                    ],
-                    "additionalProperties": false
-                  }
-                ]
-              },
-              "propertyNames": {
-                "type": "string",
-                "minLength": 1
-              }
+              "type": "object"
             },
             "rules": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "inputs": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "outputs": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "when": {
-                    "type": "object",
-                    "properties": {
-                      "predicateRelation": {
-                        "type": "string",
-                        "minLength": 1
-                      },
-                      "stanceRelation": {
-                        "type": "string",
-                        "minLength": 1
-                      },
-                      "subject": {
-                        "type": "string",
-                        "enum": [
-                          "expected"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "predicateRelation",
-                      "stanceRelation",
-                      "subject"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "requiredAction": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                },
-                "required": [
-                  "inputs",
-                  "outputs",
-                  "when",
-                  "requiredAction"
-                ],
-                "additionalProperties": false
-              },
-              "propertyNames": {
-                "type": "string",
-                "minLength": 1
-              }
+              "type": "object"
             }
           },
           "required": [
@@ -132,49 +22,21 @@
           "additionalProperties": false
         },
         "relations": {
-          "access": {
-            "property": "access.property",
-            "targets": [
-              "access.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "A workflow revision names exactly one access set."
-          },
           "uses.*": {
             "property": "uses.property",
             "targets": [
               "uses.capability",
-              "uses.predicate",
-              "uses.stance"
+              "uses.property"
             ],
             "min": 0,
             "max": 1,
-            "slots": "ordered",
-            "message": "A workflow names each capability, predicate or stance it uses once."
-          },
-          "recordedBy": {
-            "property": "recordedBy.property",
-            "targets": [
-              "recordedBy.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "A workflow revision names exactly one actor that recorded it."
+            "message": "A workflow names each capability or predicate it uses once."
           }
         }
       },
       "references": {
-        "access.property": "system/properties/access@1",
-        "access.target": "system/types/access-set",
-        "uses.property": "system/properties/uses@1",
-        "uses.capability": "system/types/capability",
-        "uses.predicate": "system/types/property",
-        "uses.stance": "system/types/stance",
-        "recordedBy.property": "system/properties/recordedBy@1",
-        "recordedBy.target": "system/types/actor"
+        "uses.property": "system/types/property@1",
+        "uses.capability": "system/types/capability@1"
       }
     }
   ]

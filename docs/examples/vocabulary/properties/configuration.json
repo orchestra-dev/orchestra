@@ -1,10 +1,10 @@
 {
-  "stream": "system/properties/activation",
+  "stream": "system/properties/configuration",
   "records": [
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "The project activation that admitted a run."
+        "definition": "The configuration a run was admitted under."
       },
       "references": {}
     }

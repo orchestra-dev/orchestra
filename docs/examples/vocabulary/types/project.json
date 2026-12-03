@@ -4,60 +4,26 @@
     {
       "type": "system/types/type@1",
       "value": {
-        "name": "project"
-      },
-      "references": {}
-    },
-    {
-      "type": "system/types/type@1",
-      "value": {
-        "definition": "The declaration that opens a project's stream and stands for the project. Its kind, system or work, is fixed when the project is declared.",
-        "subtyping": "closed",
+        "definition": "A project. Its first record opens the project's stream, and the newest one gives its name.",
         "value": {
           "type": "object",
           "properties": {
-            "kind": {
+            "name": {
               "type": "string",
-              "enum": [
-                "system",
-                "work"
-              ]
+              "minLength": 1
             }
           },
           "required": [
-            "kind"
+            "name"
           ],
           "additionalProperties": false
         },
-        "relations": {
-          "access": {
-            "property": "access.property",
-            "targets": [
-              "access.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "A project declaration names exactly one access set."
-          },
-          "recordedBy": {
-            "property": "recordedBy.property",
-            "targets": [
-              "recordedBy.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "A project declaration names exactly one actor that recorded it."
-          }
+        "relations": {},
+        "state": {
+          "namespace": "project"
         }
       },
-      "references": {
-        "access.property": "system/properties/access@1",
-        "access.target": "system/types/access-set",
-        "recordedBy.property": "system/properties/recordedBy@1",
-        "recordedBy.target": "system/types/actor"
-      }
+      "references": {}
     }
   ]
 }

@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "The exact record that the source record is about."
+        "definition": "The record a run, an interpretation or a decision is about."
       },
       "references": {}
     }

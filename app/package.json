@@ -7,7 +7,6 @@
     "./evidence": "./src/evidence/index.ts",
     "./projection": "./src/projection/index.ts",
     "./secrets": "./src/secrets/index.ts",
-    "./status": "./src/status/index.ts",
     "./storage": "./src/storage/index.ts",
     "./storage/tables": "./src/storage/tables.ts"
   },

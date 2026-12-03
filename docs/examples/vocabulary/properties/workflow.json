@@ -4,7 +4,7 @@
     {
       "type": "system/types/property@1",
       "value": {
-        "definition": "The workflow revision that a run executes or a route selects."
+        "definition": "A workflow revision a configuration lists or an admission pins."
       },
       "references": {}
     }

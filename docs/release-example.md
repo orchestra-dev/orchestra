@@ -2,32 +2,43 @@
 
 Jim wants to ship candidate B. Delivery requires a reviewer to cite the owner's approval of the exact candidate being released. When Jim opens the work item, the only approval anyone has found is for A.
 
-![Run 42 pins Delivery's workflow revision. Its open review visit and the agent's claim both point to candidate B. The reviewer's decision cites the agent's reading of the owner's Teams reply. A worker claims the run's wakeup, the shell records the transition, and the provider bound to publish@2 returns a receipt.](diagrams/candidate-b-review.svg)
+```mermaid
+flowchart LR
+    B(["Candidate B"])
+    subgraph run["Run 42"]
+        v5["Visit 5 · review"] -- expected --> B
+        d8["Decision 8"] -- visit --> v5
+        d8 -- cites --> i4
+        t10["Transition 10"] -- consumes --> v5
+        t10 -- decision --> d8
+        v11["Visit 11 · release"] -- openedBy --> t10
+        op["Operation · publish@2"] --> at["Attempt · receipt"]
+    end
+    subgraph evidence["Teams connection"]
+        o9["Observation 9 · reply v2"]
+    end
+    i4["Interpretation 4 · supports"] -- observation --> o9
+    i4 -- subject --> B
+```
 
-[Download the narrated map and open it in a browser](diagrams/candidate-b-review.html) · [Full-size diagram](diagrams/candidate-b-review.svg)
+## Jim starts a run
 
-## Jim starts a run under Delivery's rules
+Jim asks Delivery to run its release workflow on B. Delivery's current configuration lists workflow revision 3 and binds its `publish@2` capability to a provider. Revision 3 has two steps, `review` and `release`, and a rule `approved` between them that needs an interpretation supporting *owner approved* about the expected subject. Admission appends run 42's first records and opens visit 5 at `review`, expecting B. If Delivery publishes revision 4 tomorrow, run 42 keeps revision 3. [What a workflow revision holds](workflow-domain-model.md#what-a-workflow-revision-holds) · [Configuration](workflow-domain-model.md#configuration)
 
-Jim submits B in the browser as a release request. Delivery's active configuration routes that kind of brief to workflow revision 3. The author published one typed record whose value contains the local steps, `review` and `release`, and the rule connecting them. Its named references pin the approval predicate, the supporting stance and the `publish@2` capability. The project release binds that capability to a provider.
+## The agent finds an approval, but for A
 
-Admission writes run 42's first record and start command together. Then the shell opens a visit to `review` with B as its expected subject. If Delivery activates a release containing revision 4 tomorrow, this visit still uses revision 3. The trial starts with Jim's browser request. The event trigger is open. [#6](https://github.com/JimLundin/orchestra/issues/6) Under the proposed design, a matching Teams delivery supplies the brief to this same command under an actor's start grant, and redelivery recovers the same run. [Authored definition](workflow-domain-model.md#what-publication-writes) · [Draft edits and publication](workflow-domain-model.md#authoring-and-publication) · [Admission and triggers](workflow-domain-model.md#admission-and-triggers) · [Capabilities and their providers](stack.md#capabilities-and-plugins)
+Jim asks the review agent to find the owner's approval. Its search tool goes through Orchestra, which checks Jim's grant and the source's current access. The earlier approval is readable, but its interpretation is about A, and the visit expects B. The agent asks for B's approval. The question is a step record of run 42, so Jim can reopen it after the worker stops. [Working with an agent](agents-and-evidence.md#working-with-an-agent-in-orchestra)
 
-## The agent finds an approval. The visit stays open.
+## The owner supplies the evidence
 
-Jim asks the project review agent to find the owner's approval. Its search tool calls Orchestra, which checks the run's grant and the effective reader's current source access. The earlier approval is readable, but its claim identifies A. The visit expects B. The agent asks for B's approval. The question is a durable step of run 42, stored in the run's stream, so Jim can reopen it even if the worker stops. [Working with an agent](agents-and-evidence.md#working-with-an-agent-in-orchestra) · [What a visit records](workflow-domain-model.md#what-execution-writes)
+The owner replies in Teams, "I approve candidate B." The connector submits the message revision and passage as an observation, recorded by the connector's actor, with an access set that names the Teams message. The agent reads it and submits an interpretation: the observation supports *owner approved* about B. The interpretation's subject and the visit's expected subject are the same record. [Evidence access](agents-and-evidence.md#evidence-access) · [From message to decision](records.md#from-message-to-decision)
 
-## The owner supplies the missing evidence
+## The reviewer decides, and the run moves
 
-The owner replies in Teams, "I approve candidate B." The connector submits the exact message revision and observed passage through Orchestra under its own write grant. The shell appends the observation through the storage port with the connector's identity and an access set that names the Teams message. The reply can resume the investigation when it identifies the pending question. [Evidence access](agents-and-evidence.md#evidence-access) · [How an append commits](records.md#consistency-at-the-write-boundary)
-
-Through Orchestra, the agent reads the new observation and submits an interpretation. It identifies the claim *the owner approved B*, the observed passage, the agent as interpreter and `supports@1` as its stance. The two dashed arrows into **Candidate B** meet at the same immutable record. That is the comparison the earlier approval failed. [Record kinds and reference relations](records.md#from-message-to-decision)
-
-## The reviewer can now explain why B qualifies
-
-The reviewer, a person or a named agent with the required grant, submits the decision. The pure core evaluates the pinned rule against the open visit, the current grant and the cited claim. The shell commits the accepted decision, its assessment and citations, and an outbox record for the wakeup in one transaction. From the decision, an authorized reader can follow `assessment → cites → observation → source` all the way to Teams reply v2. The workspace can now say **approved, awaiting transition**. [People and agents as actors](agents-and-evidence.md#people-and-agents-as-actors) · [Core and shell](stack.md) · [One-transaction rule](records.md#workflow-runtime-contract) · [How the citation is stored](records.md#field-guide)
+The reviewer, a person or an agent holding the approver role, submits a decision citing the interpretation. The core checks the visit is open, the subject is the one the visit expects, the grant is current and the evidence satisfies the rule. One append commits the decision, the transition that consumes visit 5, and visit 11 at `release` with its outbox row. From the decision, a reader can follow `cites → observation → source` to the Teams reply. [Appending](records.md#appending)
 
 ## Publication has an outcome of its own
 
-A worker claims run 42 for the wakeup that the decision's append wrote. The core decides the transition, and the shell records it, closing the review visit and opening a visit to `release`. Only then does the shell dispatch B to the provider the release bound to `publish@2`. If the response is lost, the attempt stays unresolved while the shell uses the same operation key to reconcile with the provider. A confirmed receipt lets the workspace show the external publication result. [Workflow runtime and the outbox](records.md#workflow-runtime-contract) · [Operations and attempts](workflow-domain-model.md#lifecycle)
+A worker takes run 42's due work. It appends an operation under its key, calls the provider bound to `publish@2`, and appends an attempt with the receipt. If the reply is lost, the attempt is unresolved, and a retry reconciles under the same operation key. [Workflow runtime contract](records.md#workflow-runtime-contract)
 
-When Jim reopens B, Orchestra starts at run 42. Its pinned definition supplies the possible steps. Its visits and transitions mark the path taken. Selecting the decision follows a citation into the evidence stream. Selecting the publication attempt opens the provider's receipt. Those links work after the agent runner and the providers stop, because definitions, occurrences and interpretations share one representation in storage. Each is a typed record in a stream, with named references to exact records that the reader can inspect under current permissions. [Records, references and write rules](records.md) · [Lifecycle](workflow-domain-model.md#lifecycle)
+When Jim reopens B, every link above still works after the agent and the provider stop, because the definitions, the occurrences and the evidence are all typed records joined by references to exact records.

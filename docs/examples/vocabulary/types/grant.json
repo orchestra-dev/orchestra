@@ -4,15 +4,7 @@
     {
       "type": "system/types/type@1",
       "value": {
-        "name": "grant"
-      },
-      "references": {}
-    },
-    {
-      "type": "system/types/type@1",
-      "value": {
         "definition": "A project's grant of a role to an actor, or its revocation. The newest grant record for an actor and role says whether the grant is current.",
-        "subtyping": "closed",
         "value": {
           "type": "object",
           "properties": {
@@ -34,15 +26,6 @@
           ],
           "additionalProperties": false
         },
-        "state": {
-          "namespace": "grant",
-          "relations": [
-            "actor"
-          ],
-          "fields": [
-            "role"
-          ]
-        },
         "relations": {
           "actor": {
             "property": "actor.property",
@@ -51,38 +34,22 @@
             ],
             "min": 1,
             "max": 1,
-            "slots": "ordered",
             "message": "A grant gives its role to exactly one actor."
-          },
-          "access": {
-            "property": "access.property",
-            "targets": [
-              "access.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "A grant names exactly one access set."
-          },
-          "recordedBy": {
-            "property": "recordedBy.property",
-            "targets": [
-              "recordedBy.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "A grant names exactly one actor that recorded it."
           }
+        },
+        "state": {
+          "namespace": "grant",
+          "fields": [
+            "role"
+          ],
+          "relations": [
+            "actor"
+          ]
         }
       },
       "references": {
         "actor.property": "system/properties/actor@1",
-        "actor.target": "system/types/actor",
-        "access.property": "system/properties/access@1",
-        "access.target": "system/types/access-set",
-        "recordedBy.property": "system/properties/recordedBy@1",
-        "recordedBy.target": "system/types/actor"
+        "actor.target": "system/types/actor@1"
       }
     }
   ]

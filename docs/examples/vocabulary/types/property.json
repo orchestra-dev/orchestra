@@ -2,17 +2,9 @@
   "stream": "system/types/property",
   "records": [
     {
-      "type": "system/types/bootstrap@1",
+      "type": "system/types/type@1",
       "value": {
-        "name": "property"
-      },
-      "references": {}
-    },
-    {
-      "type": "system/types/bootstrap@1",
-      "value": {
-        "definition": "What a relation means. A reference's relation and a claim's predicate each resolve to a property.",
-        "subtyping": "closed",
+        "definition": "What a relation means, or a predicate an interpretation claims.",
         "value": {
           "type": "object",
           "properties": {
@@ -26,47 +18,9 @@
           ],
           "additionalProperties": false
         },
-        "relations": {
-          "approval": {
-            "property": "approval.property",
-            "targets": [
-              "approval.target"
-            ],
-            "min": 0,
-            "max": 1,
-            "slots": "ordered",
-            "message": "A published property revision cites exactly one approving decision."
-          },
-          "access": {
-            "property": "access.property",
-            "targets": [
-              "access.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "A property names exactly one access set."
-          },
-          "recordedBy": {
-            "property": "recordedBy.property",
-            "targets": [
-              "recordedBy.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "A property names exactly one actor that recorded it."
-          }
-        }
+        "relations": {}
       },
-      "references": {
-        "approval.property": "system/properties/approval@1",
-        "approval.target": "system/types/decision",
-        "access.property": "system/properties/access@1",
-        "access.target": "system/types/access-set",
-        "recordedBy.property": "system/properties/recordedBy@1",
-        "recordedBy.target": "system/types/actor"
-      }
+      "references": {}
     }
   ]
 }
