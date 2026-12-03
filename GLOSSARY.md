@@ -1,188 +1,133 @@
-# Orchestra
+# Glossary
 
-Orchestra runs project agents and the workflows in which people and agents participate. [Records, references and write rules](docs/records.md) defines streams, records, references and types. [The workflow model](docs/workflow-domain-model.md) defines workflows, runs, visits and transitions.
+## The model
 
-## Architecture
+### History
 
-### Core
-
-The pure part of Orchestra that decides. Given a workflow revision, open visits, grants and cited records, it accepts or refuses a command and says what to commit or dispatch. It checks records against their types, authority, citations and published workflows.
-_Avoid_: factory, publisher
-
-### Shell
-
-The part of Orchestra that loads the core's inputs through ports, commits what the core accepts and dispatches work to providers.
-
-### Port
-
-A contract the core owns for work done outside it, such as storage, the secret store, source access or a capability.
-
-### Provider
-
-An implementation of a port. Any provider can be replaced without replacing the others.
-
-### Plugin
-
-A versioned package that supplies one or more providers, such as a connector's source access provider.
-
-### Capability
-
-A versioned contract for an external effect that a workflow step invokes, such as `publish@2`. A project's configuration binds it to a provider.
-
-### Source access port
-
-The port that asks an authority whether an identity can read a resource now. A reader is denied when any authority denies or doesn't answer.
-
-### Secret store
-
-The port that gives a provider a secret when it uses it, such as a model API key. A cloud's secret service is its provider on that cloud, and a Kubernetes Secret is the local default.
-
-### Durable runtime
-
-The engine that drives a run from its pinned workflow revision and runs its agent sessions. Everything it must not repeat after a crash is a step record in the run's stream.
-_Avoid_: workflow runtime port
-
-### Lease
-
-One worker's claim on a run stream while it works on it.
-
-### Outbox
-
-The rows an append writes for work due after commit, such as a provider call or a timer.
-
-### Agent runner
-
-What runs an agent's session. Each model call and tool call is a step record of the run.
-
-## Data model
-
-### Stream
-
-One history, with a stable ID and an append counter. A project, a type, a property, a workflow, an actor and a run each have one.
+An ordered sequence of records about one thing, such as a project, a procedure, a run, an actor, a type or a source. It only grows, and it is the thing's identity.
 
 ### Record
 
-One immutable assertion, revision or occurrence at a position in a stream. It pins its type revision, names its recorder and its access set, and holds a typed value.
+One immutable statement in a history. It has a type version, an author, an access, its own content and links to other records.
 
-### Record address
+### Link
 
-A record's stream ID and record ID together, written `streams/<stream-uuid>/records/<record-uuid>`. The API, the SDK and storage name every record by its address.
-_Avoid_: record UUID, as the name of a record's address
-
-### Reference
-
-One link from a source record to an exact target record under a relation.
+A connection from a record to one exact other record under a relation.
 
 ### Relation
 
-The name a reference gives its link, such as `cites`. It resolves to a property through the source's type revision.
+What a link means, such as *cites* or *approved*. A relation is itself described by a record.
 _Avoid_: role, which names authority
 
 ### Type
 
-A stream of type revisions. Each revision holds a definition, the JSON Schema of its records' values, a relation rule per relation and an optional state declaration. Types are defined at runtime, and the type type's first revision pins itself.
+The description of a kind of record: its definition, its content, the relations it may use, its rules, and the state it sets. A type is a history of versions, and a record names the exact version it was written under.
 
-### Subtype
+### Parent type
 
-A type with one parent type. It inherits its parent's schema and relation rules and may only tighten them. A rule that names a type also admits its subtypes.
+The type a type is a special case of. A record of the child is acceptable wherever the parent is, and the child can only narrow what the parent allows.
 
-### Property
+### Rule
 
-A record that defines what a relation means. An interpretation names a property as its predicate, so references and claims share one vocabulary.
+A condition the core checks when it accepts a record, such as that a step is still open or a grant is current.
 
-### Relation rule
+### State
 
-A type revision's rule for one relation: the property, the target types, the minimum and maximum count, any checks and a message. A key ending in `.*` declares a relation family.
+What a record sets, identified as its type declares, such as "this role for this actor". The current state is the newest record with that identity.
 
-### Check
+### View
 
-A named rule in the core that reads current state: `live-visit`, `expected-subject` or `current-grant`. A relation rule names the checks that apply to it.
+A shape derived from histories for reading, such as an inbox or a report table. It can lag and be rebuilt, and nothing decides from it.
 
-### Refusal report
+### Core
 
-What the core returns when it refuses a command: the type revision, the relation or value path, the offending target address, the rule or check, and its message.
+The part of Orchestra that accepts or refuses every record, against types, rules, authority and access.
 
-### State key
+### Refusal
 
-The key a record sets, built from the value fields and single-slot relations its type declares, such as a grant's role and actor. The current state for a key is the stream's newest record under it.
+What the core returns when it refuses a record: which type, relation or rule failed, and why.
 
-### Expected position
+## Meaning
 
-The position an append's caller read in the stream. Storage refuses the append if the stream has moved, so the core always decides against the state it read.
+### Taxonomy
+
+The kinds of thing there are: the types and their parents.
+
+### Ontology
+
+How things may relate: relations, which types each connects, how many, and rules.
+
+### Data model
+
+What each type's records hold and link to. It follows from the taxonomy and the ontology.
+
+### Fixed type
+
+A type the core acts on, such as grant or decision. Customers can extend some fixed types but never redefine them.
+
+### Proposal
+
+Draft types or relations, linked to the observations that serve as their examples, awaiting review.
+
+## Features
 
 ### Project
 
-A stream whose first record is a project record holding its name. Its grants and configuration live in its stream.
-
-### Configuration
-
-The record in a project's stream that lists the workflow revisions new runs use and binds their capabilities to providers. The newest one is current.
+A history that owns grants, a configuration and procedures.
 
 ### Actor
 
-A person, named agent or connector with a stable identity, to whom a project grants roles and to whom Orchestra attributes records. A named agent's actor revisions hold its instructions, model and tools.
+A person, an agent or a connector, with a lasting identity. Every record names the actor that recorded it.
 
 ### Grant
 
-A project's grant of a role to an actor, or its revocation. The newest grant record for an actor and role says whether it is current.
+A record giving an actor a role in a project, or revoking it.
 
-### Access set
+### Access
 
-The access references a reader must all pass before Orchestra discloses a record. Each names an authority and a resource key. A session's step records carry the access of everything the session has read.
+What a reader must be allowed to read, according to each source, before Orchestra shows a record.
 
-## Workflows and evidence
+### Procedure
 
-### Workflow
+A history of published versions, each a set of steps and the rules for moving between them.
+_Avoid_: workflow, in new writing
 
-A stream of workflow revisions. A revision holds steps and the rules between them and never changes once published.
+### Configuration
+
+The record in a project naming the procedure versions new work uses. The newest one is current.
 
 ### Run
 
-One execution of a workflow revision, in a stream of its own. Its admission pins the configuration and workflow revision it started under.
-
-### Visit
-
-One arrival at a step in a run. It is open until a transition consumes it.
-
-### Transition
-
-The firing of a rule. It consumes visits, names the decision that authorized it, and the visits it opens name it.
+One execution of a pinned procedure version, in a history of its own.
 
 ### Step
 
-One durable unit of the engine's work, such as a model call, tool call, timer or awaited signal, stored under its step key.
+One arrival at a step of a run's procedure. It is open until a transition closes it.
 
-### Operation and attempt
+### Transition
 
-An operation is a run's request for an external effect under a stable key. An attempt records one call's outcome and receipt.
-
-### Observation
-
-A captured source passage, with its source connection, revision and locator.
-
-### Interpretation
-
-A record that reads one observation as supporting or contesting a claim: a predicate about a subject.
-_Avoid_: evidence record
+The firing of a rule. It closes steps, opens the next ones and names the decision that authorized it.
 
 ### Decision
 
-An answer to a visit, made under a grant, citing the interpretations or observations it relied on.
+An answer to an open step, made under a grant, citing its evidence.
+
+### Observation
+
+What a source said, captured exactly.
+
+### Interpretation
+
+A reading of an observation as supporting or contesting a claim: a relation applied to a subject.
 
 ### Evidence
 
 The observations and interpretations a decision can cite.
 
-## Deployment
+### Session step
 
-### Environment
+One recorded thing an agent did or was told: a model call, a tool call and its result, a question, an answer or a refusal.
 
-One isolated deployment of Orchestra, such as the pilot or one customer's. It has its own cloud account or premises, cluster, database, object store and secret store, and shares no data with another environment.
+### Request and outcome
 
-### Deployment target
-
-The kind of place an environment runs, such as AKS on Azure or K3s on a customer's premises. Each deployment target has its own values file for the chart.
-
-### Management plane
-
-The service we run that creates, upgrades and tears down environments. It holds no customer data.
+A request records that an outside system was asked to act, under a stable identity. An outcome records what came back. A request without an outcome is unresolved.

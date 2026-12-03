@@ -1,6 +1,6 @@
 # Foundations
 
-This is what Orchestra is built on, stated without any choice of technology. Every other document describes one way to realize it. When they disagree, this document wins, and the other one changes.
+This is what Orchestra is built on. The other documents build on it, and when they disagree, this one wins and the other one changes. [The model](model.md) describes the building blocks these essentials are expressed in.
 
 ## What Orchestra is for
 
@@ -89,13 +89,9 @@ A small core makes every decision about validity, authority, citation and progre
 - An agent acting with authority or access a person in its place wouldn't have.
 - A decision Orchestra can't explain after the people and agents involved have gone.
 
-## Not decided here
-
-How history is stored, how it grows, how Orchestra is deployed, which languages and libraries it uses, and how descriptions of kinds of record are encoded. Those belong to the documents that realize these essentials.
-
 ## Open questions
 
 - How a procedure says where it starts, when a run is finished, and how parallel branches join.
 - How an event from outside, such as a message, starts a run.
 - How an agent acts on behalf of a particular person, and how that limits what it may do.
-- How a project's own kinds of record are proposed and reviewed before they are used.
+- How a published set of types is pinned and shared between projects. [Taxonomy, ontology and data model](meaning.md#what-remains-open)

@@ -1,4 +1,0 @@
-images:
-  api:
-    repository: ghcr.io/jimlundin/orchestra-api
-    digest: latest

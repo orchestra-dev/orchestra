@@ -1,8 +1,0 @@
-# EKS on AWS. EKS Pod Identity binds the IAM role to the ServiceAccount
-# through the EKS API, so the ServiceAccount carries no annotation.
-# Placeholder: the environment's values file sets its region.
-configuration:
-  secretStore:
-    provider: aws-secrets-manager
-    awsSecretsManager:
-      region: eu-north-1

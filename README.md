@@ -1,21 +1,16 @@
 # Orchestra
 
-Orchestra is a platform where people direct project agents and review their work. A project decides who may act and how its work proceeds. A reviewer can follow any decision to the exact evidence it relied on, even after the agent that produced it has stopped.
+Orchestra is a platform where people direct agents and review their work. A project decides who may act and how its work proceeds. A reviewer can follow any decision to the exact evidence it relied on, even after the agent that produced it has stopped.
 
-## Start here
+This repository holds Orchestra's model: what it must achieve, the building blocks it is made of, how meaning is described in it, and how features are built on it.
 
-[Foundations](docs/foundations.md) states what Orchestra is built on, without any choice of technology: history as the source of truth, exact links, meaning described in the same terms as everything else, current state read from history, authority checked at the moment of action, access that follows the source, pinned procedures, evidence chains, complete agent trails, recorded outside effects, and a core that decides. Every other document answers to it.
+## Reading order
 
-[How Delivery releases candidate B](docs/release-example.md) follows one review from the agent's question to the outside system's receipt.
+1. [Foundations](docs/foundations.md): the essentials Orchestra is built on, and what they rule out.
+2. [The model](docs/model.md): histories, records, links and types.
+3. [Taxonomy, ontology and data model](docs/meaning.md): how meaning lives in the model, how a customer's is built from their evidence, and how it changes without rewriting the past.
+4. [Features on the model](docs/features.md): authority, access, procedures, evidence, agents, outside effects and views, each as types, relations and rules.
+5. [Choosing the model](docs/model-choice.md): whether this model or a tabular one, or another, serves the goals, and how to test the answer.
+6. [Example: releasing candidate B](docs/example.md): one review followed through the model.
 
-## How the foundations are realized
-
-These documents describe one way to build the foundations. They hold technology and scaling choices, and they change when the foundations do.
-
-- [Records, references and write rules](docs/records.md) and the [logical schema](docs/model.dbml)
-- [Workflow domain model](docs/workflow-domain-model.md)
-- [Agents and evidence](docs/agents-and-evidence.md)
-- [Stack](docs/stack.md), [scaling past one primary](docs/scaling.md) and [deployment](docs/deployment.md)
-- [Pilot results](docs/verification/README.md)
-
-The [glossary](GLOSSARY.md) defines each term the documents use.
+The [glossary](GLOSSARY.md) defines each term.
