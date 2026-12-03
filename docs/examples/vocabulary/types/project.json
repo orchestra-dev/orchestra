@@ -11,7 +11,7 @@
     {
       "type": "system/types/type@1",
       "value": {
-        "definition": "The declaration that opens a project's stream and stands for the project. Its kind, system, vocabulary or work, is fixed when the project is declared.",
+        "definition": "The declaration that opens a project's stream and stands for the project. Its kind, system or work, is fixed when the project is declared.",
         "subtyping": "closed",
         "value": {
           "type": "object",
@@ -20,7 +20,6 @@
               "type": "string",
               "enum": [
                 "system",
-                "vocabulary",
                 "work"
               ]
             }

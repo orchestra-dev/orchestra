@@ -18,8 +18,6 @@ Orchestra is a platform where people direct project agents and review their work
 
 Start with [How Delivery releases candidate B](docs/release-example.md). It follows one review from the agent's question to the provider's receipt, and each step links to the design document that explains it. [Pilot results](docs/verification/README.md#pilot-on-one-primary) record the trials the pilot relies on.
 
-[The vocabulary](docs/vocabulary.md) describes the types, properties and checks that give records their meaning, and how an agent proposes a customer's vocabulary for a person to review.
-
 [Scaling past one primary](docs/scaling.md) describes what changes as the store grows. [Deploying Orchestra](docs/deployment.md) describes how each environment is deployed and restored.
 
 The [glossary](GLOSSARY.md) defines each term the documents use.

@@ -20,7 +20,7 @@ Code names a record `NewRecord` before an append and `StoredRecord` after it, wh
 
 Every record pins an exact type revision. A type is itself a stream of records. The stream opens with a type declaration, which gives the type an identity across its revisions. Each later record in the stream is a type revision, which code names `TypeRevision`. A parent link or a relation rule names a type by its declaration.
 
-Type, property and check are themselves types under the bootstrap type, which pins itself. The core reads the core vocabulary and a customer's vocabulary through this one mechanism, so the four tables need no columns for either. [Vocabulary](vocabulary.md)
+Type, property and check are themselves types under the bootstrap type, which pins itself. The core vocabulary is the types, properties and checks the core ships, and the core reads it through this one mechanism, so the four tables need no columns for it. Its fixtures hold one file per stream, and each file validates against the vocabulary schema. [Vocabulary schema](examples/vocabulary/vocabulary-v1.schema.json) · [Types](examples/vocabulary/types) · [Properties](examples/vocabulary/properties) · [Checks](examples/vocabulary/checks)
 
 Each type revision carries a definition. Its `parent` reference names at most one parent declaration, so a vocabulary's types form one tree. A rule that names a type also admits records of its subtypes.
 
@@ -40,7 +40,22 @@ const StateDeclaration = Schema.Union([
 ]);
 ```
 
-Publication refuses a declaration that names a relation whose rule doesn't have `min: 1` and `max: 1`. A completion command has the value `{}` and a `visit` reference to visit 5, so it sets the state key `complete-visit` for visit 5. [Types that set state](vocabulary.md#value-schemas-and-state) · [Current state](#current-state)
+Publication refuses a declaration that names a relation whose rule doesn't have `min: 1` and `max: 1`. A completion command has the value `{}` and a `visit` reference to visit 5, so it sets the state key `complete-visit` for visit 5. [Current state](#current-state)
+
+The core types that set state, and the value fields and relations that form each key:
+
+| Type | Value fields | Namespace | Key fields | Key relations |
+| --- | --- | --- | --- | --- |
+| grant | `role`, `kind` | `grant` | `role` | `actor` |
+| start command | `workKind` | `start` | none | `brief` |
+| completion command | none | `complete-visit` | none | `visit` |
+| outcome | `outcome` | `outcome` | none | `command` |
+| visit state | `state` | `visit` | none | `visit` |
+| project name | `name` | `project-name` | none | `project` |
+| stream name | `name` | `stream-name` | `name` | none |
+| name release | `name` | `stream-name` | `name` | none |
+
+A stream-name record and a name-release record share the `stream-name` namespace, so the newest record under a name says whether a stream holds it. [Stream names](#stream-names)
 
 ## Current state
 
@@ -69,7 +84,7 @@ Stream keeps only what history can't hold: its identity and its append counter. 
 
 ### Projects and streams
 
-A project is the project declaration that opens its own stream. The declaration's value is `{kind}`, where the kind is `system`, `vocabulary` or `work`. It is fixed in the declaration and decides whether the project may publish vocabulary. [Vocabulary projects](vocabulary.md#vocabulary-projects) The display name is a project-name record in the project's stream with a `project` relation to the declaration. Its state key is `project-name` for that project, so a rename appends a record and the newest one gives the name. Two projects can have the same name.
+A project is the project declaration that opens its own stream. The declaration's value is `{kind}`, where the kind is `system` or `work`. It is fixed in the declaration, and only the system project may publish types, properties and checks. The display name is a project-name record in the project's stream with a `project` relation to the declaration. Its state key is `project-name` for that project, so a rename appends a record and the newest one gives the name. Two projects can have the same name.
 
 Every other stream opens with a stream declaration, a record of the stream type with the value `{}` and a `project` relation to its project's declaration. That includes the streams of types, properties and checks, so a type stream's type declaration follows its stream declaration. The stream declaration is at position 1, and the same append adds the stream's first access set, which the declaration's `access` reference names. [Consistency at the write boundary](#consistency-at-the-write-boundary)
 
@@ -107,7 +122,7 @@ One bootstrap transaction creates the system project. It appends:
 4. A system actor.
 5. The stream declaration and the first access set of each of the system project's streams.
 
-Every record the transaction appends, the system actor's included, has a `recordedBy` reference to the system actor, the same way the bootstrap type pins itself. Its records reference each other, and the database checks the targets at commit. The core vocabulary's other types, properties and checks, and the system streams' names, follow in later appends. [Vocabulary projects](vocabulary.md#vocabulary-projects)
+Every record the transaction appends, the system actor's included, has a `recordedBy` reference to the system actor, the same way the bootstrap type pins itself. Its records reference each other, and the database checks the targets at commit. The core vocabulary's other types, properties and checks, and the system streams' names, follow in later appends.
 
 ### Record
 

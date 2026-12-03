@@ -209,16 +209,6 @@
             "slots": "ordered",
             "message": "A type has at most one parent."
           },
-          "example": {
-            "property": "example.property",
-            "targets": [
-              "example.target"
-            ],
-            "min": 0,
-            "max": null,
-            "slots": "distinct",
-            "message": "A proposed type cites each example observation once."
-          },
           "approval": {
             "property": "approval.property",
             "targets": [
@@ -254,8 +244,6 @@
       "references": {
         "parent.property": "system/properties/parent@1",
         "parent.target": "system/types/type",
-        "example.property": "system/properties/example@1",
-        "example.target": "system/types/observation",
         "approval.property": "system/properties/approval@1",
         "approval.target": "system/types/decision",
         "access.property": "system/properties/access@1",

@@ -1,6 +1,6 @@
 # Orchestra
 
-Orchestra runs project agents and the workflows in which people and agents participate. The field guide defines Project, Stream, Record, Reference and Hold. The workflow model defines revisions, runs, visits and attempts. The vocabulary document defines types, properties and checks. [Core entities](docs/records.md#record-definitions) · [Workflow entities](docs/workflow-domain-model.md) · [Vocabulary](docs/vocabulary.md)
+Orchestra runs project agents and the workflows in which people and agents participate. The field guide defines Project, Stream, Record, Reference and Hold. The workflow model defines revisions, runs, visits and attempts. The record design also defines types, properties and checks. [Core entities](docs/records.md#record-definitions) · [Workflow entities](docs/workflow-domain-model.md) · [Types](docs/records.md#types)
 
 ## Core
 
@@ -88,7 +88,7 @@ Authority for an actor to perform a defined action on behalf of another actor. O
 
 ## Project declaration
 
-The record that opens a project's stream and is the project. Its value holds the project's kind, `system`, `vocabulary` or `work`, which can't change. A project-name record in the same stream gives its display name.
+The record that opens a project's stream and is the project. Its value holds the project's kind, `system` or `work`, which can't change. A project-name record in the same stream gives its display name.
 _Avoid_: Project table, project row
 
 ## Stream declaration
@@ -132,7 +132,7 @@ _Avoid_: evidence record
 
 ## Vocabulary
 
-The types, properties and checks that give records their meaning. Orchestra ships the core vocabulary. Each customer's vocabulary is proposed by an agent and published after review.
+The types, properties and checks that give records their meaning. Orchestra ships the core vocabulary.
 
 ## Type declaration
 
@@ -141,22 +141,6 @@ The first record in a type's stream. It gives the type an identity that lasts ac
 ## Subtype
 
 A type with one parent type. A rule that names a type also admits records of its subtypes.
-
-## Taxonomy
-
-A vocabulary's types, each with its definition and its parent, forming one tree.
-
-## Ontology
-
-What a vocabulary adds to its taxonomy: properties, the rules on each type's relations, and checks.
-
-## Vocabulary project
-
-The project that holds a customer's vocabulary. The customer's other projects reference its types. The core vocabulary lives in Orchestra's system project.
-
-## Vocabulary snapshot
-
-A record that lists the exact revision of every type, property and check that a vocabulary publishes at once. A working project's release references a snapshot, and each run pins it at admission.
 
 ## Property
 

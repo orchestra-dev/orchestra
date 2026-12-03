@@ -11,7 +11,7 @@
     {
       "type": "system/types/type@1",
       "value": {
-        "definition": "The first record of a run. It pins the activation, brief, workflow revision and vocabulary snapshot the run executes under.",
+        "definition": "The first record of a run. It pins the activation, brief and workflow revision the run executes under.",
         "subtyping": "closed",
         "value": {
           "type": "object",
@@ -48,16 +48,6 @@
             "slots": "ordered",
             "message": "An admission pins exactly one workflow revision."
           },
-          "snapshot": {
-            "property": "snapshot.property",
-            "targets": [
-              "snapshot.target"
-            ],
-            "min": 1,
-            "max": 1,
-            "slots": "ordered",
-            "message": "An admission pins exactly one vocabulary snapshot."
-          },
           "access": {
             "property": "access.property",
             "targets": [
@@ -87,8 +77,6 @@
         "brief.target": "system/types/brief",
         "workflow.property": "system/properties/workflow@1",
         "workflow.target": "system/types/workflow",
-        "snapshot.property": "system/properties/snapshot@1",
-        "snapshot.target": "system/types/vocabulary-snapshot",
         "access.property": "system/properties/access@1",
         "access.target": "system/types/access-set",
         "recordedBy.property": "system/properties/recordedBy@1",

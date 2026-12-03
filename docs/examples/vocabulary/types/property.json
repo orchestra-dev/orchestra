@@ -27,16 +27,6 @@
           "additionalProperties": false
         },
         "relations": {
-          "example": {
-            "property": "example.property",
-            "targets": [
-              "example.target"
-            ],
-            "min": 0,
-            "max": null,
-            "slots": "distinct",
-            "message": "A proposed property cites each example observation once."
-          },
           "approval": {
             "property": "approval.property",
             "targets": [
@@ -70,8 +60,6 @@
         }
       },
       "references": {
-        "example.property": "system/properties/example@1",
-        "example.target": "system/types/observation",
         "approval.property": "system/properties/approval@1",
         "approval.target": "system/types/decision",
         "access.property": "system/properties/access@1",
