@@ -16,7 +16,7 @@ An agent holds grants exactly as a person does, and acts on them as a person doe
 
 ### Acting on behalf
 
-A **mandate** record lets one actor act on another's behalf in a project. The actor being represented records it in the project's history. It names the actor that acts and the roles the mandate covers, and a giver can name only roles they hold when they give it. Its state is identified by the two actors, so a newer mandate for the same pair replaces it, and a withdrawal ends it.
+A **mandate** record lets one actor act on another's behalf in a project. Either actor can be a person or an agent, so an agent can stand in for another agent as it can for a person. The actor being represented records it in the project's history. It names the actor that acts and the roles the mandate covers, and a giver can name only roles they hold when they give it. Its state is identified by the two actors, so a newer mandate for the same pair replaces it, and a withdrawal ends it.
 
 An act on behalf is one the agent authors that links to the mandate it relies on, under the relation *on behalf of*. A reviewer sees both actors on every such record and can tell it apart from the agent acting on its own grants. When the core accepts it, it checks:
 
