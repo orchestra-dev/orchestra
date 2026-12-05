@@ -12,11 +12,29 @@ An **actor** is a history for a person, an agent or a connector. Its records giv
 
 A **grant** record gives an actor a role in a project, or revokes it. Its state is identified by the actor and the role, so the newest grant record for that pair is the current answer. The core reads it at the moment an actor acts. A procedure's rules name the roles allowed to decide them.
 
-An agent holds grants exactly as a person does. Acting on someone else's behalf, where an agent's authority is limited by the person it works for, is open.
+An agent holds grants exactly as a person does, and acts on them as a person does.
+
+### Acting on behalf
+
+A **mandate** record lets one actor act on another's behalf in a project. The actor being represented records it in the project's history. It names the actor that acts and the roles the mandate covers, and a giver can name only roles they hold when they give it. Its state is identified by the two actors, so a newer mandate for the same pair replaces it, and a withdrawal ends it.
+
+An act on behalf is one the agent authors that links to the mandate it relies on, under the relation *on behalf of*. A reviewer sees both actors on every such record and can tell it apart from the agent acting on its own grants. When the core accepts it, it checks:
+
+- the mandate is current;
+- the role the rule needs is among those the mandate covers;
+- the represented actor holds that role now.
+
+The agent's own grants don't count towards an act on behalf, and its mandate doesn't count towards an act of its own. Each act uses one source of authority. Withdrawing the mandate or revoking the represented actor's grant takes effect for the agent's next act, as any revocation does.
+
+A mandate can't be given on behalf. A chain of mandates would let authority travel further than anyone who granted it could follow. An act therefore names at most two actors.
+
+When a rule compares actors, as an independence rule does ("the submitter can't also approve"), an act counts as both its author's and the represented actor's. An agent working for Jim can't approve what Jim submitted, and Jim can't approve what that agent submitted on Jim's behalf. A rule can also require a decision to be made in person, which refuses any act on behalf.
 
 ## Access
 
 Every record names the **access** a reader must pass. An access record lists the sources whose permissions apply, such as "this message in this tenant", and many records share one. When someone reads a record, the core asks each of those sources whether that reader may read it now. Anything derived from protected material names at least the same access, so an agent's later reasoning stays protected once it has read something protected.
+
+An agent working under a mandate reads only what both it and the actor it represents may read. The core asks each source about both actors, and withholds the record if either is refused. A mandate never lets the agent read more than the person it works for, and the agent's own reach doesn't extend through the mandate either.
 
 ## Procedures and runs
 

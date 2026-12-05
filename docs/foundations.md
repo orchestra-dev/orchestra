@@ -39,9 +39,11 @@ A person, an agent and a connector are each an actor with a lasting identity. Ev
 
 A project grants roles to actors, and a procedure names the role each decision needs. When an actor acts, Orchestra checks the authority they hold at that moment. A revocation takes effect for the next action.
 
+An actor can give another a mandate to act on its behalf, limited to roles it holds. An act on behalf names both actors. Orchestra checks the authority of the actor being represented, as the mandate limits it, and it checks both actors when a rule asks who acted. Acting on behalf never adds to what the represented actor could do in person.
+
 ### 7. Access follows the source
 
-Whether someone may read a piece of evidence is decided by the system it came from, at the moment they ask. Anything derived from protected material, such as an agent's reasoning after it read a message, needs the same access as that material. Orchestra withholds material when access is denied or can't be confirmed, and tells the reader which source withheld it.
+Whether someone may read a piece of evidence is decided by the system it came from, at the moment they ask. Anything derived from protected material, such as an agent's reasoning after it read a message, needs the same access as that material. An actor working under a mandate reads only what both it and the actor it represents may read. Orchestra withholds material when access is denied or can't be confirmed, and tells the reader which source withheld it.
 
 ### 8. Work follows a pinned procedure
 
@@ -93,5 +95,4 @@ A small core makes every decision about validity, authority, citation and progre
 
 - How a procedure says where it starts, when a run is finished, and how parallel branches join.
 - How an event from outside, such as a message, starts a run.
-- How an agent acts on behalf of a particular person, and how that limits what it may do.
 - How a published set of types is pinned and shared between projects. [Taxonomy, ontology and data model](meaning.md#what-remains-open)

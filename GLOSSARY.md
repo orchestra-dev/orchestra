@@ -83,6 +83,11 @@ A person, an agent or a connector, with a lasting identity. Every record names t
 
 A record giving an actor a role in a project, or revoking it.
 
+### Mandate
+
+A record in which an actor lets another act on its behalf, for some of its roles in a project, or withdraws that. An act on behalf names the mandate it relies on.
+_Avoid_: delegation, impersonation
+
 ### Access
 
 What a reader must be allowed to read, according to each source, before Orchestra shows a record.
