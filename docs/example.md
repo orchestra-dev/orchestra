@@ -30,7 +30,7 @@ Jim starts run 42 on candidate B. The run's first record pins configuration and 
 
 ## The agent finds an approval, but for A
 
-Jim asks the review agent to find the owner's approval. Each search and each answer it reads is a session step in run 42. The agent may read only what Jim's run is allowed to read, and its later steps carry the access of what it read. It finds an interpretation that the owner approved candidate A. The step expects B, so that evidence can't satisfy the rule. The agent asks for B's approval. The question is a session step, so it survives the agent stopping.
+Jim asks the review agent to find the owner's approval. The agent works under Jim's mandate, so each of its session steps names Jim as well as the agent, and it may read only what both Jim and the agent may read. Each search and each answer it reads is a session step in run 42, and its later steps carry the access of what it read. It finds an interpretation that the owner approved candidate A. The step expects B, so that evidence can't satisfy the rule. The agent asks for B's approval. The question is a session step, so it survives the agent stopping.
 
 ## The owner supplies the evidence
 

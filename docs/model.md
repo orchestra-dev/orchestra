@@ -58,8 +58,8 @@ Orchestra accepts new records into a history only through its core. The core che
 1. the content against the record's type;
 2. each link against its relation's allowed targets and counts;
 3. the type's rules, some of which read current state, such as whether a step is still open;
-4. that the author may write this record now;
-5. that the author was allowed to read what the record cites.
+4. that the author may write this record now, or, when the author acts under a mandate, that the mandate is current and covers the role, and the actor it represents may write it;
+5. that the author, and the actor it represents, were allowed to read what the record cites.
 
 It decides against the history as it stood when it read it. If the history has moved since, it reads again and decides again, so two conflicting records can't both be accepted.
 
@@ -72,7 +72,7 @@ A small set of types is fixed, because the core acts on them:
 | Area | Types |
 | --- | --- |
 | Description | type, relation |
-| Identity and authority | project, actor, grant, access |
+| Identity and authority | project, actor, grant, mandate, access |
 | Work | procedure, configuration, run, step, transition, decision, request, outcome |
 | Evidence | observation, interpretation |
 | Agents | session step |
